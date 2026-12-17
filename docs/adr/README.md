@@ -7,7 +7,7 @@ separate records, even when they arise in the same discussion.
 
 ### Skills and playbooks
 
-- [0001: Start with skills only](./0001-start-with-skills-only.md)
+- [0001: Keep workflow guidance in skills](./0001-keep-workflow-guidance-in-skills.md)
 - [0002: Let the user activate `do`](./0002-let-the-user-activate-do.md)
 - [0003: Load guidance by task](./0003-load-guidance-by-task.md)
 - [0004: Choose a playbook by the requested outcome](./0004-choose-a-playbook-by-outcome.md)
@@ -31,6 +31,12 @@ separate records, even when they arise in the same discussion.
 - [0013: Group journeys and laws under `verification/`](./0013-verification-layout.md)
 - [0014: Describe a journey as a repeatable user scenario](./0014-repeatable-journeys.md)
 - [0015: Reserve changes to laws for the owner](./0015-owner-controlled-laws.md)
+
+### Installation
+
+- [0016: Distribute skills through a dedicated installer](./0016-dedicated-installer.md)
+- [0017: Use Stomme for the TypeScript installer](./0017-stomme-for-typescript.md)
+- [0018: Use Effect for installer I/O](./0018-effect-for-installer-io.md)
 
 ## Open questions
 
