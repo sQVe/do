@@ -5,7 +5,8 @@
 1. Install [mise](https://mise.jdx.dev).
 2. Run `mise trust mise.toml` after you open `mise.toml` and check the tools it pins. The command
    marks the file as trusted, so mise reads it.
-3. Run `mise install`. It installs the Node and pnpm that `mise.toml` pins.
+3. Run `mise install`. It installs the Node and pnpm that `mise.toml` pins. Activate mise in your
+   shell, or start each later command with `mise exec --`, so that shell finds them.
 4. For each layer in `layers` in `stomme.toml`, complete any machine prerequisites in
    `docs/<layer>.md` when that file exists. Some layers require tools that `mise install` does not
    install on every platform, and `pnpm install` can fail without them.
