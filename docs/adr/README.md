@@ -53,6 +53,15 @@ separate records, even when they arise in the same discussion.
 - [0029: Link principles where they apply](./0029-link-principles-where-they-apply.md)
 - [0030: Reconsider the playbook when the work changes](./0030-reconsider-the-playbook.md)
 
+### Evidence and review
+
+- [0031: Use six complementary forms of verification](./0031-six-forms-of-verification.md)
+- [0032: Match proof to the promised outcome](./0032-match-proof-to-the-outcome.md)
+- [0033: Present visual evidence to the user](./0033-present-visual-evidence.md)
+- [0034: Run one independent review per behavior change](./0034-review-behavior-changes.md)
+- [0035: Focus follow-up checks on repairs](./0035-focus-follow-up-checks.md)
+- [0036: Use independent QA to close evidence gaps](./0036-target-independent-qa.md)
+
 ## Open questions
 
 These are topics for discussion. Remove each question when settled and record the
@@ -63,8 +72,8 @@ decision above if it has a lasting tradeoff.
   including follow-ups after compaction and questions that mention "full send".
 - **Organization.** Where should shared procedures and principles live so agents can
   find them across harnesses?
-- **Verification.** When does a repeatable check of the affected behavior suffice, and
-  when should another agent independently review or exercise the change?
+- **Repairs.** After how many failed attempts to fix the same defect should the agent
+  stop and reassess with the user?
 - **Journeys.** How do we discover important user paths, select those affected by a change
   and detect when a journey stops exercising the behavior it claims to check?
 - **Simplicity.** On tasks where agents previously added unnecessary code, does checking
