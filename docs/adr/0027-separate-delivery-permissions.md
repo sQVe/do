@@ -1,23 +1,23 @@
-# ADR 0027: Give full-stop and full-send separate skills
+# ADR 0027: Use separate skills for handoff and merge
 
 **Date**: 2026-12-17\
 **Status**: Accepted
 
 ## Context
 
-Both requests include monitoring. Only one authorizes a merge.
+The user may want to make the final merge decision or delegate it.
 
 ## Decision
 
-State the permission and stopping point in each entry skill. `full-stop` hands
-a mergeable PR to the user and never merges. `full-send` may merge once review
-and checks pass. Both reuse implementation and monitoring.
+Give each stopping point its own skill. `full-stop` hands the user an open PR
+ready to merge and never merges it. `full-send` merges once review and checks
+pass and stops when GitHub confirms the merge.
 
 ## Consequences
 
-The agent can recover the intended stopping point from the selected skill.
-It still needs the current request to establish permission.
+Both skills can use the same monitoring steps. A PR waiting in a merge queue
+still leaves `full-send` with work to do.
 
 ## Alternatives considered
 
-A single delivery skill would need to distinguish the two permissions on every run.
+A single delivery skill would have to remember which stopping point the user chose.

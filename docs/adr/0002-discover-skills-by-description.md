@@ -9,7 +9,7 @@ Users already describe what they need in ordinary conversation.
 
 ## Decision
 
-Give each skill a description that says when to use it. The agent can select it directly
+Use [skill descriptions](./0028-describe-the-request-and-outcome.md) to select a skill
 from the current request, including a follow-up such as "Now fix it".
 
 ## Consequences

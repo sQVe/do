@@ -47,8 +47,9 @@ separate records, even when they arise in the same discussion.
 - [0023: Make PR monitoring opt-in](./0023-monitor-prs-on-request.md)
 - [0024: Group work by stopping point](./0024-group-work-by-stopping-point.md)
 - [0025: Keep task-specific steps in playbooks](./0025-keep-task-steps-in-playbooks.md)
-- [0026: Share common procedures](./0026-share-common-procedures.md)
-- [0027: Give full-stop and full-send separate skills](./0027-separate-delivery-permissions.md)
+- [0026: Write shared steps once](./0026-share-common-procedures.md)
+- [0027: Use separate skills for handoff and merge](./0027-separate-delivery-permissions.md)
+- [0028: Describe the request and stopping point](./0028-describe-the-request-and-outcome.md)
 
 ## Open questions
 
