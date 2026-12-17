@@ -6,19 +6,18 @@
 ## Context
 
 When an agent takes the wrong first step, it can be hard to tell whether it missed the
-skill or chose the wrong playbook. The prototype needs to distinguish those failures.
+skill or chose the wrong playbook. Each failure needs a different fix.
 
 ## Decision
 
-For the first prototype, the user explicitly invokes do with a goal. The entry skill
-chooses a playbook from the request and reads the principles that apply. The user does
-not need to name the playbook or list the steps.
+The user explicitly invokes do with a goal. Once invoked, do chooses a playbook from
+the request. The user does not need to name the playbook or list its steps.
 
 ## Consequences
 
-A trial can check whether the host loaded the entry skill, then whether the agent chose
-the right first action. Each host may handle invocation differently. Test follow-up
-messages and context compaction before promising that one invocation lasts a conversation.
+The user controls when do takes part in a conversation. Each host may handle invocation
+differently. When a request goes wrong, first check whether the host loaded do, then
+check which playbook the agent chose.
 
 ## Alternatives considered
 

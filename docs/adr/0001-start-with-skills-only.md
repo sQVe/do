@@ -5,14 +5,13 @@
 
 ## Context
 
-The first question for do is whether an agent can pick the right approach and show that its
-work solves the problem. We can test that with the tools the agent already has.
+Agents already have tools to read code, make changes and run checks. A separate CLI
+would give contributors another interface to maintain and users another tool to install.
 
 ## Decision
 
-Start with Markdown skills. A playbook describes how to handle one kind of task and when to
-stop. A principle guides a decision shared by several tasks. Keep guidance in the playbook
-until another task needs it.
+Write do as Markdown skills that use the tools available in the host and the project.
+Add a command only when a concrete failure shows what it could reliably check or prevent.
 
 ## Consequences
 
@@ -22,6 +21,5 @@ result they produced before deciding whether to add tooling.
 
 ## Alternatives considered
 
-Starting with a CLI would let us enforce a fixed rule, but would also commit us to an
-interface before we know which operations need it. Revisit this when a concrete failure
-shows what a tool could reliably check or prevent.
+A CLI could enforce the order of steps. We would have to commit to that order before
+we know which steps agents skip and what happens when they do.
