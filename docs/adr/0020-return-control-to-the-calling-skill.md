@@ -14,8 +14,8 @@ skill that called it. The caller decides what happens next.
 
 ## Consequences
 
-For "Fix login", the implementation workflow checks the evidence from the fix skill
-before calling the PR skill. The fix skill needs no publishing instructions.
+For "Full stop. Fix login", the implementation skill returns the PR and evidence.
+The calling skill continues monitoring until the PR is ready to merge or blocked.
 
 ## Alternatives considered
 

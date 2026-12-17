@@ -11,7 +11,7 @@ separate records, even when they arise in the same discussion.
 - [0002: Discover skills by description](./0002-discover-skills-by-description.md)
 - [0003: Load guidance by task](./0003-load-guidance-by-task.md)
 - [0004: Choose a skill by the requested outcome](./0004-choose-a-skill-by-outcome.md)
-- [0005: Share a principle when a second skill needs it](./0005-share-recurring-principles.md)
+- [0005: Share principles when decisions must stay consistent](./0005-share-recurring-principles.md)
 
 ### Harnesses and orchestration
 
@@ -45,6 +45,10 @@ separate records, even when they arise in the same discussion.
 - [0021: Scope delivery permission to the request](./0021-scope-delivery-to-the-request.md)
 - [0022: Publish verified changes for review](./0022-publish-verified-changes.md)
 - [0023: Make PR monitoring opt-in](./0023-monitor-prs-on-request.md)
+- [0024: Group work by stopping point](./0024-group-work-by-stopping-point.md)
+- [0025: Keep task-specific steps in playbooks](./0025-keep-task-steps-in-playbooks.md)
+- [0026: Share common procedures](./0026-share-common-procedures.md)
+- [0027: Give full-stop and full-send separate skills](./0027-separate-delivery-permissions.md)
 
 ## Open questions
 
@@ -54,8 +58,9 @@ decision above if it has a lasting tradeoff.
 - **Routing.** Do descriptions alone work across harnesses in T3 Code? Compare them
   with one global routing sentence. Check where each task stops and what it writes,
   including follow-ups after compaction and questions that mention "full send".
-- **Skills.** Which tasks need separate skills? Compare the first action and stopping
-  point for an investigation, a bug fix and a feature request.
+- **Naming.** What should we call the skill that handles fixes, features and refactoring?
+- **Organization.** Where should shared procedures and principles live so agents can
+  find them across harnesses?
 - **Verification.** When does a repeatable check of the affected behavior suffice, and
   when should another agent independently review or exercise the change?
 - **Journeys.** How do we discover important user paths, select those affected by a change

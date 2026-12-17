@@ -1,21 +1,23 @@
-# ADR 0005: Share a principle when a second skill needs it
+# ADR 0005: Share principles when decisions must stay consistent
 
 **Date**: 2026-12-17\
 **Status**: Accepted
 
 ## Context
 
-Two copies of the same guidance can drift as skills change.
+A principle helps an agent choose between plausible actions.
 
 ## Decision
 
-Keep guidance in its skill until another skill needs the same advice.
-Then extract one principle and reference it from both.
+Name a decision the principle changes. If none comes to mind, drop it. Keep it
+in the playbook until maintaining separate copies could lead to conflicting choices.
+Then share one definition.
 
 ## Consequences
 
-Contributors have one place to update the advice. Readers may need to follow a link.
+For example, both a bug fix and a refactoring may call for deleting an obsolete
+check before adding a new one. Both can refer to the same principle.
 
 ## Alternatives considered
 
-Extracting every principle immediately would add a lookup even for advice used only once.
+Counting references alone would split out advice even when the choices can evolve separately.
