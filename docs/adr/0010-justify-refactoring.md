@@ -1,4 +1,4 @@
-# ADR 0012: Keep a refactoring only when it improves understanding
+# ADR 0010: Keep a refactoring only when it improves understanding
 
 **Date**: 2026-12-17\
 **Status**: Accepted

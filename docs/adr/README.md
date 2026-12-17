@@ -21,13 +21,13 @@ separate records, even when they arise in the same discussion.
 
 ### Implementation
 
-- [0011: Look for a simpler solution before adding code](./0011-subtract-before-adding.md)
-- [0012: Keep a refactoring only when it improves understanding](./0012-justify-refactoring.md)
+- [0009: Look for a simpler solution before adding code](./0009-subtract-before-adding.md)
+- [0010: Keep a refactoring only when it improves understanding](./0010-justify-refactoring.md)
 
 ### Verification
 
-- [0009: Keep verification guidance in the project](./0009-project-owned-verification.md)
-- [0010: Define observable success before implementation](./0010-define-observable-success.md)
+- [0011: Keep verification guidance in the project](./0011-project-owned-verification.md)
+- [0012: Define observable success before implementation](./0012-define-observable-success.md)
 - [0013: Group journeys and laws under `verification/`](./0013-verification-layout.md)
 - [0014: Describe a journey as a repeatable user scenario](./0014-repeatable-journeys.md)
 - [0015: Reserve changes to laws for the owner](./0015-owner-controlled-laws.md)

@@ -1,4 +1,4 @@
-# ADR 0010: Define observable success before implementation
+# ADR 0012: Define observable success before implementation
 
 **Date**: 2026-12-17\
 **Status**: Accepted

@@ -1,4 +1,4 @@
-# ADR 0011: Look for a simpler solution before adding code
+# ADR 0009: Look for a simpler solution before adding code
 
 **Date**: 2026-12-17\
 **Status**: Accepted

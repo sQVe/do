@@ -1,4 +1,4 @@
-# ADR 0009: Keep verification guidance in the project
+# ADR 0011: Keep verification guidance in the project
 
 **Date**: 2026-12-17\
 **Status**: Accepted
