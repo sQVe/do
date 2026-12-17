@@ -5,7 +5,7 @@
 
 ## Context
 
-Adding a new code branch can hide a problem caused by an obsolete rule.
+Adding another condition can hide a problem caused by an obsolete rule.
 
 ## Decision
 

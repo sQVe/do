@@ -19,4 +19,4 @@ a refresh. If Safari is unavailable, report the gap and do not claim the change 
 
 ## Alternatives considered
 
-Accepting passing tests alone can hide a failure on the affected platform.
+Relying on passing tests alone can hide a failure on the affected platform.

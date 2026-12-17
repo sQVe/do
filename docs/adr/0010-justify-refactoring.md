@@ -19,5 +19,5 @@ cannot show an improvement, it discards the refactoring.
 
 ## Alternatives considered
 
-Passing tests alone show that behavior stayed the same, but they say little about
+Passing tests give evidence about the behavior they cover. They say little about
 readability.

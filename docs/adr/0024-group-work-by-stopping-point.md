@@ -9,8 +9,8 @@ Bug fixes, features and refactorings take different paths to the same outcome.
 
 ## Decision
 
-Give each skill one stopping point. The investigation skill returns an explanation
-without editing files. `implement` takes verified work to a PR ready for review.
+Give each skill one stopping point. Investigation is read-only and ends with an
+explanation. `implement` publishes verified work in a PR ready for review.
 
 ## Consequences
 
