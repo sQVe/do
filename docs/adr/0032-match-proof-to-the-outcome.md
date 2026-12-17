@@ -15,8 +15,8 @@ test counts as direct proof when it observes that outcome under those conditions
 ## Consequences
 
 For a Safari login fix, start signed out in Safari and verify the session survives
-a refresh. If Safari is unavailable, report the gap and withhold readiness.
+a refresh. If Safari is unavailable, report the gap and do not claim the change is ready.
 
 ## Alternatives considered
 
-Accepting a green test suite alone can conceal a failure on the affected platform.
+Accepting passing tests alone can hide a failure on the affected platform.

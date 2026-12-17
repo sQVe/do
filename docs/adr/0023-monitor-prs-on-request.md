@@ -9,7 +9,7 @@ CI and reviewer feedback can take longer than the change itself.
 
 ## Decision
 
-Stop at publication unless the user asks the agent to follow the PR or merge it.
+Stop after publishing the PR unless the user asks the agent to monitor or merge it.
 Report any pending checks at handoff.
 
 ## Consequences
@@ -18,4 +18,4 @@ Review can start while CI runs. A later failure may need a follow-up request.
 
 ## Alternatives considered
 
-Waiting for green CI by default would delay every handoff with pending checks.
+Waiting for CI to pass by default would delay every handoff while checks run.

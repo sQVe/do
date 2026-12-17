@@ -9,7 +9,7 @@ Repeating a proven journey costs time while a different outcome may still be unt
 
 ## Decision
 
-Name the required behavior the evidence leaves open. Ask an agent who did
+Name the required behavior the evidence leaves unverified. Ask an agent who did
 not implement the change to exercise that behavior independently.
 
 ## Consequences

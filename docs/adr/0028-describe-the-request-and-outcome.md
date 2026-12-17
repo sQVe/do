@@ -10,7 +10,7 @@ An agent choosing between skills may see only their names and descriptions.
 ## Decision
 
 Write a short "Use when..." sentence in the user's words. State the outcome
-that distinguishes the skill from its closest alternative. Keep steps in the body.
+that distinguishes the skill from its closest alternative. Keep steps in the skill body.
 
 ## Consequences
 

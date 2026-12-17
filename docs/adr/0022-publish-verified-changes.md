@@ -9,14 +9,14 @@ Users review changes on GitHub. Asking for a PR after every fix adds an extra st
 
 ## Decision
 
-By default, `implement` opens a pull request ready for review
-after verifying a fix, feature or refactoring. Honor requests to keep work local.
+By default, `implement` opens a pull request ready for review after verifying a fix,
+feature or refactoring. Honor requests to keep work local.
 
 ## Consequences
 
-"Fix login" includes a PR link and evidence that sign-in works again. If the agent
-cannot verify the fix, it reports the gap and cannot claim the change is ready.
+For "Fix login", the agent returns a PR link and evidence that sign-in works again. If
+the agent cannot verify the fix, it reports the gap and cannot claim the change is ready.
 
 ## Alternatives considered
 
-Stopping locally avoids notifications and CI costs but leaves publication to the user.
+Stopping locally avoids notifications and CI costs but leaves opening the PR to the user.

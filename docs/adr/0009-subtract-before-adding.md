@@ -5,12 +5,12 @@
 
 ## Context
 
-A new branch can hide a problem caused by an obsolete rule.
+Adding a new code branch can hide a problem caused by an obsolete rule.
 
 ## Decision
 
 Before adding code, check whether removing or simplifying existing logic solves the
-problem. Review the final diff for additions the outcome does not require.
+problem. Review the final diff for additions the outcome does not need.
 
 ## Consequences
 

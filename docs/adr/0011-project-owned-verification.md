@@ -5,7 +5,7 @@
 
 ## Context
 
-How to start an application, prepare data and observe a result changes with the
+Steps to start an application, prepare data and observe results change with the
 application.
 
 ## Decision
@@ -16,8 +16,9 @@ discovering, creating and using them.
 ## Consequences
 
 The project can update its checks alongside the behavior they cover. A new project may
-need to establish those checks first.
+need to set up those checks first.
 
 ## Alternatives considered
 
-Keeping project recipes in `do` would separate them from the changes that can break them.
+Keeping project instructions in `do` would separate them from the code changes that can
+break them.

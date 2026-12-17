@@ -14,7 +14,7 @@ Let the harness or orchestrator launch agents, manage their workspaces and retur
 
 ## Consequences
 
-Available ways to run work in parallel depend on the host.
+Running work in parallel depends on what the host supports.
 
 ## Alternatives considered
 

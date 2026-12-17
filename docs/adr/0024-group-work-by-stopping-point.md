@@ -10,12 +10,12 @@ Bug fixes, features and refactorings take different paths to the same outcome.
 ## Decision
 
 Give each skill one stopping point. The investigation skill returns an explanation
-without writing. `implement` takes verified work to a PR ready for review.
+without editing files. `implement` takes verified work to a PR ready for review.
 
 ## Consequences
 
 A new way to investigate a problem can reuse the same skill. The skill must
-distinguish which procedure applies.
+choose which procedure applies.
 
 ## Alternatives considered
 

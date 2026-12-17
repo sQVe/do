@@ -9,9 +9,9 @@ A principle helps an agent choose between plausible actions.
 
 ## Decision
 
-Name a decision the principle changes. If none comes to mind, drop it. Keep it
-in the playbook until maintaining separate copies could lead to conflicting choices.
-Then share one definition.
+Name a decision the principle changes. If it changes none, drop the principle. Keep it
+in the playbook until separate copies could lead to conflicting choices. Then share one
+definition.
 
 ## Consequences
 

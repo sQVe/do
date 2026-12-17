@@ -5,7 +5,7 @@
 
 ## Context
 
-A bug fix can stand alone or form part of a larger workflow.
+A bug fix can stand alone or be part of a larger workflow.
 
 ## Decision
 
@@ -14,8 +14,8 @@ skill that called it. The caller decides what happens next.
 
 ## Consequences
 
-For "Full stop. Fix login", `implement` returns the PR and evidence.
-The calling skill continues monitoring until the PR is ready to merge or blocked.
+For "Full stop. Fix login", `implement` returns the PR and evidence. The calling skill
+then monitors the PR until it is ready to merge or blocked.
 
 ## Alternatives considered
 

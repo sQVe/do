@@ -9,8 +9,8 @@ Retries and concurrent operations can interact in orders that examples rarely co
 
 ## Decision
 
-Use formal verification when a consequential guarantee is difficult to check
-with ordinary tests. State the assumptions, bounds and connection to the code.
+Use formal verification when an important guarantee is hard to check with
+ordinary tests. State the assumptions, bounds and connection to the code.
 
 ## Consequences
 
