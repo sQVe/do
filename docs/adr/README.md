@@ -37,6 +37,7 @@ separate records, even when they arise in the same discussion.
 - [0016: Distribute skills through a dedicated installer](./0016-dedicated-installer.md)
 - [0017: Use Stomme for the TypeScript installer](./0017-stomme-for-typescript.md)
 - [0018: Use Effect for installer I/O](./0018-effect-for-installer-io.md)
+- [0019: Name the installer `do-skills`](./0019-name-the-installer.md)
 
 ## Open questions
 
