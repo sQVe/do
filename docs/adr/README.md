@@ -47,6 +47,10 @@ records, even when they arise in the same discussion.
 - [0057: Install self-contained skills](./0057-self-contained-skills.md)
 - [0058: Refuse installation conflicts](./0058-protect-user-files.md)
 
+### Repository
+
+- [0043: Run the full check before each commit](./0043-full-check-before-each-commit.md)
+
 ### Workflows
 
 - [0020: Let the caller choose the next step](./0020-return-control-to-the-calling-skill.md)

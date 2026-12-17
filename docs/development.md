@@ -10,10 +10,8 @@
    `docs/<layer>.md` when that file exists. Some layers require tools that `mise install` does not
    install on every platform, and `pnpm install` can fail without them.
 5. Run `pnpm install`. It installs the `stomme` CLI with the other packages that `package.json`
-   pins.
-6. On the first run, commit the `pnpm-lock.yaml` that `pnpm install` writes. The CI workflow runs
-   `pnpm install` because a new project has no lockfile. Once the lockfile is committed, CI can use
-   `pnpm install --frozen-lockfile` and the `cache: pnpm` option of `actions/setup-node`.
+   pins, and the pre-commit hook that runs the full check.
+6. Commit `pnpm-lock.yaml` with each dependency change. CI runs `pnpm install --frozen-lockfile`.
 
 ## Run the full check
 
@@ -28,9 +26,10 @@ The check runs these steps in order and stops at the first step that fails:
 1. `pnpm run typecheck`: `tsc --noEmit`, or the type checker a layer sets in its place
 2. `stomme-style`
 3. `vp fmt --check`
-4. `vp test`
-5. `pnpm run --if-present "/^check:layer:/"`: the checks that layers add as `check:layer:<layer>`
+4. `knip`: unused files, exports and dependencies
+5. `vp test`
+6. `pnpm run --if-present "/^check:layer:/"`: the checks that layers add as `check:layer:<layer>`
    scripts
-6. `stomme check`
+7. `stomme check`
 
 Fix style and format problems with `pnpm run style:fix`.
