@@ -50,6 +50,8 @@ separate records, even when they arise in the same discussion.
 - [0026: Write shared steps once](./0026-share-common-procedures.md)
 - [0027: Use separate skills for handoff and merge](./0027-separate-delivery-permissions.md)
 - [0028: Describe the request and stopping point](./0028-describe-the-request-and-outcome.md)
+- [0029: Link principles where they apply](./0029-link-principles-where-they-apply.md)
+- [0030: Reconsider the playbook when the work changes](./0030-reconsider-the-playbook.md)
 
 ## Open questions
 
