@@ -43,6 +43,8 @@ separate records, even when they arise in the same discussion.
 
 - [0020: Let the caller choose the next step](./0020-return-control-to-the-calling-skill.md)
 - [0021: Scope delivery permission to the request](./0021-scope-delivery-to-the-request.md)
+- [0022: Publish verified changes for review](./0022-publish-verified-changes.md)
+- [0023: Make PR monitoring opt-in](./0023-monitor-prs-on-request.md)
 
 ## Open questions
 
@@ -54,8 +56,6 @@ decision above if it has a lasting tradeoff.
   including follow-ups after compaction and questions that mention "full send".
 - **Skills.** Which tasks need separate skills? Compare the first action and stopping
   point for an investigation, a bug fix and a feature request.
-- **Delivery.** Should a request to fix a bug end with a verified local change, a published
-  PR or passing CI? What extra work should require an explicit request?
 - **Verification.** When does a repeatable check of the affected behavior suffice, and
   when should another agent independently review or exercise the change?
 - **Journeys.** How do we discover important user paths, select those affected by a change

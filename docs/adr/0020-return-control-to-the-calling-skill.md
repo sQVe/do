@@ -14,8 +14,8 @@ skill that called it. The caller decides what happens next.
 
 ## Consequences
 
-For "Fix login and open a PR", the PR skill uses the fix skill and checks its evidence
-before publishing. The fix skill needs no publishing instructions.
+For "Fix login", the implementation workflow checks the evidence from the fix skill
+before calling the PR skill. The fix skill needs no publishing instructions.
 
 ## Alternatives considered
 
