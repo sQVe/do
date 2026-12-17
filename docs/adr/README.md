@@ -60,6 +60,7 @@ separate records, even when they arise in the same discussion.
 - [0033: Present visual evidence to the user](./0033-present-visual-evidence.md)
 - [0034: Run one independent review per behavior change](./0034-review-behavior-changes.md)
 - [0035: Focus follow-up checks on repairs](./0035-focus-follow-up-checks.md)
+- [0050: Reassess after two failed repairs](./0050-reassess-after-two-failed-repairs.md)
 - [0036: Use independent QA to close evidence gaps](./0036-target-independent-qa.md)
 
 ### Choosing checks
@@ -91,8 +92,6 @@ decision above if it has a lasting tradeoff.
   including follow-ups after compaction and questions that mention "full send".
 - **Organization.** Where should shared procedures and principles live so agents can
   find them across harnesses?
-- **Repairs.** After how many failed attempts to fix the same defect should the agent
-  stop and reassess with the user?
 - **Simplicity.** On tasks where agents previously added unnecessary code, does checking
   for a simpler solution first change what they ship?
 
