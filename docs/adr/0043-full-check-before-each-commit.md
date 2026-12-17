@@ -10,8 +10,8 @@ others, and CI reports a broken commit only after a push.
 
 ## Decision
 
-A git pre-commit hook runs `pnpm run check` through `mise exec` on the staged files. `pnpm install`
-installs the hook through the `prepare` script.
+Git pre-commit and pre-merge-commit hooks run `pnpm run check` through `mise exec` on the staged
+files. `pnpm install` installs the hooks through the `prepare` script.
 
 ## Consequences
 
