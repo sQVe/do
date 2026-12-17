@@ -9,8 +9,9 @@ Running every browser journey on every PR can delay unrelated changes.
 
 ## Decision
 
-Always run project-required checks. Select additional costly checks by tracing
-the change through shared code to affected users and environments.
+Always run the checks the project requires. Run additional expensive checks only
+when the change could affect the behavior they verify. Consider indirect effects
+through shared code.
 
 ## Consequences
 
