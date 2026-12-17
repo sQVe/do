@@ -3,8 +3,8 @@
 **Date**: YYYY-MM-DD\
 **Status**: Accepted
 
-<!-- Keep this ADR as short as possible. Readers should understand what we chose and
-why in one reading. Cut anything they don't need to follow the decision. -->
+<!-- Record one decision per ADR. If you could reverse one choice and keep the
+other, split them. Keep it short enough to understand the choice and why in one reading. -->
 
 ## Context
 

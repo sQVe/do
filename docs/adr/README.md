@@ -1,13 +1,15 @@
 # Architecture decision records
 
-Record a choice when a future contributor might reasonably choose differently and needs to
-understand the tradeoff. Keep instructions for performing a task in the skill that owns it.
+Each ADR records one decision and why it matters. Give independently reversible choices
+separate records, even when they arise in the same discussion.
 
 ## Index
 
 - [0001: Start with skills only](./0001-start-with-skills-only.md)
 - [0002: Let the user activate `do`](./0002-let-the-user-activate-do.md)
 - [0003: Load guidance by task](./0003-load-guidance-by-task.md)
+- [0004: Choose a playbook by the requested outcome](./0004-choose-a-playbook-by-outcome.md)
+- [0005: Share a principle when a second playbook needs it](./0005-share-recurring-principles.md)
 
 ## Open questions
 
