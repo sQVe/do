@@ -9,7 +9,7 @@ Users review changes on GitHub. Asking for a PR after every fix adds an extra st
 
 ## Decision
 
-By default, the implementation workflow opens a pull request ready for review
+By default, `implement` opens a pull request ready for review
 after verifying a fix, feature or refactoring. Honor requests to keep work local.
 
 ## Consequences

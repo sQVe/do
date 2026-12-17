@@ -59,7 +59,6 @@ decision above if it has a lasting tradeoff.
 - **Routing.** Do descriptions alone work across harnesses in T3 Code? Compare them
   with one global routing sentence. Check where each task stops and what it writes,
   including follow-ups after compaction and questions that mention "full send".
-- **Naming.** What should we call the skill that handles fixes, features and refactoring?
 - **Organization.** Where should shared procedures and principles live so agents can
   find them across harnesses?
 - **Verification.** When does a repeatable check of the affected behavior suffice, and
