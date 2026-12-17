@@ -6,7 +6,7 @@ understand the tradeoff. Keep instructions for performing a task in the skill th
 ## Index
 
 - [0001: Start with skills only](./0001-start-with-skills-only.md)
-- [0002: Let the user activate do](./0002-let-the-user-activate-do.md)
+- [0002: Let the user activate `do`](./0002-let-the-user-activate-do.md)
 - [0003: Load guidance by task](./0003-load-guidance-by-task.md)
 
 ## Open questions
@@ -14,7 +14,7 @@ understand the tradeoff. Keep instructions for performing a task in the skill th
 These are topics for discussion. Remove each question when settled and record the
 decision above if it has a lasting tradeoff.
 
-- **Activation.** Does do stay active for follow-ups after the host compacts a conversation?
+- **Activation.** Does `do` stay active for follow-ups after the host compacts a conversation?
   Try a conversation that starts with an investigation and continues with a request to fix it.
 - **Playbooks.** Which tasks need distinct playbooks? Start by comparing the first action
   and stopping point for an investigation, a bug fix and a feature request.

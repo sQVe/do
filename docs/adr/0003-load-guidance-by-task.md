@@ -21,7 +21,7 @@ selected playbook and the principles that apply to the task.
 
 ## Consequences
 
-A contributor can change how a task ends without changing how users invoke do.
+A contributor can change how a task ends without changing how users invoke `do`.
 A missed reference can leave the agent without guidance. Check the first action and
 the final result when trying a playbook on a real request.
 

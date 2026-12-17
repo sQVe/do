@@ -10,7 +10,7 @@ would give contributors another interface to maintain and users another tool to 
 
 ## Decision
 
-Write do as Markdown skills that use the tools available in the host and the project.
+Write `do` as Markdown skills that use the tools available in the host and the project.
 Add a command only when a concrete failure shows what it could reliably check or prevent.
 
 ## Consequences
