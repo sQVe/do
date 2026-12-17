@@ -1,4 +1,4 @@
-# ADR 0034: Run one independent review per behavior change
+# ADR 0034: Review changes that can affect behavior
 
 **Date**: 2026-12-17\
 **Status**: Accepted
@@ -9,14 +9,18 @@ The author can overlook the same failure in both the implementation and its test
 
 ## Decision
 
-Have someone who did not implement the behavior review the change once.
-A single review can cover related changes in the same diff.
+Review the finished diff once. Skip independent review only if the entire diff
+is ordinary prose, formatting or purely cosmetic styling. For styling, show
+visual evidence that affected controls remain visible and usable.
+
+Review instructions that agents follow and refactorings of shared code.
+When in doubt, review.
 
 ## Consequences
 
-Even a small behavior change gets a second perspective. This costs time when
-the implementation is straightforward.
+The same rule applies to `implement`, `full-stop` and `full-send`.
+Project requirements still apply.
 
 ## Alternatives considered
 
-Letting authors skip review based on perceived risk relies on them seeing their own blind spots.
+A line limit could exempt a one-line change to an authorization check.
