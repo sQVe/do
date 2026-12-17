@@ -9,14 +9,14 @@ A user goal can stay the same as its verification moves from a manual run to a s
 
 ## Decision
 
-State the promise first. A law describes a lasting guarantee. A journey describes
-a user goal and the actions that reach it. Choose a check that can observe the result.
+State the promise first. A law describes a lasting guarantee. A journey describes a user goal and
+the actions that reach it. Choose a check that can observe the result.
 
-| Check | What it exercises |
-| --- | --- |
-| Unit test | An isolated decision |
+| Check            | What it exercises                             |
+| ---------------- | --------------------------------------------- |
+| Unit test        | An isolated decision                          |
 | Integration test | Components working together across a boundary |
-| Browser test | Behavior in a real browser |
+| Browser test     | Behavior in a real browser                    |
 
 ## Consequences
 

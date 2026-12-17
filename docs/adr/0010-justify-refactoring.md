@@ -9,8 +9,8 @@ Moving code can preserve behavior while making a decision harder to trace.
 
 ## Decision
 
-Keep a refactoring only if behavior still matches and the agent can show what became
-easier to understand.
+Keep a refactoring only if behavior still matches and the agent can show what became easier to
+understand.
 
 ## Consequences
 

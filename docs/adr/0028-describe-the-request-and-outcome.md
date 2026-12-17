@@ -14,8 +14,8 @@ that distinguishes the skill from its closest alternative. Keep steps in the ski
 
 ## Consequences
 
-For `full-stop`, write "Use when the user asks for full stop or wants a PR ready
-for them to merge." A question like "What does full stop mean?" asks for an explanation.
+For `full-stop`, write "Use when the user asks for full stop or wants a PR ready for them to merge."
+A question like "What does full stop mean?" asks for an explanation.
 
 ## Alternatives considered
 

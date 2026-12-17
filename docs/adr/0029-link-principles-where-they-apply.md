@@ -9,15 +9,15 @@ Agents need guidance when they face the choice a principle helps them make.
 
 ## Decision
 
-Link a principle from the skill if it applies throughout the workflow.
-Otherwise, link it from the playbook step where it changes a decision.
+Link a principle from the skill if it applies throughout the workflow. Otherwise, link it from the
+playbook step where it changes a decision.
 
 ## Consequences
 
-Every shared principle needs at least one link from a skill or playbook.
-Remove the principle when its last use disappears.
+Every shared principle needs at least one link from a skill or playbook. Remove the principle when
+its last use disappears.
 
 ## Alternatives considered
 
-A catalog would give agents a second way to find principles. Revisit it only
-if agents repeatedly miss relevant guidance despite following the links.
+A catalog would give agents a second way to find principles. Revisit it only if agents repeatedly
+miss relevant guidance despite following the links.

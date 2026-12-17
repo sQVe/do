@@ -9,8 +9,8 @@ A mocked login response can pass while Safari still rejects the session cookie.
 
 ## Decision
 
-Exercise the promised behavior under the conditions that matter. An automated
-test counts as direct proof when it observes that outcome under those conditions.
+Exercise the promised behavior under the conditions that matter. An automated test counts as direct
+proof when it observes that outcome under those conditions.
 
 ## Consequences
 

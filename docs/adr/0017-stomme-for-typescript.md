@@ -13,8 +13,8 @@ Use Stomme to manage the TypeScript conventions and project checks for the insta
 
 ## Consequences
 
-Contributors can reuse shared tooling. We take on Stomme updates and must check
-how they affect the project.
+Contributors can reuse shared tooling. We take on Stomme updates and must check how they affect the
+project.
 
 ## Alternatives considered
 

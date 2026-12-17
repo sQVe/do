@@ -5,8 +5,7 @@
 
 ## Context
 
-Contributors need a predictable place to find the behavior a project promises and how to
-check it.
+Contributors need a predictable place to find the behavior a project promises and how to check it.
 
 ## Decision
 
@@ -16,8 +15,8 @@ when each has its first entry.
 
 ## Consequences
 
-Unit tests stay beside their code. Link to existing integration and end-to-end suites
-where they already live.
+Unit tests stay beside their code. Link to existing integration and end-to-end suites where they
+already live.
 
 ## Alternatives considered
 

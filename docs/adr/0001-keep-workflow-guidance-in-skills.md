@@ -9,8 +9,8 @@ Installing skills and deciding how to handle a request are separate jobs.
 
 ## Decision
 
-Keep workflow guidance in Markdown skills. Once installed, the skills work without
-calling the installer.
+Keep workflow guidance in Markdown skills. Once installed, the skills work without calling the
+installer.
 
 ## Consequences
 
@@ -18,5 +18,4 @@ Contributors can change a skill without rebuilding the installer.
 
 ## Alternatives considered
 
-A CLI could direct each step, but every harness would then need that executable
-at task time.
+A CLI could direct each step, but every harness would then need that executable at task time.

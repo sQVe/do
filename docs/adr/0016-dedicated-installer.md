@@ -18,5 +18,5 @@ Users get the same setup across machines. We need to track which files belong to
 
 ## Alternatives considered
 
-Personal dotfiles would tie setup to one environment. Putting installation in
-Stomme would make a development tool responsible for distributing skills.
+Personal dotfiles would tie setup to one environment. Putting installation in Stomme would make a
+development tool responsible for distributing skills.

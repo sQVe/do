@@ -9,13 +9,13 @@ A login failure may turn out to be a timeout caused by a slow query.
 
 ## Decision
 
-When new evidence changes the kind of work, check whether another playbook
-fits better. Keep the original goal and permissions.
+When new evidence changes the kind of work, check whether another playbook fits better. Keep the
+original goal and permissions.
 
 ## Consequences
 
-An agent investigating a timeout can follow the performance playbook to
-measure the query. A request for an explanation still ends without edits.
+An agent investigating a timeout can follow the performance playbook to measure the query. A request
+for an explanation still ends without edits.
 
 ## Alternatives considered
 

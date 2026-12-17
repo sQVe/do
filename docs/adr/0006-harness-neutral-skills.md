@@ -9,13 +9,12 @@ Agents in different harnesses can pursue the same goal with different tools.
 
 ## Decision
 
-Describe the action and expected result in the skill. Keep tool names and calling
-conventions in host-specific guidance.
+Describe the action and expected result in the skill. Keep tool names and calling conventions in
+host-specific guidance.
 
 ## Consequences
 
-One skill serves multiple harnesses. Each harness still needs a way to perform the
-action.
+One skill serves multiple harnesses. Each harness still needs a way to perform the action.
 
 ## Alternatives considered
 

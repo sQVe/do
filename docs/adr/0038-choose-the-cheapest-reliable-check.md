@@ -14,8 +14,8 @@ Choose the cheapest check that reliably catches it, counting upkeep and runtime.
 
 ## Consequences
 
-A component test can check navigation. A real page reload can reveal a draft
-that survived navigation only because it stayed in memory.
+A component test can check navigation. A real page reload can reveal a draft that survived
+navigation only because it stayed in memory.
 
 ## Alternatives considered
 

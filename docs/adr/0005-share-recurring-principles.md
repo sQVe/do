@@ -15,8 +15,8 @@ one definition.
 
 ## Consequences
 
-For example, both a bug fix and a refactoring may call for deleting an obsolete
-check before adding a new one. Both can refer to the same principle.
+For example, both a bug fix and a refactoring may call for deleting an obsolete check before adding
+a new one. Both can refer to the same principle.
 
 ## Alternatives considered
 

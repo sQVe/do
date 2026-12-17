@@ -14,8 +14,8 @@ at publication. "Full send" authorizes a merge once required reviews and checks 
 
 ## Consequences
 
-The agent can use earlier context to understand "Now fix it" without carrying over
-merge permission from a previous task.
+The agent can use earlier context to understand "Now fix it" without carrying over merge permission
+from a previous task.
 
 ## Alternatives considered
 

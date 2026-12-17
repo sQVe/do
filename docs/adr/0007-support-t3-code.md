@@ -14,8 +14,8 @@ capabilities for work such as delegating a task or monitoring a PR.
 
 ## Consequences
 
-Users can switch harnesses within T3 without setting up a separate integration. We need to
-keep the T3 guidance current.
+Users can switch harnesses within T3 without setting up a separate integration. We need to keep the
+T3 guidance current.
 
 ## Alternatives considered
 

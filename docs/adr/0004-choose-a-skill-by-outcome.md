@@ -9,8 +9,8 @@
 
 ## Decision
 
-Before acting, check that the skill ends where the user wants to stop. If it does not,
-choose the right skill or answer directly.
+Before acting, check that the skill ends where the user wants to stop. If it does not, choose the
+right skill or answer directly.
 
 ## Consequences
 

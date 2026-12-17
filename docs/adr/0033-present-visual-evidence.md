@@ -9,13 +9,13 @@ A written report can miss a clipped label or a flicker during a transition.
 
 ## Decision
 
-When the result is visible, capture it on the build being delivered. Inspect the
-evidence, show it to the user and briefly explain what it demonstrates.
+When the result is visible, capture it on the build being delivered. Inspect the evidence, show it
+to the user and briefly explain what it demonstrates.
 
 ## Consequences
 
-Show before-and-after screenshots for a layout fix at the affected viewport.
-For an interaction or animation, show a recording from a known starting state.
+Show before-and-after screenshots for a layout fix at the affected viewport. For an interaction or
+animation, show a recording from a known starting state.
 
 ## Alternatives considered
 

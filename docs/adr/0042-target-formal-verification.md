@@ -14,8 +14,8 @@ ordinary tests. State the assumptions, bounds and connection to the code.
 
 ## Consequences
 
-A model can check for duplicate writes across all retry orders within a bound.
-The result covers only the modeled operations and assumptions.
+A model can check for duplicate writes across all retry orders within a bound. The result covers
+only the modeled operations and assumptions.
 
 ## Alternatives considered
 

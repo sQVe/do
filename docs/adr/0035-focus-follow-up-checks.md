@@ -9,8 +9,8 @@ Starting a fresh review after every fix can keep a change open indefinitely.
 
 ## Decision
 
-Fix confirmed defects. Check each repair and the behavior it affects.
-Consider another broad review only if the repair substantially expands the scope.
+Fix confirmed defects. Check each repair and the behavior it affects. Consider another broad review
+only if the repair substantially expands the scope.
 
 ## Consequences
 

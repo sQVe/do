@@ -15,8 +15,8 @@ and checks pass. It stops when GitHub confirms the merge.
 
 ## Consequences
 
-Both skills can use the same monitoring steps. A PR waiting in a merge queue
-still leaves `full-send` with work to do.
+Both skills can use the same monitoring steps. A PR waiting in a merge queue still leaves
+`full-send` with work to do.
 
 ## Alternatives considered
 

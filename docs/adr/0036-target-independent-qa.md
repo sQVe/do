@@ -14,8 +14,8 @@ not implement the change to exercise that behavior independently.
 
 ## Consequences
 
-A recording of a successful automated Safari sign-in needs no repeat run.
-A Chromium recording leaves Safari unverified. If nobody can run Safari, say so.
+A recording of a successful automated Safari sign-in needs no repeat run. A Chromium recording
+leaves Safari unverified. If nobody can run Safari, say so.
 
 ## Alternatives considered
 
