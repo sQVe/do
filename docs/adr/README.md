@@ -5,11 +5,32 @@ separate records, even when they arise in the same discussion.
 
 ## Index
 
+### Skills and playbooks
+
 - [0001: Start with skills only](./0001-start-with-skills-only.md)
 - [0002: Let the user activate `do`](./0002-let-the-user-activate-do.md)
 - [0003: Load guidance by task](./0003-load-guidance-by-task.md)
 - [0004: Choose a playbook by the requested outcome](./0004-choose-a-playbook-by-outcome.md)
 - [0005: Share a principle when a second playbook needs it](./0005-share-recurring-principles.md)
+
+### Harnesses and orchestration
+
+- [0006: Keep playbooks independent of the harness](./0006-harness-neutral-playbooks.md)
+- [0007: Include built-in support for T3 Code](./0007-support-t3-code.md)
+- [0008: Leave orchestration to the harness or orchestrator](./0008-delegate-orchestration.md)
+
+### Implementation
+
+- [0011: Look for a simpler solution before adding code](./0011-subtract-before-adding.md)
+- [0012: Keep a refactoring only when it improves understanding](./0012-justify-refactoring.md)
+
+### Verification
+
+- [0009: Keep verification guidance in the project](./0009-project-owned-verification.md)
+- [0010: Define observable success before implementation](./0010-define-observable-success.md)
+- [0013: Group journeys and laws under `verification/`](./0013-verification-layout.md)
+- [0014: Describe a journey as a repeatable user scenario](./0014-repeatable-journeys.md)
+- [0015: Reserve changes to laws for the owner](./0015-owner-controlled-laws.md)
 
 ## Open questions
 
@@ -24,6 +45,10 @@ decision above if it has a lasting tradeoff.
   PR or passing CI? What extra work should require an explicit request?
 - **Verification.** When does a repeatable check of the affected behavior suffice, and
   when should another agent independently review or exercise the change?
+- **Journeys.** How do we discover important user paths, select those affected by a change
+  and detect when a journey stops exercising the behavior it claims to check?
+- **Simplicity.** On tasks where agents previously added unnecessary code, does checking
+  for a simpler solution first change what they ship?
 
 ## Maintaining the records
 
