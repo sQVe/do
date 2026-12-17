@@ -71,6 +71,16 @@ separate records, even when they arise in the same discussion.
 - [0041: Show that important checks detect violations](./0041-show-checks-can-fail.md)
 - [0042: Reserve formal verification for hard-to-test guarantees](./0042-target-formal-verification.md)
 
+### Verification setup and maintenance
+
+- [0043: Use one verification playbook across workflows](./0043-share-the-verification-playbook.md)
+- [0044: Start verification with representative journeys](./0044-set-up-representative-journeys.md)
+- [0045: Have a fresh agent test the setup instructions](./0045-test-setup-independently.md)
+- [0046: Maintain affected verification as part of implementation](./0046-maintain-affected-verification.md)
+- [0047: Expand verification beyond the task only on request](./0047-expand-coverage-on-request.md)
+- [0048: Reuse evidence while it still applies](./0048-reuse-relevant-evidence.md)
+- [0049: Keep verification separate from real user data](./0049-isolate-verification-data.md)
+
 ## Open questions
 
 These are topics for discussion. Remove each question when settled and record the
@@ -83,8 +93,6 @@ decision above if it has a lasting tradeoff.
   find them across harnesses?
 - **Repairs.** After how many failed attempts to fix the same defect should the agent
   stop and reassess with the user?
-- **Journeys.** How do we discover important user paths, select those affected by a change
-  and detect when a journey stops exercising the behavior it claims to check?
 - **Simplicity.** On tasks where agents previously added unnecessary code, does checking
   for a simpler solution first change what they ship?
 

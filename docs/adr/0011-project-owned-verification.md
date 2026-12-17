@@ -10,13 +10,14 @@ application.
 
 ## Decision
 
-The project owns its verification instructions and scripts. `do` guides agents in
-discovering, creating and using them.
+The project owns its verification instructions and scripts. Its journey index
+lists each user goal, what changes affect it, where to check it and how to prove it.
+Include indirect effects through shared code. `do` helps agents find, create and use it.
 
 ## Consequences
 
-The project can update its checks alongside the behavior they cover. A new project may
-need to set up those checks first.
+For example, the project can tell agents that a change to shared storage affects
+both the hosted app and its offline version.
 
 ## Alternatives considered
 

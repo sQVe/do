@@ -10,8 +10,9 @@ check it.
 
 ## Decision
 
-Use `verification/README.md` for setup, evidence and cleanup. Add `verification/journeys/`
-and `verification/laws/` when each has its first entry.
+Keep setup, the journey index, evidence instructions and cleanup in
+`verification/README.md`. Add `verification/journeys/` and `verification/laws/`
+when each has its first entry.
 
 ## Consequences
 
