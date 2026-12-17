@@ -9,7 +9,7 @@ Bash and Zsh treat `do` as a shell keyword and reject `do install`.
 
 ## Decision
 
-Name the installer executable `do-skills`. Keep `do` as the project name and `/do` as the skill.
+Name the installer executable `do-skills`. Keep `do` as the project name.
 
 ## Consequences
 

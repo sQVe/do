@@ -9,7 +9,7 @@ An agent investigating a bug has no use for instructions on publishing a fix.
 
 ## Decision
 
-Read the selected playbook and load each relevant principle when the task calls for it.
+Read the selected skill and load each relevant principle when the task calls for it.
 
 ## Consequences
 

@@ -1,15 +1,15 @@
-# ADR 0005: Share a principle when a second playbook needs it
+# ADR 0005: Share a principle when a second skill needs it
 
 **Date**: 2026-12-17\
 **Status**: Accepted
 
 ## Context
 
-Two copies of the same guidance can drift as playbooks change.
+Two copies of the same guidance can drift as skills change.
 
 ## Decision
 
-Keep guidance in its playbook until another playbook needs the same advice.
+Keep guidance in its skill until another skill needs the same advice.
 Then extract one principle and reference it from both.
 
 ## Consequences

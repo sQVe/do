@@ -14,7 +14,7 @@ calling the installer.
 
 ## Consequences
 
-Contributors can change a playbook without rebuilding the installer.
+Contributors can change a skill without rebuilding the installer.
 
 ## Alternatives considered
 

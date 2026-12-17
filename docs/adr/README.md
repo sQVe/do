@@ -5,17 +5,17 @@ separate records, even when they arise in the same discussion.
 
 ## Index
 
-### Skills and playbooks
+### Skills
 
 - [0001: Keep workflow guidance in skills](./0001-keep-workflow-guidance-in-skills.md)
-- [0002: Let the user activate `do`](./0002-let-the-user-activate-do.md)
+- [0002: Discover skills by description](./0002-discover-skills-by-description.md)
 - [0003: Load guidance by task](./0003-load-guidance-by-task.md)
-- [0004: Choose a playbook by the requested outcome](./0004-choose-a-playbook-by-outcome.md)
-- [0005: Share a principle when a second playbook needs it](./0005-share-recurring-principles.md)
+- [0004: Choose a skill by the requested outcome](./0004-choose-a-skill-by-outcome.md)
+- [0005: Share a principle when a second skill needs it](./0005-share-recurring-principles.md)
 
 ### Harnesses and orchestration
 
-- [0006: Keep playbooks independent of the harness](./0006-harness-neutral-playbooks.md)
+- [0006: Keep skills independent of the harness](./0006-harness-neutral-skills.md)
 - [0007: Include built-in support for T3 Code](./0007-support-t3-code.md)
 - [0008: Leave orchestration to the harness or orchestrator](./0008-delegate-orchestration.md)
 
@@ -39,15 +39,21 @@ separate records, even when they arise in the same discussion.
 - [0018: Use Effect for installer I/O](./0018-effect-for-installer-io.md)
 - [0019: Name the installer `do-skills`](./0019-name-the-installer.md)
 
+### Workflows
+
+- [0020: Let the caller choose the next step](./0020-return-control-to-the-calling-skill.md)
+- [0021: Scope delivery permission to the request](./0021-scope-delivery-to-the-request.md)
+
 ## Open questions
 
 These are topics for discussion. Remove each question when settled and record the
 decision above if it has a lasting tradeoff.
 
-- **Activation.** Does `do` stay active for follow-ups after the host compacts a conversation?
-  Try a conversation that starts with an investigation and continues with a request to fix it.
-- **Playbooks.** Which tasks need distinct playbooks? Start by comparing the first action
-  and stopping point for an investigation, a bug fix and a feature request.
+- **Routing.** Do descriptions alone work across harnesses in T3 Code? Compare them
+  with one global routing sentence. Check where each task stops and what it writes,
+  including follow-ups after compaction and questions that mention "full send".
+- **Skills.** Which tasks need separate skills? Compare the first action and stopping
+  point for an investigation, a bug fix and a feature request.
 - **Delivery.** Should a request to fix a bug end with a verified local change, a published
   PR or passing CI? What extra work should require an explicit request?
 - **Verification.** When does a repeatable check of the affected behavior suffice, and
