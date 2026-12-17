@@ -3,6 +3,9 @@
 **Date**: YYYY-MM-DD\
 **Status**: Accepted
 
+<!-- Keep this ADR as short as possible. Readers should understand what we chose and
+why in one reading. Cut anything they don't need to follow the decision. -->
+
 ## Context
 
 <!-- What problem or constraint made a decision necessary? -->
