@@ -5,8 +5,9 @@
 
 ## Context
 
-A law tests a lasting promise, such as never approving a high-risk change. It runs in
-the project's test suite. An agent could make a failure disappear by weakening the promise.
+A law states a lasting guarantee, such as never approving a high-risk change.
+The project checks it in its test suite. An agent could make a failing check pass
+by weakening the guarantee.
 
 ## Decision
 
@@ -14,8 +15,8 @@ An agent needs explicit owner approval to change or remove a law.
 
 ## Consequences
 
-The owner can review changes to guarantees separately from routine test maintenance. A
-passing law covers only the behavior it exercises.
+The owner can review changes to guarantees separately from routine test maintenance.
+A passing check covers only the cases it exercises.
 
 ## Alternatives considered
 

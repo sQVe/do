@@ -15,8 +15,8 @@ actions and their effects on the running product.
 
 ## Consequences
 
-A journey can start in Markdown. When a script or end-to-end test covers it, point to that
-check instead of maintaining two sets of steps.
+Keep manual steps in Markdown when automation costs more than it saves.
+Link to existing tests for the parts they cover. Document only the remaining steps.
 
 ## Alternatives considered
 

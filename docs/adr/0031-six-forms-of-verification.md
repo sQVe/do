@@ -23,7 +23,8 @@ project requires. One run can answer several questions.
 
 ## Consequences
 
-An automated sign-in test can also exercise the entire user journey.
+One integration test can exercise the uninstall journey and check the law that
+unrelated files survive. Reuse that evidence for both claims.
 
 ## Alternatives considered
 

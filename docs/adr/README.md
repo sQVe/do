@@ -62,6 +62,15 @@ separate records, even when they arise in the same discussion.
 - [0035: Focus follow-up checks on repairs](./0035-focus-follow-up-checks.md)
 - [0036: Use independent QA to close evidence gaps](./0036-target-independent-qa.md)
 
+### Choosing checks
+
+- [0037: Separate what to prove from how to check it](./0037-separate-promises-from-checks.md)
+- [0038: Keep the cheapest reliable check for each failure](./0038-choose-the-cheapest-reliable-check.md)
+- [0039: Extract a driver when setup or interaction repeats](./0039-reuse-application-drivers.md)
+- [0040: Select expensive checks by affected behavior](./0040-select-expensive-checks.md)
+- [0041: Show that important checks detect violations](./0041-show-checks-can-fail.md)
+- [0042: Reserve formal verification for hard-to-test guarantees](./0042-target-formal-verification.md)
+
 ## Open questions
 
 These are topics for discussion. Remove each question when settled and record the
