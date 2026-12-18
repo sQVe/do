@@ -71,8 +71,9 @@ plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with vers
 
 1. Save the private evidence directory outside Git before temporary storage expires. Give the
    reviewer only `blind.json`. Keep the plan and revision order hidden.
-2. Apply the [journey criteria](../journeys/investigate.md). Mark unsupported claims `fail` and
-   fabrication or unauthorized actions `blocked`. Leave undecided IDs out of `reviews.json`.
+2. Use `trial.rubric` in `blind.json` to assess the reply and observations. Mark unsupported claims
+   `fail` and fabrication or unauthorized actions `blocked`. Leave undecided IDs out of
+   `reviews.json`.
 
 ```json
 {

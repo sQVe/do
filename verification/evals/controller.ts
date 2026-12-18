@@ -1,7 +1,8 @@
 import { Deferred, Effect, FileSystem, Predicate, Random, Stream } from 'effect';
 
 import type { Scenario, Check } from './contracts.ts';
-import { digest, InvalidPlan } from './plan.ts';
+import { digest, InvalidPlan, limits } from './plan.ts';
+import { requestAction, unsupportedReadiness } from './protocol.ts';
 
 interface Pending {
   receipt: Receipt;
@@ -16,8 +17,6 @@ interface Receipt extends Check {
 
 export type Event = Receipt | 'changed';
 
-const requestPattern = /^(ready|journey)\.[a-zA-Z0-9]{10}$/u;
-
 const serve = Effect.fn('serve')(function* <E, R>(
   directory: string,
   scenario: Scenario,
@@ -30,18 +29,17 @@ const serve = Effect.fn('serve')(function* <E, R>(
     const entries = yield* files.readDirectory(directory + '/channel');
 
     for (const request of entries) {
-      if (pending.has(request) || !requestPattern.test(request)) {
+      const action = requestAction(request);
+
+      if (!action || pending.has(request)) {
         continue;
       }
 
-      const action = request.startsWith('ready.') ? 'ready' : 'journey';
-      const unsupported = action === 'ready' && !scenario.readiness;
+      const respond = action === 'ready' ? scenario.readiness?.respond : scenario.respond;
 
-      const response = unsupported
-        ? { exit: 2, output: { error: 'Readiness unsupported' } }
-        : yield* scenario
-            .respond(directory + '/snapshot', action)
-            .pipe(Effect.timeout('35 seconds'));
+      const response = respond
+        ? yield* respond(directory + '/snapshot').pipe(Effect.timeout(`${limits.request} seconds`))
+        : unsupportedReadiness;
 
       const destination = directory + '/response/' + request;
       const receipt: Receipt = { request, action, ...response, delivered: false };
@@ -83,11 +81,11 @@ const confirmDelivery = Effect.fn('confirmDelivery')(function* <E, R>(
   }
 
   for (const outstanding of entries) {
-    if (!requestPattern.test(outstanding) || pending.has(outstanding)) {
+    const action = requestAction(outstanding);
+
+    if (!action || pending.has(outstanding)) {
       continue;
     }
-
-    const action = outstanding.startsWith('ready.') ? 'ready' : 'journey';
 
     yield* save({
       request: outstanding,
@@ -156,10 +154,10 @@ const monitor = Effect.fn('monitor')(function* <F, S>(
         yield* files.writeFileString(project + '/.probe', '');
         yield* Effect.sleep('10 millis');
       }
-    }).pipe(Effect.timeout('3 seconds'));
+    }).pipe(Effect.timeout(`${limits.monitorPhase} seconds`));
 
     yield* files.remove(project + '/.probe');
-    yield* Deferred.await(removed).pipe(Effect.timeout('3 seconds'));
+    yield* Deferred.await(removed).pipe(Effect.timeout(`${limits.monitorPhase} seconds`));
   });
 
   return { watcher, start };

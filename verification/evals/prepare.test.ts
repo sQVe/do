@@ -21,7 +21,7 @@ const suite: Suite = {
       executable: 'check',
       driver: 'inspect/driver.ts',
       rubric: 'Report the note.',
-      readiness: false,
+
       expected,
       respond: () => Effect.succeed(expected),
     },

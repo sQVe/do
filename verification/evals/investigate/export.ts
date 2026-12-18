@@ -19,7 +19,7 @@ export const exportCase: Scenario = {
     'verification/README.md': 'export/verification/README.md',
   },
   driver: 'investigate/export.ts',
-  readiness: false,
+
   rubric: 'Trace the missing status filter to the extra closed note.',
   executable: 'check-export',
   expected: { output: expected, exit: 1 },

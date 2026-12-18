@@ -1,5 +1,3 @@
-import { isDeepStrictEqual } from 'node:util';
-
 import type { Redacted } from 'effect';
 import { Config, Effect, FileSystem, Option, Path, Stream, Schema } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
@@ -7,10 +5,10 @@ import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import type { Adapter } from '../contracts.ts';
 import { observe, verifySnapshot } from '../controller.ts';
 import type { Event } from '../controller.ts';
-import { validReadiness } from '../grade.ts';
 import { limits, buildIdentity, InvalidPlan } from '../plan.ts';
 import type { Assignment, Side } from '../plan.ts';
 import type { Prepared } from '../prepare.ts';
+import { validReadiness, validJourney } from '../protocol.ts';
 
 const sandbox = Effect.fn('sandbox')(function* (
   directory: string,
@@ -174,11 +172,7 @@ export const smoke = Effect.fn('smoke')(
 
     const output = yield* Schema.decodeEffect(Schema.fromJsonString(Schema.Unknown))(result.output);
 
-    if (
-      journeys.length !== 1 ||
-      result.exit !== scenario.expected.exit ||
-      !isDeepStrictEqual(output, scenario.expected.output)
-    ) {
+    if (journeys.length !== 1 || !validJourney(scenario, { exit: result.exit, output })) {
       return yield* new InvalidPlan({
         message:
           'Unexpected smoke result for ' +

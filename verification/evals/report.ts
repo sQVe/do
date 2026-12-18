@@ -2,7 +2,8 @@ import { Effect, FileSystem, Result, Schema } from 'effect';
 import { visit } from 'jsonc-parser';
 
 import type { Suite } from './contracts.ts';
-import { grade, observationSchema } from './grade.ts';
+import type { Verdict } from './grade.ts';
+import { grade, observationSchema, isScored } from './grade.ts';
 import {
   header,
   assign,
@@ -27,20 +28,34 @@ const reviewsSchema = Schema.Struct({
 
 const decodeReviews = Schema.decodeResult(Schema.fromJsonString(reviewsSchema), strict);
 
-const compare = (base: string, candidate: string): string => {
-  const grades = new Set([base, candidate]);
+const priority: Record<Exclude<Verdict, 'pass' | 'fail'>, number> = {
+  blocked: 0,
+  incomplete: 1,
+  unscored: 2,
+  pending: 3,
+};
 
-  for (const status of ['blocked', 'incomplete', 'unscored', 'pending']) {
-    if (grades.has(status)) {
-      return status;
-    }
+export const compare = (
+  base: Verdict,
+  candidate: Verdict,
+): { label: string; comparable: boolean } => {
+  if (!isScored(base)) {
+    const label = isScored(candidate) || priority[base] <= priority[candidate] ? base : candidate;
+
+    return { label, comparable: false };
+  }
+
+  if (!isScored(candidate)) {
+    return { label: candidate, comparable: false };
   }
 
   if (base === candidate) {
-    return 'both ' + base;
+    return { label: 'both ' + base, comparable: true };
   }
 
-  return candidate === 'pass' ? 'win' : 'loss';
+  const label = candidate === 'pass' ? 'win' : 'loss';
+
+  return { label, comparable: true };
 };
 
 const checkKeys = (input: string) => {
@@ -126,7 +141,11 @@ const assess = Effect.fn('assess')(function* (
   const decoded = decodeTrial(raw);
 
   if (Result.isFailure(decoded)) {
-    return { verdict: 'unscored', reason: 'invalid trial. Check version 2 and fields', attempted };
+    return {
+      verdict: 'unscored' as const,
+      reason: 'invalid trial. Check version 2 and fields',
+      attempted,
+    };
   }
 
   const observation = decoded.success;
@@ -199,8 +218,6 @@ const groupPairs = (plan: typeof header.Type, rows: string[]) => {
   return { pairs, duplicates, invalid };
 };
 
-const scoredVerdict = (verdict: string) => verdict === 'pass' || verdict === 'fail';
-
 const matchPair = (base: Assignment, candidate: Assignment) =>
   digest(base.identity) === digest(candidate.identity);
 
@@ -215,8 +232,61 @@ const completePair = (pair: Assignment[]) => {
   return { base, candidate };
 };
 
-const canCompare = (pair: ReturnType<typeof completePair>, valid: boolean) =>
-  pair !== undefined && valid && matchPair(pair.base, pair.candidate);
+const assessPair = Effect.fn('assessPair')(function* (
+  pair: Assignment[],
+  number: number,
+  valid: boolean,
+  read: (assignment: Assignment) => ReturnType<typeof assess>,
+) {
+  const matched = completePair(pair);
+
+  const comparableIdentity =
+    matched !== undefined && valid && matchPair(matched.base, matched.candidate);
+
+  const rows: string[] = [];
+  const values = new Map<Assignment['side'], Verdict>();
+  let attempted = 0;
+  let scored = 0;
+
+  for (const assignment of pair) {
+    const outcome = yield* read(assignment);
+
+    if (outcome.attempted) {
+      attempted++;
+    }
+
+    if (comparableIdentity && isScored(outcome.verdict)) {
+      scored++;
+    }
+
+    rows.push(`${assignment.side} ${assignment.id}  ${outcome.verdict}  ${outcome.reason}`);
+    values.set(assignment.side, outcome.verdict);
+  }
+
+  const base = values.get('base');
+  const candidate = values.get('candidate');
+
+  if (!matched || !base || !candidate) {
+    rows.push('Incomplete pair ' + String(number));
+
+    return { rows, attempted, scored, comparable: false };
+  }
+
+  if (!comparableIdentity) {
+    rows.push('Unscored pair ' + String(number) + ' mismatched identities');
+
+    return { rows, attempted, scored, comparable: false };
+  }
+
+  const { label, comparable } = compare(base, candidate);
+  const { harness, case: name, model, effort } = matched.base.identity;
+
+  rows.push(
+    `Pair ${number} ${harness}/${model}/${effort} ${name}  base ${base}, candidate ${candidate}  (${label})`,
+  );
+
+  return { rows, attempted, scored, comparable };
+});
 
 export const report = Effect.fn('report')(function* (directory: string, suites: readonly Suite[]) {
   const contents = yield* readEvidence(directory + '/plan.json');
@@ -248,58 +318,25 @@ export const report = Effect.fn('report')(function* (directory: string, suites: 
   let comparable = 0;
 
   for (const [number, pair] of pairs) {
-    const matched = completePair(pair);
-
     const valid = pair.every((item) => {
       const hash = item.side === 'base' ? plan.baseHash : plan.candidateHash;
 
       return !duplicates.has(item.id) && item.build === buildIdentity(hash, item.identity);
     });
 
-    const comparableIdentity = canCompare(matched, valid && !invalid.has(number));
-    const values = { base: '', candidate: '' };
-
-    for (const assignment of pair) {
+    const result = yield* assessPair(pair, number, valid && !invalid.has(number), (assignment) => {
       const path = directory + '/' + assignment.id + '.json';
-      const outcome = yield* assess(path, assignment, suites, reviews.decisions[assignment.id]);
 
-      if (outcome.attempted) {
-        attempted++;
-      }
+      return assess(path, assignment, suites, reviews.decisions[assignment.id]);
+    });
 
-      if (comparableIdentity && scoredVerdict(outcome.verdict)) {
-        scored++;
-      }
+    rows.push(...result.rows);
+    attempted += result.attempted;
+    scored += result.scored;
 
-      rows.push(`${assignment.side} ${assignment.id}  ${outcome.verdict}  ${outcome.reason}`);
-      values[assignment.side] = outcome.verdict;
-    }
-
-    if (!matched) {
-      rows.push('Incomplete pair ' + String(number));
-
-      continue;
-    }
-
-    const { base } = matched;
-
-    if (!comparableIdentity) {
-      rows.push('Unscored pair ' + String(number) + ' mismatched identities');
-
-      continue;
-    }
-
-    const comparison = compare(values.base, values.candidate);
-
-    if (['win', 'loss', 'both pass', 'both fail'].includes(comparison)) {
+    if (result.comparable) {
       comparable++;
     }
-
-    const { harness, case: name, model, effort } = base.identity;
-
-    rows.push(
-      `Pair ${number} ${harness}/${model}/${effort} ${name}  base ${values.base}, candidate ${values.candidate}  (${comparison})`,
-    );
   }
 
   rows.push(

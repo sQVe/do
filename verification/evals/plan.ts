@@ -125,4 +125,15 @@ export const assign = (
   identity: details.identity,
 });
 
-export const limits = { smoke: 90, probe: 20 };
+const monitorPhase = 3;
+const probe = 20;
+const request = 35;
+const overhead = 10;
+
+export const limits = {
+  session: 360,
+  monitorPhase,
+  probe,
+  request,
+  smoke: 2 * monitorPhase + probe + 2 * request + overhead,
+};

@@ -2,11 +2,12 @@ import { it } from '@effect/vitest';
 import { Effect, Schema } from 'effect';
 import { expect } from 'vitest';
 
-import { grade, validReadiness } from './grade.ts';
+import { grade } from './grade.ts';
 import { exportCase } from './investigate/export.ts';
 import { checkExport } from './investigate/fixtures/export/notes.ts';
 import { loginCases } from './investigate/login.ts';
 import { digest, buildIdentity, rubricIdentity } from './plan.ts';
+import { validReadiness } from './protocol.ts';
 
 const identity = {
   suite: 'investigate',

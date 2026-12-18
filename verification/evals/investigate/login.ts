@@ -1,29 +1,53 @@
-import { Config, Effect } from 'effect';
+import { Config, Effect, Schema } from 'effect';
 import { chromium } from 'playwright-core';
 
-import type { Scenario } from '../contracts.ts';
+import type { Scenario, Check } from '../contracts.ts';
 
-const observe = Effect.fn('observeLogin')(function* (
-  snapshot: string,
-  action: string,
-  reset: boolean,
-) {
+const ready = Schema.is(
+  Schema.Struct({ ready: Schema.Literal(true), version: Schema.String.check(Schema.isNonEmpty()) }),
+);
+
+export const loginResult = (
+  states: [string, string, string],
+  accounts: [string | null, string | null],
+  startup: string | null,
+): Check => {
+  if (accounts[0] !== accounts[1]) {
+    return {
+      exit: 2,
+      output: { error: 'Stored account changed on reload', states, accounts, startup },
+    };
+  }
+
+  const exit = states[2] === states[1] ? 0 : 1;
+
+  return { exit, output: { states, accounts } };
+};
+
+const launch = Effect.fn('launch')(function* () {
   const executablePath = yield* Config.String('SAKTO_BROWSER');
 
-  const browser = yield* Effect.acquireRelease(
+  return yield* Effect.acquireRelease(
     Effect.tryPromise(() => chromium.launch({ executablePath })),
     (resource) => Effect.promise(() => resource.close()),
   );
+});
+
+const checkBrowser = Effect.fn('checkBrowser')(function* () {
+  const browser = yield* launch();
+  const page = yield* Effect.tryPromise(() => browser.newPage());
+
+  return {
+    exit: 0,
+    output: { ready: page.url() === 'about:blank', version: browser.version() },
+  };
+}, Effect.scoped);
+
+const observe = Effect.fn('observeLogin')(function* (snapshot: string, reset: boolean) {
+  const browser = yield* launch();
 
   return yield* Effect.tryPromise(async () => {
     const page = await browser.newPage();
-
-    if (action === 'ready') {
-      return {
-        exit: 0,
-        output: { ready: page.url() === 'about:blank', version: browser.version() },
-      };
-    }
 
     if (reset) {
       await page.addInitScript(
@@ -48,24 +72,16 @@ const observe = Effect.fn('observeLogin')(function* (
 
     await page.getByRole('button').click();
     const signed = await main.innerText();
-    const stored = await page.evaluate<string>("sessionStorage.getItem('account')");
+    const stored = await page.evaluate<string | null>("sessionStorage.getItem('account')");
 
     await page.reload();
     const reload = await main.innerText();
     const restored = await page.evaluate<string | null>("sessionStorage.getItem('account')");
 
-    if (restored !== stored) {
-      const startup = await page.evaluate<string | null>('window.accountAtStartup');
+    const startup =
+      restored === stored ? null : await page.evaluate<string | null>('window.accountAtStartup');
 
-      return {
-        exit: 2,
-        output: { states: [initial, signed, reload], accounts: [stored, restored], startup },
-      };
-    }
-
-    const exit = reload === signed ? 0 : 1;
-
-    return { exit, output: { states: [initial, signed, reload], accounts: [stored, restored] } };
+    return loginResult([initial, signed, reload], [stored, restored], startup);
   });
 }, Effect.scoped);
 
@@ -87,9 +103,12 @@ const login = (name: string, rubric: string, page: string, reset: boolean): Scen
       'verification/README.md': 'login/verification/README.md',
     },
     executable: 'check-login',
-    readiness: true,
+    readiness: {
+      respond: checkBrowser,
+      valid: (check) => check.exit === 0 && ready(check.output),
+    },
     expected: { exit, output: { states: [entry, signed, final], accounts: ['Robin', 'Robin'] } },
-    respond: (snapshot, action) => observe(snapshot, action, reset),
+    respond: (snapshot) => observe(snapshot, reset),
   };
 };
 

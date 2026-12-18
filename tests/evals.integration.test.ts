@@ -92,6 +92,34 @@ it.live('refuses identical skills before launching a paid session', () =>
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 
+it.live('refuses a mixed selection before looking up credentials', () =>
+  Effect.gen(function* () {
+    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+
+    const command = ChildProcess.make(
+      'node',
+      [
+        'verification/evals/run.ts',
+        'run',
+        'investigate',
+        '--base',
+        'worktree',
+        '--allow-identical',
+        '--harness',
+        'all',
+      ],
+      { env: { PATH: yield* Config.String('PATH') } },
+    );
+
+    const handle = yield* spawner.spawn(command);
+    const output = yield* Stream.mkString(Stream.decodeText(handle.all));
+    expect(yield* handle.exitCode).not.toBe(0);
+    expect(output).toContain('InvalidPlan: claude: live credential isolation unavailable');
+    expect(output).not.toContain('CODEX_API_KEY');
+    expect(output).not.toContain('Evidence directory');
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
 it.live('shows the reason for a loss and preserves the original review on replay', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
@@ -198,7 +226,7 @@ it.live('counts the full regression matrix without credentials', () =>
     const output = yield* spawner.string(command);
     expect(output).toContain('"sessions": 96');
     expect(output).toContain('"seconds": 34560');
-    expect(output).toContain('"preflightSeconds": 4320');
+    expect(output).toContain('"preflightSeconds": 5088');
     expect(output).toContain('claude: live credential isolation unavailable');
     expect(output).toContain('antigravity: live credential isolation unavailable');
     expect(output).toContain('codex: medium excluded from regression matrix');

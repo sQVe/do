@@ -6,6 +6,8 @@ export interface Check {
   exit: number;
 }
 
+type Driver = (snapshot: string) => Effect.Effect<Check, unknown, NodeServices.NodeServices>;
+
 export interface Scenario {
   name: string;
   prompt: string;
@@ -13,12 +15,9 @@ export interface Scenario {
   executable: string;
   driver: string;
   rubric: string;
-  readiness: boolean;
+  readiness?: { respond: Driver; valid: (check: Check) => boolean };
   expected: Check;
-  respond: (
-    snapshot: string,
-    action: string,
-  ) => Effect.Effect<Check, unknown, NodeServices.NodeServices>;
+  respond: Driver;
 }
 
 export interface Suite {

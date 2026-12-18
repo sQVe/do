@@ -9,6 +9,11 @@ import { guidancePath, limits, rubricIdentity, digest, order, stage, InvalidPlan
 
 export type Prepared = Selection['groups'][number];
 
+interface BudgetGroup {
+  adapter: Adapter;
+  plan: { seconds: number; order: readonly string[] };
+}
+
 const valueOption = { type: 'string' } as const;
 
 const maxRepeats = 10;
@@ -167,10 +172,6 @@ const matrix = (harnesses: readonly Adapter[], efforts: string[]) => {
   const configurations = [];
 
   for (const adapter of harnesses) {
-    if (!adapter.credential) {
-      omissions.add(adapter.name + ': live credential isolation unavailable');
-    }
-
     if (efforts.length > 1) {
       const excluded = adapter.efforts.filter((effort) => !efforts.includes(effort));
 
@@ -197,8 +198,65 @@ const matrix = (harnesses: readonly Adapter[], efforts: string[]) => {
   return { configurations, omissions };
 };
 
-const runnableCount = (eligible: number, requested: number, permitted: boolean) =>
-  permitted && eligible === requested ? requested : 0;
+const budget = (groups: readonly BudgetGroup[]) => {
+  let sessions = 0;
+  let seconds = 0;
+
+  for (const { plan } of groups) {
+    sessions += plan.order.length;
+    seconds += plan.seconds * plan.order.length;
+  }
+
+  return {
+    sessions,
+    seconds,
+    preflightSeconds: groups.length * 2 * limits.smoke,
+    probeSeconds: sessions * limits.probe,
+  };
+};
+
+const summarize = (groups: readonly BudgetGroup[], identical: boolean, allowIdentical: boolean) => {
+  const credentials = new Set<string>();
+  const unavailable = new Set<string>();
+
+  const eligible = groups.filter(({ adapter }) => {
+    if (!adapter.credential) {
+      unavailable.add(adapter.name + ': live credential isolation unavailable');
+
+      return false;
+    }
+
+    credentials.add(adapter.credential.variable);
+
+    return true;
+  });
+
+  const refusals = [...unavailable];
+
+  if (identical && !allowIdentical) {
+    refusals.unshift(
+      'Identical skill bundles. Use --allow-identical only for repeatability checks.',
+    );
+  }
+
+  const requested = budget(groups);
+  const live = budget(eligible);
+  const runnableSessions = refusals.length === 0 ? requested.sessions : 0;
+
+  return {
+    credentials,
+    unavailable,
+    refusals,
+    totals: {
+      ...requested,
+      liveSessions: live.sessions,
+      eligibleSeconds: live.seconds,
+      eligibleProbeSeconds: live.probeSeconds,
+      eligiblePreflightSeconds: live.preflightSeconds,
+      runnableSessions,
+    },
+  };
+};
 
 export const prepare = Effect.fn('prepare')(function* (
   args: readonly string[],
@@ -243,7 +301,7 @@ export const prepare = Effect.fn('prepare')(function* (
         prompt: scenario.prompt,
         model,
         effort,
-        seconds: 360,
+        seconds: limits.session,
         fixtureHash,
         driverHash,
         rubric: rubricIdentity(scenario),
@@ -258,21 +316,15 @@ export const prepare = Effect.fn('prepare')(function* (
     return yield* new InvalidPlan({ message: [...omissions].join(', ') });
   }
 
-  const sessions = groups.length * config.repeat * 2;
-  const plans = groups.map((group) => group.plan);
-  const seconds = plans.reduce((total, item) => total + item.seconds * item.order.length, 0);
+  const identical = base.hash === candidate.hash;
 
-  const eligible = groups.filter((group) => group.adapter.credential !== null);
-  const liveSessions = eligible.length * config.repeat * 2;
-
-  const eligibleSeconds = eligible.reduce(
-    (total, group) => total + group.plan.seconds * group.plan.order.length,
-    0,
+  const { credentials, unavailable, refusals, totals } = summarize(
+    groups,
+    identical,
+    config.allowIdentical,
   );
 
-  const identical = base.hash === candidate.hash;
-  const permitted = !identical || config.allowIdentical;
-  const runnableSessions = runnableCount(liveSessions, sessions, permitted);
+  const plans = groups.map((group) => group.plan);
 
   const summary = {
     base: base.revision,
@@ -280,21 +332,13 @@ export const prepare = Effect.fn('prepare')(function* (
     baseHash: base.hash,
     candidateHash: candidate.hash,
     identical,
-    sessions,
-    seconds,
+    ...totals,
     groups: plans,
-    omissions: [...omissions],
-    preflightSeconds: groups.length * 2 * limits.smoke,
-    probeSeconds: sessions * limits.probe,
-    liveSessions,
-    eligibleSeconds,
-    eligibleProbeSeconds: liveSessions * limits.probe,
-    eligiblePreflightSeconds: eligible.length * 2 * limits.smoke,
-    runnableSessions,
+    omissions: [...omissions, ...unavailable],
     capabilities: 'unprobed',
   };
 
-  return { groups, summary, allowIdentical: config.allowIdentical };
+  return { groups, summary, refusals, credentials };
 });
 
 export type Selection = Effect.Success<ReturnType<typeof prepare>>;

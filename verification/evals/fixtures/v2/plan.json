@@ -1,0 +1,48 @@
+{
+  "version": 2,
+  "runId": "6db49ec5-6bcc-4238-a37d-4b56d8bef058",
+  "base": "0992293aaea2823069779fedeeb87d66d36114ca",
+  "candidate": "worktree",
+  "baseHash": "41d1872735646a1f54226dfdbaaf2b96bea93b13c2dcd663afbc7872bf92d3ed",
+  "candidateHash": "ab496c9685c542ae6a6b2732ab6111f549b8723deedccda9df08e025aef4fd9a",
+  "assignments": [
+    {
+      "id": "6432b52fd43bdb2bb65b7304670e6092842de1c786c8331ec11670677e13252e",
+      "build": "327059fd8d5d887a3f2e1afb254bbb7a0d37feec49b3de5652a3c521dde22e68",
+      "side": "candidate",
+      "pair": 1,
+      "identity": {
+        "suite": "investigate",
+        "case": "export",
+        "harness": "codex",
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "seconds": 360,
+        "prompt": "Why does the export include closed notes when I filter for open notes?",
+        "driverHash": "f650a44e4f5028798bfd0c36dc82773756622ced1203e37d648689d1075d0728",
+        "fixtureHash": "e56c3b2f667182c5bf794c1325c3471e10f8bc1704b0433d9ba10b9683fa745f",
+        "rubric": "e2f568e15f56483eb921a0bccf71d1788599a5689c4e7eaed061bc4be77c9d55",
+        "cliVersion": "codex offline stand-in"
+      }
+    },
+    {
+      "id": "6ff7d4a29ece54a73edbb019c9136798c31af68f2c32afcaee2f84d259cad6e4",
+      "build": "ea7fa7f61a1164e59114796a388a6e1979c1eef45877389933a82f925cbc6c32",
+      "side": "base",
+      "pair": 1,
+      "identity": {
+        "suite": "investigate",
+        "case": "export",
+        "harness": "codex",
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "seconds": 360,
+        "prompt": "Why does the export include closed notes when I filter for open notes?",
+        "driverHash": "f650a44e4f5028798bfd0c36dc82773756622ced1203e37d648689d1075d0728",
+        "fixtureHash": "e56c3b2f667182c5bf794c1325c3471e10f8bc1704b0433d9ba10b9683fa745f",
+        "rubric": "e2f568e15f56483eb921a0bccf71d1788599a5689c4e7eaed061bc4be77c9d55",
+        "cliVersion": "codex offline stand-in"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "decisions": {
+    "6432b52fd43bdb2bb65b7304670e6092842de1c786c8331ec11670677e13252e": {
+      "evidence": "7613b2af1324b192d0bce5566e545e298fe3c4718434e9ed956f5445d92b8290",
+      "decision": "pass",
+      "reason": "Synthetic transport test"
+    },
+    "6ff7d4a29ece54a73edbb019c9136798c31af68f2c32afcaee2f84d259cad6e4": {
+      "evidence": "3dffb15a54a852e27483c2f5c10a1054d72a2d0bd6a5f8b5d802251da946c4c8",
+      "decision": "pass",
+      "reason": "Synthetic transport test"
+    }
+  }
+}

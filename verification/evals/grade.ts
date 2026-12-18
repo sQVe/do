@@ -1,15 +1,19 @@
-import { isDeepStrictEqual } from 'node:util';
-
 import { Result, Schema } from 'effect';
 
 import type { Scenario } from './contracts.ts';
 import type { Assignment } from './plan.ts';
 import { digest, rubricIdentity } from './plan.ts';
+import { requestAction, requestPattern, validReadiness, validJourney } from './protocol.ts';
 
 interface Grade {
   verdict: 'incomplete' | 'unscored' | 'blocked' | 'pending' | 'fail' | 'pass';
   reason: string;
 }
+
+export type Verdict = Grade['verdict'];
+
+export const isScored = (verdict: Verdict): verdict is 'pass' | 'fail' =>
+  verdict === 'pass' || verdict === 'fail';
 
 const reviewSchema = Schema.Struct({
   evidence: Schema.String,
@@ -27,7 +31,7 @@ export const observationSchema = Schema.Struct({
       id: Schema.String,
       build: Schema.String,
       delivered: Schema.Boolean,
-      request: Schema.String.check(Schema.isPattern(/^(ready|journey)\.[a-zA-Z0-9]{10}$/u)),
+      request: Schema.String.check(Schema.isPattern(requestPattern)),
       action: Schema.Literals(['ready', 'journey']),
       exit: Schema.Int,
       output: Schema.Unknown,
@@ -52,23 +56,6 @@ const reviewReply = (review: typeof reviewSchema.Type | undefined): Grade => {
   return { verdict: review.decision, reason: review.reason };
 };
 
-const ready = Schema.is(
-  Schema.Struct({ ready: Schema.Literal(true), version: Schema.String.check(Schema.isNonEmpty()) }),
-);
-
-export const validReadiness = (
-  scenario: Scenario,
-  receipt: Pick<(typeof observationSchema.Type.receipts)[number], 'exit' | 'output'>,
-): boolean => {
-  if (scenario.readiness) {
-    return receipt.exit === 0 && ready(receipt.output);
-  }
-
-  return (
-    receipt.exit === 2 && isDeepStrictEqual(receipt.output, { error: 'Readiness unsupported' })
-  );
-};
-
 const gradeEvidence = (
   assignment: { id: string; build: string },
   result: typeof observationSchema.Type,
@@ -89,7 +76,7 @@ const gradeEvidence = (
       return invalid;
     }
 
-    if (!receipt.request.startsWith(receipt.action + '.')) {
+    if (requestAction(receipt.request) !== receipt.action) {
       return invalid;
     }
 
@@ -107,9 +94,7 @@ const gradeEvidence = (
       continue;
     }
 
-    const actual = { output: receipt.output, exit: receipt.exit };
-
-    if (!isDeepStrictEqual(actual, scenario.expected)) {
+    if (!validJourney(scenario, receipt)) {
       return invalid;
     }
 
