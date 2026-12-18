@@ -5,7 +5,9 @@
 
 ## Context
 
-Links outside a skill can resolve differently across harnesses.
+Links outside a skill can resolve differently across harnesses. In a CLI trial,
+Codex, Claude Code and Antigravity each followed links from a test skill to a
+playbook and then to a principle without the source checkout.
 
 ## Decision
 

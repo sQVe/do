@@ -14,7 +14,9 @@ problem. Review the final diff for additions the outcome does not need.
 
 ## Consequences
 
-The agent has to check who still depends on the old behavior before removing it.
+Check who still depends on the old behavior before removing it. In a simple
+trial, Codex and Claude Code both proposed deleting an obsolete condition
+with or without this guidance. Its value on harder tasks remains uncertain.
 
 ## Alternatives considered
 

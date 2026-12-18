@@ -14,9 +14,11 @@ and permissions in the skill. Load host guidance only when a step needs it.
 
 ## Consequences
 
-Agents must recognize requests from skill descriptions. Test this across harnesses.
+Agents rely on skill descriptions. In a small CLI trial, Codex missed the
+skill for "Fix login" without a routing hint. Claude Code missed it with
+the hint. Antigravity loaded it both times.
 
 ## Alternatives considered
 
-Consider a short global rule only if it reliably prevents a recurring failure
-in those tests.
+Reconsider a global routing rule only if repeated trials with real skills
+show that it prevents a recurring failure.

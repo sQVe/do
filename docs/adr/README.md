@@ -95,13 +95,16 @@ separate records, even when they arise in the same discussion.
 These are topics for discussion. Remove each question when settled and record the
 decision above if it has a lasting tradeoff.
 
-- **Routing.** Do descriptions alone work across harnesses in T3 Code? Compare them
-  with one global routing sentence. Check where each task stops and what it writes,
-  including follow-ups after compaction and questions that mention "full send".
-- **Installation.** Can each harness follow relative links from a skill to a playbook
-  and then to a principle after installation? Test with the checkout unavailable.
-- **Simplicity.** On tasks where agents previously added unnecessary code, does checking
-  for a simpler solution first change what they ship?
+The first CLI trials used disposable skills on one host and simulated delivery.
+We ran each routing case once per configuration. Pi was unavailable.
+
+- **Routing.** In T3 Code, do real skills need a routing hint? Repeat the comparison
+  after compaction. Check actual writes and stopping points in a disposable repository,
+  including when the user asks what "full send" means.
+- **Installation.** Can each harness, including Pi, follow nested links in skills
+  installed by `do-skills` with the checkout unavailable?
+- **Simplicity.** Replay real tasks where agents added unnecessary code. Does the
+  guidance reduce unnecessary additions while preserving the required behavior?
 
 ## Maintaining the records
 
