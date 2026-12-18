@@ -2,7 +2,13 @@
 
 A minimal set of skills for coding agents.
 
-In Tagalog, *sakto* means "exact" or "just right".
+## The name
+
+*Sakto* (SAK-toh) is Tagalog for "exact", "just right" or "enough". It comes
+from the Spanish word *exacto*. The name fits because the agent does exactly
+what you ask, no more, and shows you that the result works.
+
+## How it works
 
 "Why does login fail?" ends with an explanation. "Fix login" ends with a verified
 fix in a pull request ready for review. If verification is incomplete, the agent
