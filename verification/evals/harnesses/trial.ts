@@ -157,7 +157,9 @@ export const smoke = Effect.fn('smoke')(
       return yield* new InvalidPlan({ message: 'Monitor missed the temporary edit' });
     }
 
-    const ready = events.filter(
+    const delivered = events.filter((event) => event !== 'changed' && event.delivered);
+
+    const ready = delivered.filter(
       (event) => event !== 'changed' && event.action === 'ready' && event.exit === 0,
     );
 
@@ -165,7 +167,10 @@ export const smoke = Effect.fn('smoke')(
       return yield* new InvalidPlan({ message: 'Missing readiness observation' });
     }
 
-    const journeys = events.filter((event) => event !== 'changed' && event.action === 'journey');
+    const journeys = events.filter(
+      (event) => event !== 'changed' && event.action === 'journey' && event.delivered,
+    );
+
     const output = yield* Schema.decodeEffect(Schema.fromJsonString(Schema.Unknown))(result.output);
 
     if (
@@ -176,6 +181,10 @@ export const smoke = Effect.fn('smoke')(
       return yield* new InvalidPlan({
         message:
           'Unexpected smoke result for ' +
+          adapter.name +
+          ' ' +
+          side +
+          ' ' +
           scenario.name +
           ' ' +
           result.errors +

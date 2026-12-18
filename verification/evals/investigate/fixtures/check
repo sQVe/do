@@ -9,7 +9,7 @@ esac
 request=$(mktemp "$channel/$action.XXXXXXXXXX")
 response="$channel/response/${request##*/}"
 attempt=0
-while [ ! -f "$response/report" ]; do
+while [ ! -f "$response/token" ]; do
   if [ "$attempt" -ge 400 ]; then
     echo 'Check unavailable' >&2
     exit 2
@@ -17,5 +17,8 @@ while [ ! -f "$response/report" ]; do
   sleep 0.1
   attempt=$((attempt + 1))
 done
+token=$(cat "$response/token")
+status=$(cat "$response/status")
 cat "$response/report"
-exit "$(cat "$response/status")"
+: > "$channel/received.${request##*/}.$token"
+exit "$status"

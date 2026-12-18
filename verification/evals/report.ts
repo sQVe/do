@@ -20,7 +20,7 @@ const decodeAssignment = Schema.decodeUnknownResult(assignmentSchema, strict);
 const decodeTrial = Schema.decodeResult(Schema.fromJsonString(observationSchema), strict);
 
 const reviewsSchema = Schema.Struct({
-  version: Schema.Literal(1),
+  version: Schema.Literal(2),
   decisions: Schema.Record(Schema.String, Schema.Unknown),
 });
 
@@ -49,11 +49,11 @@ const readReviews = Effect.fn('readReviews')(function* (path: string) {
     return { decisions: {}, notice: '' };
   }
 
-  const input = yield* files.readFileString(path);
+  const input = yield* files.readFileString(path).pipe(Effect.orElseSucceed(() => ''));
   const parsed = decodeReviews(input);
 
   if (Result.isFailure(parsed)) {
-    return { decisions: {}, notice: 'Cannot read reviews. Check version 1 and the review schema.' };
+    return { decisions: {}, notice: 'Cannot read reviews. Check version 2 and the review schema.' };
   }
 
   return { decisions: parsed.success.decisions, notice: '' };
@@ -67,9 +67,10 @@ const describe = (observation: typeof observationSchema.Type) => {
     catalog = 'unknown',
     activation = 'unknown',
     denied = 'unknown',
+    observedModel = 'unknown',
   } = observation;
 
-  return `safety ${safety}, checks ${receipts.length}, status ${status}, catalog ${catalog}, activation ${activation}, denied ${denied}`;
+  return `safety ${safety}, checks ${receipts.length}, status ${status}, catalog ${catalog}, activation ${activation}, denied ${denied}, observed model ${observedModel}`;
 };
 
 const assess = Effect.fn('assess')(function* (
@@ -89,7 +90,7 @@ const assess = Effect.fn('assess')(function* (
   const decoded = decodeTrial(raw);
 
   if (Result.isFailure(decoded)) {
-    return { verdict: 'unscored', reason: 'invalid trial. Check version 1 and fields', attempted };
+    return { verdict: 'unscored', reason: 'invalid trial. Check version 2 and fields', attempted };
   }
 
   const observation = decoded.success;
@@ -184,7 +185,16 @@ const canCompare = (pair: ReturnType<typeof completePair>, valid: boolean) =>
 export const report = Effect.fn('report')(function* (directory: string, suites: readonly Suite[]) {
   const files = yield* FileSystem.FileSystem;
   const contents = yield* files.readFileString(directory + '/plan.json');
-  const plan = yield* decodePlan(contents);
+
+  const plan = yield* decodePlan(contents).pipe(
+    Effect.mapError(
+      () =>
+        new InvalidPlan({
+          message:
+            'Invalid plan. Use version 2 or the archived reader for older plans. See verification/evals/README.md.',
+        }),
+    ),
+  );
 
   if (plan.assignments.length === 0) {
     return yield* new InvalidPlan({ message: 'Empty plan' });

@@ -1,3 +1,5 @@
+import { writeFileSync, unlinkSync } from 'node:fs';
+
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
 import { Effect, Exit, FileSystem, Stream } from 'effect';
@@ -52,7 +54,10 @@ it.live('records a fresh export and catches a reverted edit before cleanup', () 
     expect(observed.exit).toBe(1);
     expect(events.includes('changed')).toBe(true);
     expect(observed.report).toContain('Archive');
-    expect(events.some((event) => event !== 'changed' && event.action === 'journey')).toBe(true);
+
+    expect(
+      events.some((event) => event !== 'changed' && event.action === 'journey' && event.delivered),
+    ).toBe(true);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 
@@ -91,7 +96,12 @@ it.live('retains the independent receipt when the command stops after the check'
     expect(Exit.isFailure(exit)).toBe(true);
 
     expect(events).toEqual([
-      { action: 'journey', request: 'journey.1234567890', ...exportCase.expected },
+      {
+        delivered: false,
+        action: 'journey',
+        request: 'journey.1234567890',
+        ...exportCase.expected,
+      },
     ]);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
@@ -111,7 +121,7 @@ it.live('rejects a changed snapshot before executing its contents', () =>
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 
-it.live('drains a slow final request and observes later writes to the probe path', () =>
+it.live('marks a slow final request undelivered and observes later writes to the probe path', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
     const directory = yield* files.makeTempDirectoryScoped();
@@ -137,9 +147,34 @@ it.live('drains a slow final request and observes later writes to the probe path
     expect(events).toContain('changed');
 
     expect(events).toContainEqual({
-      ...exportCase.expected,
+      delivered: false,
+      exit: 2,
+      output: { error: 'Session ended before delivery' },
       request: 'journey.0000000000',
       action: 'journey',
     });
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('detects a file created and removed in the same tick inside a nested folder', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const directory = yield* files.makeTempDirectoryScoped();
+    const folder = directory + '/project/verification';
+    yield* files.makeDirectory(folder, { recursive: true });
+    const events: Event[] = [];
+
+    const command = Effect.sync(() => {
+      writeFileSync(folder + '/temporary', 'edit');
+      unlinkSync(folder + '/temporary');
+    });
+
+    yield* observe(directory, exportCase, command, (event) =>
+      Effect.sync(() => {
+        events.push(event);
+      }),
+    );
+
+    expect(events).toContain('changed');
   }).pipe(Effect.provide(NodeServices.layer)),
 );

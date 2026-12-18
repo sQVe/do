@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { NodeRuntime, NodeServices } from '@effect/platform-node';
 import {
   Cause,
@@ -13,11 +11,12 @@ import {
   Semaphore,
   Stdio,
 } from 'effect';
+import { SecureRandom } from 'effect/crypto';
 
 import type { Event } from './controller.ts';
 import { observationSchema } from './grade.ts';
 import { smoke, trial } from './harnesses/trial.ts';
-import { assign, buildIdentity, InvalidPlan, planSchema } from './plan.ts';
+import { digest, assign, buildIdentity, InvalidPlan, planSchema } from './plan.ts';
 import type { Assignment } from './plan.ts';
 import { prepare } from './prepare.ts';
 import type { Prepared, Selection } from './prepare.ts';
@@ -55,7 +54,7 @@ const record = Effect.fn('record')(function* (
 
     const data = yield* encodeTrial({
       id,
-      version: 1,
+      version: 2,
       activation: 'unknown',
       ...result,
       receipts,
@@ -73,7 +72,14 @@ const record = Effect.fn('record')(function* (
       if (event === 'changed') {
         changed = true;
       } else {
-        receipts.push({ ...event, id, build });
+        const previous = receipts.findIndex((item) => item.request === event.request);
+        const receipt = { ...event, id, build };
+
+        if (previous === -1) {
+          receipts.push(receipt);
+        } else {
+          receipts[previous] = receipt;
+        }
       }
 
       yield* persist(interrupted);
@@ -146,7 +152,15 @@ const execute = Effect.fn('execute')(function* (prepared: Selection) {
   const files = yield* FileSystem.FileSystem;
   const directory = yield* files.makeTempDirectory({ prefix: 'sakto-evidence-' });
   const { base, candidate, baseHash, candidateHash } = summary;
-  const run = { runId: randomUUID(), base, candidate, baseHash, candidateHash };
+
+  const run = {
+    runId: yield* (yield* SecureRandom.SecureRandom).uuidV4(),
+    base,
+    candidate,
+    baseHash,
+    candidateHash,
+  };
+
   const assignments: Assignment[] = [];
   const jobs = [];
 
@@ -172,13 +186,15 @@ const execute = Effect.fn('execute')(function* (prepared: Selection) {
   for (const { assignment, group } of jobs) {
     const result = yield* record(directory, group, assignment);
 
-    const observations = result.receipts.map(({ action, output, exit }) => ({
+    const observations = result.receipts.map(({ action, output, exit, delivered }) => ({
+      delivered,
       action,
       output,
       exit,
     }));
 
     blind[assignment.id] = {
+      evidence: digest(result),
       question: group.scenario.prompt,
       rubric: group.scenario.rubric,
       reply: result.reply,
@@ -239,4 +255,4 @@ const main = Effect.gen(function* () {
   return undefined;
 });
 
-NodeRuntime.runMain(main.pipe(Effect.provide(NodeServices.layer)));
+NodeRuntime.runMain(main.pipe(Effect.provide([SecureRandom.layerWebCrypto, NodeServices.layer])));

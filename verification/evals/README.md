@@ -17,8 +17,10 @@ The default is export with Codex at high effort, twice per revision. The full pl
 sessions across four cases, three CLIs and low and high effort. It prints the requested settings,
 hashes, omissions and maximum session time in seconds. Planning does not probe CLIs. The full
 request includes 32 potentially live Codex sessions. Claude Code and Antigravity are offline only.
-The runner refuses live selections containing either CLI. The plan lists session time, preflight and
-CLI probe limits separately. Startup, cleanup and final checks can add time.
+The full selection has zero runnable sessions because it mixes live and offline adapters. Use
+`--harness codex` to select the eligible subset. The plan separates requested time limits from
+eligible session, probe and preflight limits. Identical bundles also give zero runnable sessions
+unless explicitly allowed. Credentials and installed tools are checked separately at execution.
 
 Smoke requires Linux, Bash, Bubblewrap (`bwrap` on PATH), user namespaces and the selected CLIs. For
 login, set `SAKTO_BROWSER` to an absolute Chromium executable path.
@@ -58,8 +60,14 @@ bundles stop before spending usage unless you pass `--allow-identical`.
 
 ## Review and replay
 
-Plan version 2 binds each trial ID to its run, revision pair, side, build and position. Keep version
-1 plans with the reader from 94c430c. Trial and review files still use version 1.
+Plans, trials and reviews use version 2. A trial ID binds the run, revisions, side, build and
+position. Each review includes the evidence hash from `blind.json`. A changed trial needs a new
+review. A check counts only when the client acknowledges its output before the session ends.
+
+For older evidence, use the [maintainer archive](../README.md). Extract the matching `reader.tar.gz`
+in a fresh directory, install with `pnpm install --frozen-lockfile --ignore-scripts` and run
+`pnpm run evals grade /absolute/path/to/evidence` there. Use the `befcf1d` reader for unversioned
+plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with version 1 trial records.
 
 1. Save the private evidence directory outside Git before temporary storage expires. Give the
    reviewer only `blind.json`. Keep the plan and revision order hidden.
@@ -68,9 +76,10 @@ Plan version 2 binds each trial ID to its run, revision pair, side, build and po
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "decisions": {
     "trial-id": {
+      "evidence": "copy trial.evidence from blind.json for this ID",
       "decision": "pass",
       "reason": "Traced the extra note to the missing status filter."
     }

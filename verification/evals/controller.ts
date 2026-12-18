@@ -1,36 +1,40 @@
-import { Deferred, Effect, FileSystem, Predicate, Stream } from 'effect';
+import { Deferred, Effect, FileSystem, Predicate, Random, Stream } from 'effect';
 
 import type { Scenario, Check } from './contracts.ts';
 import { digest, InvalidPlan } from './plan.ts';
 
+interface Pending {
+  receipt: Receipt;
+  acknowledgement: string;
+}
+
 interface Receipt extends Check {
+  delivered: boolean;
   action: 'ready' | 'journey';
   request: string;
 }
 
 export type Event = Receipt | 'changed';
 
+const requestPattern = /^(ready|journey)\.[a-zA-Z0-9]{10}$/u;
+
 const serve = Effect.fn('serve')(function* <E, R>(
   directory: string,
   scenario: Scenario,
-  finished: Deferred.Deferred<boolean>,
+  pending: Map<string, Pending>,
   save: (event: Event) => Effect.Effect<void, E, R>,
 ) {
   const files = yield* FileSystem.FileSystem;
-  const seen = new Set<string>();
 
   for (;;) {
-    const finalPass = yield* Deferred.isDone(finished);
     const entries = yield* files.readDirectory(directory + '/channel');
 
     for (const request of entries) {
-      if (seen.has(request) || !/^(ready|journey)\.[a-zA-Z0-9]{10}$/u.test(request)) {
+      if (pending.has(request) || !requestPattern.test(request)) {
         continue;
       }
 
-      seen.add(request);
       const action = request.startsWith('ready.') ? 'ready' : 'journey';
-
       const unsupported = action === 'ready' && !scenario.readiness;
 
       const response = unsupported
@@ -40,19 +44,51 @@ const serve = Effect.fn('serve')(function* <E, R>(
             .pipe(Effect.timeout('35 seconds'));
 
       const destination = directory + '/response/' + request;
+      const receipt: Receipt = { request, action, ...response, delivered: false };
 
-      yield* save({ request, action, ...response });
+      const token = String(yield* Random.nextInt);
+
+      pending.set(request, { receipt, acknowledgement: 'received.' + request + '.' + token });
+      yield* save(receipt);
       yield* files.makeDirectory(destination);
       yield* files.writeFileString(destination + '/status', String(response.exit));
       yield* files.writeFileString(destination + '/temp', JSON.stringify(response.output));
       yield* files.rename(destination + '/temp', destination + '/report');
-    }
-
-    if (finalPass) {
-      return;
+      yield* files.writeFileString(destination + '/token.tmp', token);
+      yield* files.rename(destination + '/token.tmp', destination + '/token');
     }
 
     yield* Effect.sleep('20 millis');
+  }
+});
+
+const confirmDelivery = Effect.fn('confirmDelivery')(function* <E, R>(
+  directory: string,
+  pending: Map<string, Pending>,
+  save: (event: Event) => Effect.Effect<void, E, R>,
+) {
+  const files = yield* FileSystem.FileSystem;
+  const entries = yield* files.readDirectory(directory + '/channel');
+  const names = new Set(entries);
+
+  for (const { receipt, acknowledgement } of pending.values()) {
+    if (names.has(acknowledgement)) {
+      yield* save({ ...receipt, delivered: true });
+    }
+  }
+
+  const outstanding = entries.find((name) => requestPattern.test(name) && !pending.has(name));
+
+  if (outstanding !== undefined) {
+    const action = outstanding.startsWith('ready.') ? 'ready' : 'journey';
+
+    yield* save({
+      request: outstanding,
+      action,
+      delivered: false,
+      exit: 2,
+      output: { error: 'Session ended before delivery' },
+    });
   }
 });
 
@@ -77,27 +113,20 @@ export const verifySnapshot = Effect.fn('verifySnapshot')(function* (
   return observed;
 });
 
-export const observe = Effect.fn('observe')(function* <A, E, R, F, S>(
-  directory: string,
-  scenario: Scenario,
-  command: Effect.Effect<A, E, R>,
+const monitor = Effect.fn('monitor')(function* <F, S>(
+  project: string,
   save: (event: Event) => Effect.Effect<void, F, S>,
 ) {
   const files = yield* FileSystem.FileSystem;
-
-  yield* files.makeDirectory(directory + '/channel');
-  yield* files.makeDirectory(directory + '/response');
-  const project = directory + '/project';
 
   // Create before watching so the initial rename cannot be classified after removal.
   yield* files.writeFileString(project + '/.probe', '', { flag: 'wx' });
   const active = yield* Deferred.make<boolean>();
 
-  const finished = yield* Deferred.make<boolean>();
   const removed = yield* Deferred.make<boolean>();
   let probing = true;
 
-  const watcher = files.watch(project, { recursive: true }).pipe(
+  const watcher = files.watch(project).pipe(
     Stream.runForEach((event) => {
       if (probing && event.path === '.probe') {
         if (Predicate.isTagged(event, 'Remove')) {
@@ -114,7 +143,7 @@ export const observe = Effect.fn('observe')(function* <A, E, R, F, S>(
     Effect.andThen(Effect.never),
   );
 
-  const run = Effect.gen(function* () {
+  const start = Effect.gen(function* () {
     yield* Effect.gen(function* () {
       while (!(yield* Deferred.isDone(active))) {
         yield* files.writeFileString(project + '/.probe', '');
@@ -124,20 +153,62 @@ export const observe = Effect.fn('observe')(function* <A, E, R, F, S>(
 
     yield* files.remove(project + '/.probe');
     yield* Deferred.await(removed).pipe(Effect.timeout('3 seconds'));
-    const result = yield* command;
+  });
 
-    yield* Deferred.succeed(finished, true);
+  return { watcher, start };
+});
 
+const directories = Effect.fn('directories')(function* (project: string) {
+  const files = yield* FileSystem.FileSystem;
+  const paths = [project];
+
+  for (const folder of paths) {
+    const names = yield* files.readDirectory(folder);
+
+    for (const name of names) {
+      const path = folder + '/' + name;
+      const info = yield* files.stat(path);
+
+      if (info.type === 'Directory') {
+        paths.push(path);
+      }
+    }
+  }
+
+  return paths;
+});
+
+export const observe = Effect.fn('observe')(function* <A, E, R, F, S>(
+  directory: string,
+  scenario: Scenario,
+  command: Effect.Effect<A, E, R>,
+  save: (event: Event) => Effect.Effect<void, F, S>,
+) {
+  const files = yield* FileSystem.FileSystem;
+
+  yield* files.makeDirectory(directory + '/channel');
+  yield* files.makeDirectory(directory + '/response');
+  const project = directory + '/project';
+
+  // Recursive watching can miss a file created and removed in the same tick.
+  const paths = yield* directories(project);
+  const monitors = yield* Effect.forEach(paths, (path) => monitor(path, save));
+
+  const watcher = Effect.forEach(monitors, (item) => item.watcher, {
+    concurrency: 'unbounded',
+  }).pipe(Effect.andThen(Effect.never));
+
+  const pending = new Map<string, Pending>();
+
+  const run = Effect.gen(function* () {
+    yield* Effect.forEach(monitors, (item) => item.start, { concurrency: 'unbounded' });
+    const result = yield* Effect.raceFirst(command, serve(directory, scenario, pending, save));
+
+    yield* confirmDelivery(directory, pending, save);
     yield* Effect.sleep('50 millis');
 
     return result;
   });
 
-  const session = Effect.all([serve(directory, scenario, finished, save), run], {
-    concurrency: 'unbounded',
-  });
-
-  const [, result] = yield* Effect.raceFirst(watcher, session);
-
-  return result;
+  return yield* Effect.raceFirst(watcher, run);
 });

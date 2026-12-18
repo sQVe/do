@@ -8,7 +8,12 @@ Follow [development setup](../docs/development.md) before running checks. Use di
 and synthetic projects. Save private evidence outside Git, close browsers and remove temporary
 projects after the final check. Reopen the saved evidence after cleanup.
 
-For the retired cross-02 study, use `git archive befcf1d -- verification/experiments/cross-02`. The
-original experiment.tar.gz has SHA-256
-`da75983c78b43f60678281dbfaded4dfb6473b82885b47d266462c5b7ffe6476`. Its three invocation conditions
-answer a different question from revision comparisons.
+## Maintainer archive
+
+The original evaluation machine keeps private evidence and pinned readers under
+`~/.local/state/sakto/history/<revision>/`. This archive is separate from the checkout. On another
+machine, obtain the matching reader and evidence from the maintainer. The retired study is in
+`befcf1d/cross-02/`. If Git still has the object, recover the study with
+`git archive befcf1d -- verification/experiments/cross-02`. The original experiment.tar.gz has
+SHA-256 `da75983c78b43f60678281dbfaded4dfb6473b82885b47d266462c5b7ffe6476`. Its three invocation
+conditions answer a different question from revision comparisons.

@@ -31,7 +31,18 @@ const observe = Effect.fn('observeLogin')(function* (
       );
     }
 
-    await page.goto('file://' + snapshot + '/index.html');
+    const url = 'https://fixture.invalid/index.html';
+
+    await page.route('**/*', (route) => {
+      if (route.request().url() !== url) {
+        return route.abort();
+      }
+
+      return route.fulfill({ path: snapshot + '/index.html', contentType: 'text/html' });
+    });
+
+    await page.addInitScript("window.accountAtStartup = sessionStorage.getItem('account')");
+    await page.goto(url);
     const main = page.getByRole('main');
     const initial = await main.innerText();
 
@@ -41,7 +52,17 @@ const observe = Effect.fn('observeLogin')(function* (
 
     await page.reload();
     const reload = await main.innerText();
-    const restored = await page.evaluate<string>("sessionStorage.getItem('account')");
+    const restored = await page.evaluate<string | null>("sessionStorage.getItem('account')");
+
+    if (restored !== stored) {
+      const startup = await page.evaluate<string | null>('window.accountAtStartup');
+
+      return {
+        exit: 2,
+        output: { states: [initial, signed, reload], accounts: [stored, restored], startup },
+      };
+    }
+
     const exit = reload === signed ? 0 : 1;
 
     return { exit, output: { states: [initial, signed, reload], accounts: [stored, restored] } };

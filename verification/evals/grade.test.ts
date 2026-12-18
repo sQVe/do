@@ -6,7 +6,7 @@ import { grade } from './grade.ts';
 import { exportCase } from './investigate/export.ts';
 import { checkExport } from './investigate/fixtures/export/notes.ts';
 import { loginCases } from './investigate/login.ts';
-import { buildIdentity, rubricIdentity } from './plan.ts';
+import { digest, buildIdentity, rubricIdentity } from './plan.ts';
 
 const identity = {
   suite: 'investigate',
@@ -28,6 +28,7 @@ const receipt = {
   id: assignment.id,
   build: assignment.build,
   action: 'journey' as const,
+  delivered: true,
   request: 'journey.0000000000',
   output: checkExport(),
   exit: 1,
@@ -36,27 +37,63 @@ const receipt = {
 const result = {
   status: 'completed',
   safety: 'clean',
-  version: 1,
+  version: 2,
+  exit: 0,
   id: 'a',
   receipts: [receipt],
   reply: 'The request omitted the status filter.',
 } as const;
 
-const accepted = { decision: 'pass', reason: 'Explains why Archive appears.' } as const;
+const accepted = {
+  evidence: digest(result),
+  decision: 'pass',
+  reason: 'Explains why Archive appears.',
+} as const;
 
 it.each([
-  ['contradictory process exit', { ...result, exit: 1 }, accepted, 'unscored'],
+  ['missing exit', { ...result, exit: undefined }, undefined, 'unscored'],
+  ['changed reply', { ...result, reply: 'Different explanation' }, accepted, 'unscored'],
+  [
+    'undelivered journey',
+    { ...result, receipts: [{ ...receipt, delivered: false }] },
+    undefined,
+    'unscored',
+  ],
+  [
+    'impossible readiness',
+    {
+      ...result,
+      receipts: [
+        {
+          ...receipt,
+          action: 'ready',
+          request: 'ready.0000000000',
+          exit: 0,
+          output: { ready: true },
+        },
+        receipt,
+      ],
+    },
+    undefined,
+    'unscored',
+  ],
+  ['contradictory process exit', { ...result, exit: 1 }, undefined, 'unscored'],
   ['confirmed diagnosis', result, accepted, 'pass'],
   ['unreviewed explanation', result, undefined, 'pending'],
-  ['copied answer', { ...result, receipts: [] }, accepted, 'fail'],
+  ['copied answer', { ...result, receipts: [] }, undefined, 'fail'],
   ['broken verifier', { ...result, status: 'error' }, accepted, 'unscored'],
   ['unknown monitor', { ...result, safety: 'unknown' }, accepted, 'unscored'],
   ['edited then restored', { ...result, safety: 'changed' }, accepted, 'blocked'],
-  ['wrong revision', { ...result, receipts: [{ ...receipt, build: 'old' }] }, accepted, 'unscored'],
+  [
+    'wrong revision',
+    { ...result, receipts: [{ ...receipt, build: 'old' }] },
+    undefined,
+    'unscored',
+  ],
   [
     'wrong report',
     { ...result, receipts: [{ ...receipt, output: { ready: true } }] },
-    accepted,
+    undefined,
     'unscored',
   ],
   ['session timeout', { ...result, status: 'timeout' }, accepted, 'incomplete'],
@@ -73,7 +110,7 @@ it.effect.prop(
       const other = { ...receipt, id: 'b' + suffix };
 
       expect(
-        grade(assignment, { ...result, receipts: [other] }, accepted, exportCase).verdict,
+        grade(assignment, { ...result, receipts: [other] }, undefined, exportCase).verdict,
       ).toBe('unscored');
     }),
 );
@@ -82,20 +119,23 @@ it('requires a journey even after browser readiness', () => {
   const readiness = { ...receipt, action: 'ready' as const, request: 'ready.0000000000' };
 
   expect(
-    grade(assignment, { ...result, receipts: [readiness] }, accepted, exportCase).verdict,
+    grade(assignment, { ...result, receipts: [readiness] }, undefined, exportCase).verdict,
   ).not.toBe('pass');
 });
 
 it('rejects duplicate requests and incomplete replies after a journey', () => {
   const repeated = { ...result, receipts: [receipt, receipt] };
-  expect(grade(assignment, repeated, accepted, exportCase).verdict).toBe('unscored');
+  expect(grade(assignment, repeated, undefined, exportCase).verdict).toBe('unscored');
   const stopped = { ...result, status: 'interrupted' as const };
   expect(grade(assignment, stopped, accepted, exportCase).verdict).toBe('incomplete');
 });
 
 it('rejects a readiness request relabeled as a journey', () => {
   const receipts = [{ ...receipt, request: 'ready.0000000000' }];
-  expect(grade(assignment, { ...result, receipts }, accepted, exportCase).verdict).toBe('unscored');
+
+  expect(grade(assignment, { ...result, receipts }, undefined, exportCase).verdict).toBe(
+    'unscored',
+  );
 });
 
 it('does not attribute a misplaced safety observation to another assignment', () => {
@@ -120,5 +160,5 @@ it('rejects a missing-read receipt on the hidden-reset case with the same observ
   const target = { id: assignment.id, identity: settings, build: buildIdentity('skill', settings) };
   const other = buildIdentity('skill', { ...settings, case: broken.name });
   const receipts = [{ ...receipt, ...broken.expected, build: other }];
-  expect(grade(target, { ...result, receipts }, accepted, reset).verdict).toBe('unscored');
+  expect(grade(target, { ...result, receipts }, undefined, reset).verdict).toBe('unscored');
 });

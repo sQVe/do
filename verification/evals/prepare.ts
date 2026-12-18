@@ -39,10 +39,6 @@ const parse = Effect.fn('parse')(function* (args: readonly string[]) {
 
   const effort = values.effort;
 
-  if (!['low', 'medium', 'high', 'all'].includes(effort)) {
-    return yield* new InvalidPlan({ message: 'Use low, medium or high effort' });
-  }
-
   const model = values.model;
 
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/u.test(model)) {
@@ -175,8 +171,12 @@ const matrix = (harnesses: readonly Adapter[], efforts: string[]) => {
       omissions.add(adapter.name + ': live credential isolation unavailable');
     }
 
-    if (efforts.length > 1 && adapter.efforts.includes('medium')) {
-      omissions.add(adapter.name + ': medium excluded from regression matrix');
+    if (efforts.length > 1) {
+      const excluded = adapter.efforts.filter((effort) => !efforts.includes(effort));
+
+      for (const effort of excluded) {
+        omissions.add(adapter.name + ': ' + effort + ' excluded from regression matrix');
+      }
     }
 
     if (!adapter.catalog) {
@@ -196,6 +196,9 @@ const matrix = (harnesses: readonly Adapter[], efforts: string[]) => {
 
   return { configurations, omissions };
 };
+
+const runnableCount = (eligible: number, requested: number, permitted: boolean) =>
+  permitted && eligible === requested ? requested : 0;
 
 export const prepare = Effect.fn('prepare')(function* (
   args: readonly string[],
@@ -259,20 +262,35 @@ export const prepare = Effect.fn('prepare')(function* (
   const plans = groups.map((group) => group.plan);
   const seconds = plans.reduce((total, item) => total + item.seconds * item.order.length, 0);
 
+  const eligible = groups.filter((group) => group.adapter.credential !== null);
+  const liveSessions = eligible.length * config.repeat * 2;
+
+  const eligibleSeconds = eligible.reduce(
+    (total, group) => total + group.plan.seconds * group.plan.order.length,
+    0,
+  );
+
+  const identical = base.hash === candidate.hash;
+  const permitted = !identical || config.allowIdentical;
+  const runnableSessions = runnableCount(liveSessions, sessions, permitted);
+
   const summary = {
     base: base.revision,
     candidate: candidate.revision,
     baseHash: base.hash,
     candidateHash: candidate.hash,
-    identical: base.hash === candidate.hash,
+    identical,
     sessions,
     seconds,
     groups: plans,
     omissions: [...omissions],
     preflightSeconds: groups.length * 2 * limits.smoke,
     probeSeconds: sessions * limits.probe,
-    liveSessions:
-      groups.filter((group) => group.adapter.credential !== null).length * config.repeat * 2,
+    liveSessions,
+    eligibleSeconds,
+    eligibleProbeSeconds: liveSessions * limits.probe,
+    eligiblePreflightSeconds: eligible.length * 2 * limits.smoke,
+    runnableSessions,
     capabilities: 'unprobed',
   };
 

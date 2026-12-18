@@ -5,7 +5,7 @@ import { expect } from 'vitest';
 
 import type { Suite } from './contracts.ts';
 import { codex } from './harnesses/codex.ts';
-import { assign, buildIdentity } from './plan.ts';
+import { digest, assign, buildIdentity } from './plan.ts';
 import { prepare } from './prepare.ts';
 import { report } from './report.ts';
 
@@ -69,22 +69,30 @@ it.live('plans and replays another suite with transitive guidance in an isolated
     const decisions: Record<string, unknown> = {};
 
     for (const { id } of assignments) {
-      const receipt = { id, build, action: 'journey', request: 'journey.0000000000', ...expected };
+      const receipt = {
+        id,
+        build,
+        action: 'journey',
+        delivered: true,
+        request: 'journey.0000000000',
+        ...expected,
+      };
 
       const trial = {
-        version: 1,
+        version: 2,
         id,
         status: 'completed',
+        exit: 0,
         safety: 'clean',
         receipts: [receipt],
         reply: 'Present',
       };
 
       yield* files.writeFileString(root + '/' + id + '.json', JSON.stringify(trial));
-      decisions[id] = { decision: 'pass', reason: 'Found it' };
+      decisions[id] = { evidence: digest(trial), decision: 'pass', reason: 'Found it' };
     }
 
-    yield* files.writeFileString(root + '/reviews.json', JSON.stringify({ version: 1, decisions }));
+    yield* files.writeFileString(root + '/reviews.json', JSON.stringify({ version: 2, decisions }));
     expect(yield* report(root, [suite])).toContain('(both pass)');
 
     const [first] = assignments;

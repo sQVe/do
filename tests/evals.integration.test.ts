@@ -6,7 +6,7 @@ import { expect } from 'vitest';
 
 import { exportCase } from '../verification/evals/investigate/export.ts';
 import { checkExport } from '../verification/evals/investigate/fixtures/export/notes.ts';
-import { assign, buildIdentity, rubricIdentity } from '../verification/evals/plan.ts';
+import { digest, assign, buildIdentity, rubricIdentity } from '../verification/evals/plan.ts';
 import { suites } from '../verification/evals/registry.ts';
 import { report } from '../verification/evals/report.ts';
 
@@ -99,17 +99,7 @@ it.live('shows the reason for a loss and preserves the original review on replay
 
     yield* files.writeFileString(directory + '/plan.json', JSON.stringify(plan));
 
-    const reviews = JSON.stringify({
-      version: 1,
-      decisions: {
-        [assign(run, 0, 'base', { identity, build }).id]: {
-          decision: 'pass',
-          reason: 'Explained the empty request',
-        },
-      },
-    });
-
-    yield* files.writeFileString(directory + '/reviews.json', reviews);
+    const decisions: Record<string, unknown> = {};
 
     for (const assignment of assignments) {
       const receipt =
@@ -118,6 +108,7 @@ it.live('shows the reason for a loss and preserves the original review on replay
               id: assignment.id,
               build: assignment.build,
               action: 'journey',
+              delivered: true,
               request: 'journey.0000000000',
               output: checkExport(),
               exit: 1,
@@ -126,12 +117,21 @@ it.live('shows the reason for a loss and preserves the original review on replay
 
       const record = {
         status: 'completed',
+        exit: 0,
         safety: 'clean',
-        version: 1,
+        version: 2,
         id: assignment.id,
         receipts: receipt ? [receipt] : [],
         reply: 'The filter was dropped',
       };
+
+      if (receipt) {
+        decisions[assignment.id] = {
+          evidence: digest(record),
+          decision: 'pass',
+          reason: 'Explained the empty request',
+        };
+      }
 
       yield* files.writeFileString(
         directory + '/' + assignment.id + '.json',
@@ -139,9 +139,20 @@ it.live('shows the reason for a loss and preserves the original review on replay
       );
     }
 
+    const reviews = JSON.stringify({ version: 2, decisions });
+    yield* files.writeFileString(directory + '/reviews.json', reviews);
     const first = yield* report(directory, suites);
     const second = yield* report(directory, suites);
     expect(first).toContain('(loss)');
+    expect(first).toContain('observed model unknown');
+    const reviewPath = directory + '/reviews.json';
+    yield* files.remove(reviewPath);
+    yield* files.makeDirectory(reviewPath);
+    const unreadable = yield* report(directory, suites);
+    expect(unreadable).toContain('Cannot read reviews');
+    expect(unreadable).toContain('pending');
+    yield* files.remove(reviewPath, { recursive: true });
+    yield* files.writeFileString(reviewPath, reviews);
     const malformed = { ...plan, assignments: [...assignments, { pair: '1', side: 'candidate' }] };
     yield* files.writeFileString(directory + '/plan.json', JSON.stringify(malformed));
     expect(yield* report(directory, suites)).toContain('0 comparable pairs');
@@ -181,6 +192,8 @@ it.live('counts the full regression matrix without credentials', () =>
     expect(output).toContain('codex: medium excluded from regression matrix');
     expect(output).toContain('"liveSessions": 32');
     expect(output).toContain('"probeSeconds": 1920');
+    expect(output).toContain('"runnableSessions": 0');
+    expect(output).toContain('"eligibleSeconds": 11520');
     expect(output).toContain('"hidden-reset"');
     expect(output).toContain('"antigravity"');
   }).pipe(Effect.provide(NodeServices.layer)),
@@ -202,6 +215,7 @@ it.live('rejects reassigned pairs and isolates unreadable and interrupted trials
                 id,
                 build,
                 action: 'journey',
+                delivered: true,
                 request: 'journey.0000000000',
                 ...exportCase.expected,
               },
@@ -209,21 +223,22 @@ it.live('rejects reassigned pairs and isolates unreadable and interrupted trials
           : [];
 
       const trial = {
-        version: 1,
+        version: 2,
         id,
         status: 'completed',
+        exit: 0,
         safety: 'clean',
         receipts,
         reply: 'Filter omitted',
       };
 
       yield* files.writeFileString(directory + '/' + id + '.json', JSON.stringify(trial));
-      decisions[id] = { decision: 'pass', reason: 'Explained' };
+      decisions[id] = { evidence: digest(trial), decision: 'pass', reason: 'Explained' };
     }
 
     yield* files.writeFileString(
       directory + '/reviews.json',
-      JSON.stringify({ version: 1, decisions }),
+      JSON.stringify({ version: 2, decisions }),
     );
 
     const path = directory + '/plan.json';
@@ -262,7 +277,7 @@ it.live('rejects reassigned pairs and isolates unreadable and interrupted trials
     yield* files.writeFileString(
       trialPath,
       JSON.stringify({
-        version: 1,
+        version: 2,
         id,
         status: 'interrupted',
         safety: 'unknown',

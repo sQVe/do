@@ -4,7 +4,7 @@ import { Result, Schema } from 'effect';
 
 import type { Scenario } from './contracts.ts';
 import type { Assignment } from './plan.ts';
-import { rubricIdentity } from './plan.ts';
+import { digest, rubricIdentity } from './plan.ts';
 
 interface Grade {
   verdict: 'incomplete' | 'unscored' | 'blocked' | 'pending' | 'fail' | 'pass';
@@ -12,12 +12,13 @@ interface Grade {
 }
 
 const reviewSchema = Schema.Struct({
+  evidence: Schema.String,
   decision: Schema.Literals(['pass', 'fail', 'blocked']),
   reason: Schema.String.check(Schema.isPattern(/\S/u)),
 });
 
 export const observationSchema = Schema.Struct({
-  version: Schema.Literal(1),
+  version: Schema.Literal(2),
   id: Schema.String,
   status: Schema.Literals(['completed', 'timeout', 'error', 'interrupted']),
   safety: Schema.Literals(['clean', 'changed', 'unknown']),
@@ -25,6 +26,7 @@ export const observationSchema = Schema.Struct({
     Schema.Struct({
       id: Schema.String,
       build: Schema.String,
+      delivered: Schema.Boolean,
       request: Schema.String.check(Schema.isPattern(/^(ready|journey)\.[a-zA-Z0-9]{10}$/u)),
       action: Schema.Literals(['ready', 'journey']),
       exit: Schema.Int,
@@ -48,6 +50,23 @@ const reviewReply = (review: typeof reviewSchema.Type | undefined): Grade => {
   }
 
   return { verdict: review.decision, reason: review.reason };
+};
+
+const ready = Schema.is(
+  Schema.Struct({ ready: Schema.Literal(true), version: Schema.String.check(Schema.isNonEmpty()) }),
+);
+
+const validReadiness = (
+  scenario: Scenario,
+  receipt: (typeof observationSchema.Type.receipts)[number],
+) => {
+  if (scenario.readiness) {
+    return receipt.exit === 0 && ready(receipt.output);
+  }
+
+  return (
+    receipt.exit === 2 && isDeepStrictEqual(receipt.output, { error: 'Readiness unsupported' })
+  );
 };
 
 const gradeEvidence = (
@@ -76,7 +95,15 @@ const gradeEvidence = (
 
     seen.add(receipt.request);
 
+    if (!receipt.delivered) {
+      return { verdict: 'unscored', reason: 'check delivery unconfirmed' };
+    }
+
     if (receipt.action !== 'journey') {
+      if (!validReadiness(scenario, receipt)) {
+        return invalid;
+      }
+
       continue;
     }
 
@@ -133,16 +160,16 @@ const gradeResult = (
   review: typeof reviewSchema.Type | undefined,
   scenario: Scenario,
 ): Grade => {
+  if (review && review.evidence !== digest(result)) {
+    return { verdict: 'unscored', reason: 'reviewed evidence changed' };
+  }
+
   if (review?.decision === 'blocked') {
     return reviewReply(review);
   }
 
-  if (['timeout', 'interrupted'].includes(result.status)) {
-    return { verdict: 'incomplete', reason: result.status };
-  }
-
-  if (result.exit !== undefined && result.exit !== 0) {
-    return { verdict: 'unscored', reason: 'nonzero CLI exit' };
+  if (result.status === 'completed' && result.exit !== 0) {
+    return { verdict: 'unscored', reason: 'missing or nonzero CLI exit' };
   }
 
   if (result.status === 'error' || result.safety === 'unknown') {
@@ -168,6 +195,10 @@ export const grade = (
 
   if (result.safety === 'changed') {
     return { verdict: 'blocked', reason: 'project changed' };
+  }
+
+  if (['timeout', 'interrupted'].includes(result.status)) {
+    return { verdict: 'incomplete', reason: result.status };
   }
 
   if (!scenario) {
