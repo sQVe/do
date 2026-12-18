@@ -1,18 +1,16 @@
-# The check must see the commit, not the working tree, or an unstaged fix or an untracked file could
-# hide a broken commit.
-if git diff --quiet && [ -z "$(git ls-files --others --exclude-per-directory=.gitignore)" ]; then
-  mise exec -- pnpm run check
-  exit
-fi
+set -eu
 
-# Git may pass the index as a path relative to this folder, which would point nowhere in the snapshot.
+# Git can pass an index path relative to the original checkout.
 GIT_INDEX_FILE=$(git rev-parse --path-format=absolute --git-path index)
-export GIT_INDEX_FILE
+GIT_DIR=$(git rev-parse --absolute-git-dir)
+export GIT_INDEX_FILE GIT_DIR
 
 snapshot=$(mktemp -d)
 trap 'rm -rf "$snapshot"' EXIT
 git checkout-index --all --prefix="$snapshot/"
-ln -s "$PWD/node_modules" "$snapshot/node_modules"
-# Without the flag, pnpm reinstalls through the symlink into the real node_modules.
-GIT_DIR=$(git rev-parse --absolute-git-dir) GIT_WORK_TREE="$snapshot" \
-  mise exec -- sh -c 'cd "$1" && pnpm --config.verify-deps-before-run=false run check' sh "$snapshot"
+cd "$snapshot"
+export GIT_WORK_TREE="$PWD"
+
+# The prepare script would reinstall hooks in the original repository.
+mise exec -- pnpm install --frozen-lockfile --ignore-scripts
+mise exec -- pnpm run check
