@@ -5,7 +5,7 @@ import { expect } from 'vitest';
 
 import type { Suite } from './contracts.ts';
 import { codex } from './harnesses/codex.ts';
-import { digest } from './plan.ts';
+import { assign, buildIdentity } from './plan.ts';
 import { prepare } from './prepare.ts';
 import { report } from './report.ts';
 
@@ -60,8 +60,8 @@ it.live('plans and replays another suite with transitive guidance in an isolated
     expect(group.base.bundle['principles/note.md']).toBe('Read only.');
     const { order, ...settings } = group.plan;
     const identity = { ...settings, cliVersion: 'offline' };
-    const build = digest([group.base.hash, identity.fixtureHash, identity]);
-    const assignments = order.map((side) => ({ side, id: digest(side), pair: 1, identity, build }));
+    const build = buildIdentity(group.base.hash, identity);
+    const assignments = order.map((side, index) => assign(root, index, side, { identity, build }));
     const { base, candidate, baseHash, candidateHash } = prepared.summary;
     const plan = { version: 1, base, candidate, baseHash, candidateHash, assignments };
     yield* files.writeFileString(root + '/plan.json', JSON.stringify(plan));
@@ -85,7 +85,12 @@ it.live('plans and replays another suite with transitive guidance in an isolated
 
     yield* files.writeFileString(root + '/reviews.json', JSON.stringify({ version: 1, decisions }));
     expect(yield* report(root, [suite])).toContain('(both pass)');
-    yield* files.writeFileString(root + '/' + digest('base') + '.json', '{}');
+
+    yield* files.writeFileString(
+      root + '/' + assign(root, 0, 'base', { identity, build }).id + '.json',
+      '{}',
+    );
+
     expect(yield* report(root, [suite])).toContain('0 comparable pairs');
   }).pipe(Effect.provide(NodeServices.layer)),
 );

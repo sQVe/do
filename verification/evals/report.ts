@@ -1,20 +1,18 @@
 import { Effect, FileSystem, Result, Schema } from 'effect';
 
 import type { Suite } from './contracts.ts';
-import { grade, observationSchema, reviewSchema } from './grade.ts';
-import { assignmentSchema, digest, InvalidPlan } from './plan.ts';
+import { grade, observationSchema } from './grade.ts';
+import {
+  header,
+  buildIdentity,
+  pairNumber,
+  assignmentSchema,
+  digest,
+  InvalidPlan,
+} from './plan.ts';
 import type { Assignment } from './plan.ts';
 
 const strict = { onExcessProperty: 'error' } as const;
-
-const header = Schema.Struct({
-  version: Schema.Literal(1),
-  base: Schema.String,
-  candidate: Schema.String,
-  baseHash: Schema.String,
-  candidateHash: Schema.String,
-  assignments: Schema.Array(Schema.Unknown),
-});
 
 const decodePlan = Schema.decodeEffect(Schema.fromJsonString(header), strict);
 const decodeAssignment = Schema.decodeUnknownResult(assignmentSchema, strict);
@@ -26,7 +24,6 @@ const reviewsSchema = Schema.Struct({
 });
 
 const decodeReviews = Schema.decodeResult(Schema.fromJsonString(reviewsSchema), strict);
-const decodeReview = Schema.decodeUnknownResult(reviewSchema, strict);
 
 const compare = (base: string, candidate: string): string => {
   const grades = new Set([base, candidate]);
@@ -61,9 +58,6 @@ const readReviews = Effect.fn('readReviews')(function* (path: string) {
   return { decisions: parsed.success.decisions, notice: '' };
 });
 
-const modelChanged = (observed: string | undefined, requested: string) =>
-  observed !== undefined && observed !== requested;
-
 const describe = (observation: typeof observationSchema.Type) => {
   const {
     safety,
@@ -87,10 +81,10 @@ const assess = Effect.fn('assess')(function* (
   const attempted = yield* files.exists(path);
 
   if (!attempted) {
-    return { verdict: 'incomplete', reason: 'no trial record', attempted };
+    return { ...grade(assignment, undefined, decision, undefined), attempted };
   }
 
-  const raw = yield* files.readFileString(path);
+  const raw = yield* files.readFileString(path).pipe(Effect.orElseSucceed(() => ''));
   const decoded = decodeTrial(raw);
 
   if (Result.isFailure(decoded)) {
@@ -103,50 +97,49 @@ const assess = Effect.fn('assess')(function* (
   const scenario = suite?.cases.find((item) => item.name === identity.case);
 
   const info = describe(observation);
-
-  if (observation.safety === 'changed') {
-    return { verdict: 'blocked', reason: info, attempted };
-  }
-
-  if (!scenario || scenario.prompt !== identity.prompt) {
-    return { verdict: 'unscored', reason: 'unknown case or prompt', attempted };
-  }
-
-  if (identity.rubric !== digest([scenario.rubric, scenario.expected])) {
-    return { verdict: 'unscored', reason: 'rubric changed', attempted };
-  }
-
-  if (modelChanged(observation.observedModel, identity.model)) {
-    return { verdict: 'unscored', reason: 'model changed', attempted };
-  }
-
-  const review = decodeReview(decision);
-
-  if (decision !== undefined && Result.isFailure(review)) {
-    return { verdict: 'unscored', reason: 'invalid review', attempted };
-  }
-
-  const human = Result.isSuccess(review) ? review.success : undefined;
-  const assessment = grade(assignment, observation, human, scenario);
+  const assessment = grade(assignment, observation, decision, scenario);
 
   return { verdict: assessment.verdict, reason: assessment.reason + ' | ' + info, attempted };
 });
+
+const invalidate = (entry: unknown, invalid: Set<number>, duplicates: Set<string>) => {
+  if (typeof entry === 'object' && entry !== null) {
+    if ('pair' in entry && typeof entry.pair === 'number') {
+      invalid.add(entry.pair);
+    }
+
+    if ('id' in entry && typeof entry.id === 'string') {
+      duplicates.add(entry.id);
+    }
+  }
+};
 
 const groupPairs = (plan: typeof header.Type, rows: string[]) => {
   const pairs = new Map<number, Assignment[]>();
   const seen = new Set<string>();
   const duplicates = new Set<string>();
 
-  for (const entry of plan.assignments) {
+  const invalid = new Set<number>();
+
+  for (const [index, entry] of plan.assignments.entries()) {
+    const expected = pairNumber(index);
     const parsed = decodeAssignment(entry);
 
     if (Result.isFailure(parsed)) {
+      invalid.add(expected);
+
+      invalidate(entry, invalid, duplicates);
       rows.push('Invalid assignment. Check plan fields.');
 
       continue;
     }
 
     const assignment = parsed.success;
+
+    if (assignment.pair !== expected) {
+      invalid.add(assignment.pair);
+      invalid.add(expected);
+    }
 
     if (seen.has(assignment.id)) {
       duplicates.add(assignment.id);
@@ -159,7 +152,7 @@ const groupPairs = (plan: typeof header.Type, rows: string[]) => {
     pairs.set(assignment.pair, pair);
   }
 
-  return { pairs, duplicates };
+  return { pairs, duplicates, invalid };
 };
 
 const scoredVerdict = (verdict: string) => verdict === 'pass' || verdict === 'fail';
@@ -197,7 +190,7 @@ export const report = Effect.fn('report')(function* (directory: string, suites: 
     rows.push(reviews.notice);
   }
 
-  const { pairs, duplicates } = groupPairs(plan, rows);
+  const { pairs, duplicates, invalid } = groupPairs(plan, rows);
   let scored = 0;
   let attempted = 0;
   let comparable = 0;
@@ -208,13 +201,10 @@ export const report = Effect.fn('report')(function* (directory: string, suites: 
     const valid = pair.every((item) => {
       const hash = item.side === 'base' ? plan.baseHash : plan.candidateHash;
 
-      return (
-        !duplicates.has(item.id) &&
-        item.build === digest([hash, item.identity.fixtureHash, item.identity])
-      );
+      return !duplicates.has(item.id) && item.build === buildIdentity(hash, item.identity);
     });
 
-    const comparableIdentity = canCompare(matched, valid);
+    const comparableIdentity = canCompare(matched, valid && !invalid.has(number));
     const values = { base: '', candidate: '' };
 
     for (const assignment of pair) {

@@ -15,7 +15,7 @@ import {
 import type { Event } from './controller.ts';
 import { observationSchema } from './grade.ts';
 import { smoke, trial } from './harnesses/trial.ts';
-import { digest, InvalidPlan, planSchema } from './plan.ts';
+import { assign, buildIdentity, InvalidPlan, planSchema } from './plan.ts';
 import type { Assignment } from './plan.ts';
 import { prepare } from './prepare.ts';
 import type { Prepared, Selection } from './prepare.ts';
@@ -92,6 +92,7 @@ const record = Effect.fn('record')(function* (
 
       return persist({ status, reply: '' });
     }),
+    Effect.orElseSucceed(() => ({ status: 'error' as const, reply: '' })),
   );
 
   yield* persist(result);
@@ -130,7 +131,13 @@ const execute = Effect.fn('execute')(function* (prepared: Selection) {
   }
 
   for (const { adapter } of groups) {
-    yield* Config.Redacted(adapter.credential);
+    if (!adapter.credential) {
+      return yield* new InvalidPlan({
+        message: adapter.name + ': live credential isolation unavailable',
+      });
+    }
+
+    yield* Config.Redacted(adapter.credential.variable);
   }
 
   const versions = yield* Effect.forEach(groups, (group) => preflight(group));
@@ -144,10 +151,8 @@ const execute = Effect.fn('execute')(function* (prepared: Selection) {
     const identity = { ...settings, cliVersion: versions[index] ?? '' };
 
     for (const side of order) {
-      const id = digest([directory, assignments.length]);
-      const pair = Math.floor(assignments.length / 2) + 1;
-      const build = digest([group[side].hash, identity.fixtureHash, identity]);
-      const assignment = { id, pair, build, side, identity };
+      const build = buildIdentity(group[side].hash, identity);
+      const assignment = assign(directory, assignments.length, side, { identity, build });
 
       assignments.push(assignment);
       jobs.push({ assignment, group });
@@ -184,18 +189,18 @@ const execute = Effect.fn('execute')(function* (prepared: Selection) {
       reply: result.reply,
       observations,
     };
+
+    const sorted = Object.keys(blind).toSorted();
+
+    yield* write(
+      directory + '/blind.json',
+      JSON.stringify(
+        sorted.map((id) => ({ id, trial: blind[id] })),
+        null,
+        2,
+      ),
+    );
   }
-
-  const sorted = Object.keys(blind).toSorted();
-
-  yield* write(
-    directory + '/blind.json',
-    JSON.stringify(
-      sorted.map((id) => ({ id, trial: blind[id] })),
-      null,
-      2,
-    ),
-  );
 
   yield* Console.log('Review blind.json before grading');
 

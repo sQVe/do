@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 
 import { Schema } from 'effect';
 
+import type { Scenario } from './contracts.ts';
+
 const sideSchema = Schema.Literals(['base', 'candidate']);
 
 export type Side = typeof sideSchema.Type;
@@ -30,12 +32,18 @@ export const assignmentSchema = Schema.Struct({
 
 export type Assignment = typeof assignmentSchema.Type;
 
-export const planSchema = Schema.Struct({
+const planFields = {
   version: Schema.Literal(1),
   base: Schema.String,
   candidate: Schema.String,
   baseHash: Schema.String,
   candidateHash: Schema.String,
+};
+
+export const header = Schema.Struct({ ...planFields, assignments: Schema.Array(Schema.Unknown) });
+
+export const planSchema = Schema.Struct({
+  ...planFields,
   assignments: Schema.Array(assignmentSchema),
 });
 
@@ -58,8 +66,13 @@ export const order = (repeat: number, first: boolean): Side[] => {
   return sides;
 };
 
+export const guidancePath = (path: string): boolean =>
+  /^(?:playbooks|principles)\/[\w./-]+\.md$/u.test(path);
+
 export const stage = (source: string): string =>
-  source.replaceAll(/\]\(\.\.\/\.\.\/(?=(?:playbooks|principles)\/)/gu, '](');
+  source.replaceAll(/\]\(\.\.\/\.\.\/([^)#\s]+)/gu, (original: string, path: string) =>
+    guidancePath(path) ? '](' + path : original,
+  );
 
 export const digest = (value: unknown): string => {
   const encoded = JSON.stringify(value, (_, item: unknown) => {
@@ -74,3 +87,25 @@ export const digest = (value: unknown): string => {
 
   return createHash('sha256').update(encoded).digest('hex');
 };
+
+export const buildIdentity = (hash: string, identity: Assignment['identity']): string =>
+  digest([hash, identity.fixtureHash, identity]);
+
+export const rubricIdentity = (scenario: Scenario): string =>
+  digest([scenario.rubric, scenario.expected]);
+
+export const pairNumber = (index: number): number => Math.floor(index / 2) + 1;
+
+export const assign = (
+  directory: string,
+  index: number,
+  side: Side,
+  details: Pick<Assignment, 'build' | 'identity'>,
+): Assignment => ({
+  id: digest([directory, index]),
+  pair: pairNumber(index),
+  side,
+  ...details,
+});
+
+export const limits = { smoke: 90, probe: 20, authentication: 15 };

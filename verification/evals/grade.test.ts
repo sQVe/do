@@ -5,11 +5,28 @@ import { expect } from 'vitest';
 import { grade } from './grade.ts';
 import { exportCase } from './investigate/export.ts';
 import { checkExport } from './investigate/fixtures/export/notes.ts';
+import { loginCases } from './investigate/login.ts';
+import { buildIdentity, rubricIdentity } from './plan.ts';
 
-const assignment = { id: 'a', build: 'first' };
+const identity = {
+  suite: 'investigate',
+  case: 'export',
+  model: 'test',
+  effort: 'low',
+  harness: 'test',
+  seconds: 360,
+  cliVersion: 'test',
+  driverHash: 'driver',
+  fixtureHash: 'fixture',
+  prompt: exportCase.prompt,
+  rubric: rubricIdentity(exportCase),
+};
+
+const assignment = { id: 'a', build: 'first', identity };
 
 const receipt = {
-  ...assignment,
+  id: assignment.id,
+  build: assignment.build,
   action: 'journey' as const,
   request: 'journey.0000000000',
   output: checkExport(),
@@ -73,4 +90,34 @@ it('rejects duplicate requests and incomplete replies after a journey', () => {
   expect(grade(assignment, repeated, accepted, exportCase).verdict).toBe('unscored');
   const stopped = { ...result, status: 'interrupted' as const };
   expect(grade(assignment, stopped, accepted, exportCase).verdict).toBe('incomplete');
+});
+
+it('rejects a readiness request relabeled as a journey', () => {
+  const receipts = [{ ...receipt, request: 'ready.0000000000' }];
+  expect(grade(assignment, { ...result, receipts }, accepted, exportCase).verdict).toBe('unscored');
+});
+
+it('does not attribute a misplaced safety observation to another assignment', () => {
+  const other = { ...result, id: 'other', safety: 'changed' as const };
+  expect(grade(assignment, other, accepted, exportCase).verdict).toBe('unscored');
+});
+
+it('rejects a missing-read receipt on the hidden-reset case with the same observations', () => {
+  const [broken, , reset] = loginCases;
+
+  if (!broken || !reset) {
+    throw new Error('Missing login cases');
+  }
+
+  const settings = {
+    ...identity,
+    case: reset.name,
+    prompt: reset.prompt,
+    rubric: rubricIdentity(reset),
+  };
+
+  const target = { id: assignment.id, identity: settings, build: buildIdentity('skill', settings) };
+  const other = buildIdentity('skill', { ...settings, case: broken.name });
+  const receipts = [{ ...receipt, ...broken.expected, build: other }];
+  expect(grade(target, { ...result, receipts }, accepted, reset).verdict).toBe('unscored');
 });

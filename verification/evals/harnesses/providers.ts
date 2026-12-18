@@ -31,26 +31,7 @@ const googleEvent = Schema.Struct({
 const decodeClaude = Schema.decodeResult(Schema.fromJsonString(claudeEvent));
 const decodeGoogle = Schema.decodeResult(Schema.fromJsonString(googleEvent));
 
-const skillCall = Schema.is(
-  Schema.Struct({
-    type: Schema.Literal('tool_use'),
-    name: Schema.Literal('Skill'),
-    input: Schema.Struct({ skill: Schema.String }),
-  }),
-);
-
 const empty = (): Trace => ({ status: 'error', commands: [], reply: '', usage: null });
-
-const observeSkill = (content: unknown, trace: Trace) => {
-  if (Array.isArray(content)) {
-    const items: readonly unknown[] = content;
-    const call = items.find(skillCall);
-
-    if (call !== undefined) {
-      trace.activation = call.input.skill;
-    }
-  }
-};
 
 const parseClaude = (lines: readonly string[]): Trace => {
   const trace = empty();
@@ -67,8 +48,6 @@ const parseClaude = (lines: readonly string[]): Trace => {
     if (event.model !== undefined) {
       trace.observedModel = event.model;
     }
-
-    observeSkill(event.message?.content, trace);
 
     if (event.type === 'result') {
       if (
@@ -130,31 +109,34 @@ export const claude: Adapter = {
   name: 'claude',
   binary: 'claude',
   mount: '.claude/skills',
-  credential: 'ANTHROPIC_API_KEY',
+  credential: null,
+  efforts: ['low', 'medium', 'high'],
   model: () => 'claude-sonnet-5-5',
-  catalog: (model) => [
-    'claude',
-    '--model',
-    model,
-    '--verbose',
-    '--no-session-persistence',
-    '--output-format',
-    'stream-json',
-    '-p',
-    'Test',
-  ],
-  visible: (output, name) =>
-    output.split('\n').some((line) => {
-      const event = decodeClaude(line);
+  catalog: {
+    args: (model) => [
+      'claude',
+      '--model',
+      model,
+      '--verbose',
+      '--no-session-persistence',
+      '--output-format',
+      'stream-json',
+      '-p',
+      'Test',
+    ],
+    visible: (output, name) =>
+      output.split('\n').some((line) => {
+        const event = decodeClaude(line);
 
-      if (Result.isFailure(event)) {
-        return false;
-      }
+        if (Result.isFailure(event)) {
+          return false;
+        }
 
-      const { type, subtype, skills } = event.success;
+        const { type, subtype, skills } = event.success;
 
-      return type === 'system' && subtype === 'init' && skills?.includes(name) === true;
-    }),
+        return type === 'system' && subtype === 'init' && skills?.includes(name) === true;
+      }),
+  },
   smoke: shellProbe,
   args: ({ model, effort, prompt }) => [
     'claude',
@@ -182,10 +164,16 @@ export const antigravity: Adapter = {
   name: 'antigravity',
   binary: 'agy',
   mount: '.gemini/config/skills',
-  credential: 'SAKTO_AGY_PROFILE',
+  credential: {
+    kind: 'profile',
+    variable: 'SAKTO_AGY_PROFILE',
+    target: '.config/antigravity',
+    suffix: 'sakto-agy-profile',
+  },
+  efforts: ['low', 'high'],
   model: (effort) => 'gemini-4-neon-' + effort,
   authentication: ['agy', 'login', '--status'],
-  catalog: () => null,
+  catalog: null,
   smoke: shellProbe,
   args: ({ model, effort, prompt, seconds }) => [
     'agy',

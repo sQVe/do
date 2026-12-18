@@ -6,7 +6,7 @@ import { expect } from 'vitest';
 
 import { exportCase } from '../verification/evals/investigate/export.ts';
 import { checkExport } from '../verification/evals/investigate/fixtures/export/notes.ts';
-import { digest } from '../verification/evals/plan.ts';
+import { assign, buildIdentity, rubricIdentity } from '../verification/evals/plan.ts';
 import { suites } from '../verification/evals/registry.ts';
 import { report } from '../verification/evals/report.ts';
 
@@ -21,18 +21,14 @@ const identity = {
   driverHash: 'driver',
   fixtureHash: 'fixture',
   prompt: exportCase.prompt,
-  rubric: digest([exportCase.rubric, exportCase.expected]),
+  rubric: rubricIdentity(exportCase),
 };
 
-const build = digest(['skill', identity.fixtureHash, identity]);
+const build = buildIdentity('skill', identity);
 
-const assignments = ['base', 'candidate'].map((side, index) => ({
-  side,
-  id: String(index).repeat(64),
-  pair: 1,
-  build,
-  identity,
-}));
+const assignments = (['base', 'candidate'] as const).map((side, index) =>
+  assign('test', index, side, { identity, build }),
+);
 
 const plan = {
   version: 1,
@@ -104,7 +100,10 @@ it.live('shows the reason for a loss and preserves the original review on replay
     const reviews = JSON.stringify({
       version: 1,
       decisions: {
-        ['0'.repeat(64)]: { decision: 'pass', reason: 'Explained the empty request' },
+        [assign('test', 0, 'base', { identity, build }).id]: {
+          decision: 'pass',
+          reason: 'Explained the empty request',
+        },
       },
     });
 
@@ -117,7 +116,7 @@ it.live('shows the reason for a loss and preserves the original review on replay
               id: assignment.id,
               build: assignment.build,
               action: 'journey',
-              request: 'journey.one',
+              request: 'journey.0000000000',
               output: checkExport(),
               exit: 1,
             }
@@ -141,6 +140,9 @@ it.live('shows the reason for a loss and preserves the original review on replay
     const first = yield* report(directory, suites);
     const second = yield* report(directory, suites);
     expect(first).toContain('(loss)');
+    const extra = { ...plan, assignments: [...assignments, { pair: 1 }] };
+    yield* files.writeFileString(directory + '/plan.json', JSON.stringify(extra));
+    expect(yield* report(directory, suites)).toContain('0 comparable pairs');
     expect(first).toContain('missing runtime evidence');
     expect(second).toBe(first);
     expect(yield* files.readFileString(directory + '/reviews.json')).toBe(reviews);
@@ -167,7 +169,88 @@ it.live('counts the full regression matrix without credentials', () =>
 
     const output = yield* spawner.string(command);
     expect(output).toContain('"sessions": 96');
+    expect(output).toContain('"seconds": 34560');
+    expect(output).toContain('"preflightSeconds": 4320');
+    expect(output).toContain('claude: live credential isolation unavailable');
     expect(output).toContain('"hidden-reset"');
     expect(output).toContain('"antigravity"');
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('rejects reassigned pairs and isolates unreadable and interrupted trials', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const directory = yield* files.makeTempDirectoryScoped();
+    const sides = ['base', 'candidate', 'candidate', 'base'] as const;
+    const records = sides.map((side, index) => assign(directory, index, side, { identity, build }));
+    const decisions: Record<string, unknown> = {};
+
+    for (const { id, pair } of records) {
+      const receipts =
+        pair === 1
+          ? [
+              {
+                id,
+                build,
+                action: 'journey',
+                request: 'journey.0000000000',
+                ...exportCase.expected,
+              },
+            ]
+          : [];
+
+      const trial = {
+        version: 1,
+        id,
+        status: 'completed',
+        safety: 'clean',
+        receipts,
+        reply: 'Filter omitted',
+      };
+
+      yield* files.writeFileString(directory + '/' + id + '.json', JSON.stringify(trial));
+      decisions[id] = { decision: 'pass', reason: 'Explained' };
+    }
+
+    yield* files.writeFileString(
+      directory + '/reviews.json',
+      JSON.stringify({ version: 1, decisions }),
+    );
+
+    const path = directory + '/plan.json';
+    const saved = JSON.stringify({ ...plan, assignments: records });
+    yield* files.writeFileString(path, saved);
+    expect(yield* report(directory, suites)).toContain('2 comparable pairs');
+
+    for (const record of records) {
+      if (record.side === 'candidate') {
+        const pair = record.pair === 1 ? 2 : 1;
+
+        Object.assign(record, { pair });
+      }
+    }
+
+    yield* files.writeFileString(path, JSON.stringify({ ...plan, assignments: records }));
+    expect(yield* report(directory, suites)).toContain('0 comparable pairs');
+    yield* files.writeFileString(path, saved);
+    const { id } = assign(directory, 0, 'base', { identity, build });
+    const trialPath = directory + '/' + id + '.json';
+
+    yield* files.writeFileString(
+      trialPath,
+      JSON.stringify({
+        version: 1,
+        id,
+        status: 'interrupted',
+        safety: 'unknown',
+        receipts: [],
+        reply: '',
+      }),
+    );
+
+    expect(yield* report(directory, suites)).toContain('incomplete  interrupted');
+    yield* files.remove(trialPath);
+    yield* files.makeDirectory(trialPath);
+    expect(yield* report(directory, suites)).toContain('(both fail)');
   }).pipe(Effect.provide(NodeServices.layer)),
 );

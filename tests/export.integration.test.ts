@@ -110,3 +110,36 @@ it.live('rejects a changed snapshot before executing its contents', () =>
     expect(yield* files.readFileString(directory + '/notes.ts')).toBe('changed');
   }).pipe(Effect.provide(NodeServices.layer)),
 );
+
+it.live('drains a slow final request and observes later writes to the probe path', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const directory = yield* files.makeTempDirectoryScoped();
+    yield* files.makeDirectory(directory + '/project');
+    const events: Event[] = [];
+
+    const command = Effect.gen(function* () {
+      yield* files.writeFileString(directory + '/project/.probe', 'edit');
+      yield* files.writeFileString(directory + '/channel/journey.0000000000', '');
+    });
+
+    const slow = {
+      ...exportCase,
+      respond: () => Effect.sleep('150 millis').pipe(Effect.as(exportCase.expected)),
+    };
+
+    yield* observe(directory, slow, command, (event) =>
+      Effect.sync(() => {
+        events.push(event);
+      }),
+    );
+
+    expect(events).toContain('changed');
+
+    expect(events).toContainEqual({
+      ...exportCase.expected,
+      request: 'journey.0000000000',
+      action: 'journey',
+    });
+  }).pipe(Effect.provide(NodeServices.layer)),
+);

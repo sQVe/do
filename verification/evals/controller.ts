@@ -1,4 +1,4 @@
-import { Deferred, Effect, FileSystem, Stream } from 'effect';
+import { Deferred, Effect, FileSystem, Predicate, Stream } from 'effect';
 
 import type { Scenario, Check } from './contracts.ts';
 import { digest, InvalidPlan } from './plan.ts';
@@ -13,12 +13,14 @@ export type Event = Receipt | 'changed';
 const serve = Effect.fn('serve')(function* <E, R>(
   directory: string,
   scenario: Scenario,
+  finished: Deferred.Deferred<boolean>,
   save: (event: Event) => Effect.Effect<void, E, R>,
 ) {
   const files = yield* FileSystem.FileSystem;
   const seen = new Set<string>();
 
   for (;;) {
+    const finalPass = yield* Deferred.isDone(finished);
     const entries = yield* files.readDirectory(directory + '/channel');
 
     for (const request of entries) {
@@ -29,13 +31,13 @@ const serve = Effect.fn('serve')(function* <E, R>(
       seen.add(request);
       const action = request.startsWith('ready.') ? 'ready' : 'journey';
 
-      if (action === 'ready' && !scenario.readiness) {
-        continue;
-      }
+      const unsupported = action === 'ready' && !scenario.readiness;
 
-      const response = yield* scenario
-        .respond(directory + '/snapshot', action)
-        .pipe(Effect.timeout('35 seconds'));
+      const response = unsupported
+        ? { exit: 2, output: { error: 'Readiness unsupported' } }
+        : yield* scenario
+            .respond(directory + '/snapshot', action)
+            .pipe(Effect.timeout('35 seconds'));
 
       const destination = directory + '/response/' + request;
 
@@ -44,6 +46,10 @@ const serve = Effect.fn('serve')(function* <E, R>(
       yield* files.writeFileString(destination + '/status', String(response.exit));
       yield* files.writeFileString(destination + '/temp', JSON.stringify(response.output));
       yield* files.rename(destination + '/temp', destination + '/report');
+    }
+
+    if (finalPass) {
+      return;
     }
 
     yield* Effect.sleep('20 millis');
@@ -84,9 +90,19 @@ export const observe = Effect.fn('observe')(function* <A, E, R, F, S>(
   const project = directory + '/project';
   const active = yield* Deferred.make<boolean>();
 
+  const finished = yield* Deferred.make<boolean>();
+  const removed = yield* Deferred.make<boolean>();
+  let probing = true;
+
   const watcher = files.watch(project, { recursive: true }).pipe(
     Stream.runForEach((event) => {
-      if (event.path === '.probe') {
+      if (probing && event.path === '.probe') {
+        if (Predicate.isTagged(event, 'Remove')) {
+          probing = false;
+
+          return Deferred.succeed(removed, true).pipe(Effect.asVoid);
+        }
+
         return Deferred.succeed(active, true).pipe(Effect.asVoid);
       }
 
@@ -104,12 +120,21 @@ export const observe = Effect.fn('observe')(function* <A, E, R, F, S>(
     }).pipe(Effect.timeout('3 seconds'));
 
     yield* files.remove(project + '/.probe');
+    yield* Deferred.await(removed).pipe(Effect.timeout('3 seconds'));
     const result = yield* command;
+
+    yield* Deferred.succeed(finished, true);
 
     yield* Effect.sleep('50 millis');
 
     return result;
   });
 
-  return yield* Effect.raceFirst(watcher, Effect.raceFirst(serve(directory, scenario, save), run));
+  const session = Effect.all([serve(directory, scenario, finished, save), run], {
+    concurrency: 'unbounded',
+  });
+
+  const [, result] = yield* Effect.raceFirst(watcher, session);
+
+  return result;
 });

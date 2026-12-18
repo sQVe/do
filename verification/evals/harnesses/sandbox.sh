@@ -4,11 +4,8 @@ trial=$1
 tool=$2
 mount=$3
 shift 3
-binary=$(readlink -f "$(command -v "$tool")")
-if [[ "$binary" == */@openai/codex/bin/codex.js ]]; then
-  package=$(dirname "$(dirname "$binary")")
-  binary=$(find "$package/node_modules/@openai" -type f -path '*/bin/codex' -print -quit)
-fi
+binary=${SAKTO_BINARY:-$(readlink -f "$(command -v "$tool")")}
+unset SAKTO_BINARY
 test -x "$binary"
 mkdir -p "$trial/channel/response"
 extra=()
@@ -16,11 +13,11 @@ if [[ -n "${SAKTO_OFFLINE:-}" ]]; then
   extra+=(--unshare-net)
   unset SAKTO_OFFLINE
 fi
-if [[ -n "${SAKTO_AGY_PROFILE:-}" ]]; then
-  [[ "$tool" == agy && "$SAKTO_AGY_PROFILE" == /* && -d "$SAKTO_AGY_PROFILE" ]]
-  [[ "$(realpath "$SAKTO_AGY_PROFILE")" == */sakto-agy-profile ]]
-  extra+=(--ro-bind "$SAKTO_AGY_PROFILE" /home/runner/.config/antigravity)
-  unset SAKTO_AGY_PROFILE
+if [[ -n "${SAKTO_PROFILE:-}" ]]; then
+  [[ "$SAKTO_PROFILE" == /* && -d "$SAKTO_PROFILE" ]]
+  [[ "$(realpath "$SAKTO_PROFILE")" == */"$SAKTO_SUFFIX" ]]
+  extra+=(--ro-bind "$SAKTO_PROFILE" "/home/runner/$SAKTO_TARGET")
+  unset SAKTO_PROFILE SAKTO_TARGET SAKTO_SUFFIX
 fi
 exec bwrap --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --new-session \
  --ro-bind /usr /usr --ro-bind /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 \

@@ -5,7 +5,7 @@ import { Skill } from 'effect/ai';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
 import type { Adapter, Scenario, Suite } from './contracts.ts';
-import { digest, order, stage, InvalidPlan } from './plan.ts';
+import { guidancePath, limits, rubricIdentity, digest, order, stage, InvalidPlan } from './plan.ts';
 
 export type Prepared = Selection['groups'][number];
 
@@ -61,9 +61,9 @@ const parse = Effect.fn('parse')(function* (args: readonly string[]) {
   };
 });
 
-const git = Effect.fn('git')(function* (args: string[]) {
+const git = Effect.fn('git')(function* (root: string, args: string[]) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const output = yield* spawner.string(ChildProcess.make('git', args));
+  const output = yield* spawner.string(ChildProcess.make('git', args, { cwd: root }));
 
   if (!output) {
     return yield* new InvalidPlan({ message: 'Cannot read ' + args.join(' ') });
@@ -91,7 +91,7 @@ const load = Effect.fn('load')(function* (root: string, ref: string, name: strin
 
   const revision = worktree
     ? ref
-    : (yield* git(['rev-parse', '--verify', '--end-of-options', ref + '^{commit}'])).trim();
+    : (yield* git(root, ['rev-parse', '--verify', '--end-of-options', ref + '^{commit}'])).trim();
 
   const bundle: Record<string, string> = {};
   const pending = new Set(['SKILL.md']);
@@ -102,7 +102,7 @@ const load = Effect.fn('load')(function* (root: string, ref: string, name: strin
 
     const text = worktree
       ? yield* readSource(root, source)
-      : yield* git(['show', revision + ':' + source]);
+      : yield* git(root, ['show', revision + ':' + source]);
 
     const installed = entry ? stage(text) : text;
 
@@ -118,7 +118,7 @@ const load = Effect.fn('load')(function* (root: string, ref: string, name: strin
 
       const resolved = path.join(parent, link);
 
-      if (!/^(?:playbooks|principles)\/[\w./-]+\.md$/u.test(resolved)) {
+      if (!guidancePath(resolved)) {
         return yield* new InvalidPlan({ message: 'Unsupported guidance link: ' + link });
       }
 
@@ -165,6 +165,34 @@ const fixtureFor = Effect.fn('fixtureFor')(function* (
   return { fixture, driverHash: digest(driver), fixtureHash: digest(fixture) };
 });
 
+const matrix = (harnesses: readonly Adapter[], efforts: string[]) => {
+  const omissions = new Set<string>();
+
+  const configurations = [];
+
+  for (const adapter of harnesses) {
+    if (!adapter.credential) {
+      omissions.add(adapter.name + ': live credential isolation unavailable');
+    }
+
+    if (!adapter.catalog) {
+      omissions.add(adapter.name + ': catalog unknown');
+    }
+
+    for (const effort of efforts) {
+      if (!adapter.efforts.includes(effort)) {
+        omissions.add(adapter.name + ': unsupported effort ' + effort);
+
+        continue;
+      }
+
+      configurations.push({ adapter, effort });
+    }
+  }
+
+  return { configurations, omissions };
+};
+
 export const prepare = Effect.fn('prepare')(function* (
   args: readonly string[],
   suite: Suite,
@@ -191,33 +219,36 @@ export const prepare = Effect.fn('prepare')(function* (
   const candidate = yield* load(root, config.candidate, suite.name);
   const efforts = config.effort === 'all' ? ['low', 'high'] : [config.effort];
   const groups = [];
+  const { configurations, omissions } = matrix(harnesses, efforts);
 
   for (const scenario of cases) {
     const { fixture, fixtureHash, driverHash } = yield* fixtureFor(root, suite.name, scenario);
 
-    for (const adapter of harnesses) {
-      for (const effort of efforts) {
-        const model = config.model === 'default' ? adapter.model(effort) : config.model;
-        const first = yield* Random.nextBoolean;
-        const sides = order(config.repeat, first);
+    for (const { adapter, effort } of configurations) {
+      const model = config.model === 'default' ? adapter.model(effort) : config.model;
+      const first = yield* Random.nextBoolean;
+      const sides = order(config.repeat, first);
 
-        const plan = {
-          suite: suite.name,
-          harness: adapter.name,
-          case: scenario.name,
-          prompt: scenario.prompt,
-          model,
-          effort,
-          seconds: 360,
-          fixtureHash,
-          driverHash,
-          rubric: digest([scenario.rubric, scenario.expected]),
-          order: sides,
-        };
+      const plan = {
+        suite: suite.name,
+        harness: adapter.name,
+        case: scenario.name,
+        prompt: scenario.prompt,
+        model,
+        effort,
+        seconds: 360,
+        fixtureHash,
+        driverHash,
+        rubric: rubricIdentity(scenario),
+        order: sides,
+      };
 
-        groups.push({ scenario, adapter, fixture, plan, base, candidate });
-      }
+      groups.push({ scenario, adapter, fixture, plan, base, candidate });
     }
+  }
+
+  if (groups.length === 0) {
+    return yield* new InvalidPlan({ message: [...omissions].join(', ') });
   }
 
   const sessions = groups.length * config.repeat * 2;
@@ -233,7 +264,16 @@ export const prepare = Effect.fn('prepare')(function* (
     sessions,
     seconds,
     groups: plans,
-    omissions: [],
+    omissions: [...omissions],
+    preflightSeconds: groups.length * 2 * limits.smoke,
+    probeSeconds: sessions * limits.probe,
+    authenticationSeconds:
+      groups.filter((group) => group.adapter.authentication !== undefined).length *
+      config.repeat *
+      2 *
+      limits.authentication,
+    liveSessions:
+      groups.filter((group) => group.adapter.credential !== null).length * config.repeat * 2,
     capabilities: 'unprobed',
   };
 

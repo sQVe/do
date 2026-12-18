@@ -19,6 +19,15 @@ it('distinguishes Claude Code 2.1.352 catalog visibility from a failed turn', ()
     '{"type":"result","subtype":"success","is_error":true}',
   ];
 
-  expect(claude.visible?.(events.join('\n'), 'investigate', '')).toBe(true);
+  expect(claude.catalog?.visible(events.join('\n'), 'investigate', '')).toBe(true);
   expect(claude.parse(events).status).toBe('error');
+});
+
+it('keeps API keys out of Claude tool sessions and leaves unverified activation unknown', () => {
+  expect(claude.credential).toBeNull();
+
+  const call =
+    '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"other"}}]}}';
+
+  expect(claude.parse([call]).activation).toBeUndefined();
 });

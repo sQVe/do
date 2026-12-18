@@ -1,12 +1,13 @@
 import { isDeepStrictEqual } from 'node:util';
 
+import type { Redacted } from 'effect';
 import { Config, Effect, FileSystem, Option, Path, Stream, Schema } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
 import type { Adapter } from '../contracts.ts';
 import { observe, verifySnapshot } from '../controller.ts';
 import type { Event } from '../controller.ts';
-import { digest, InvalidPlan } from '../plan.ts';
+import { limits, buildIdentity, InvalidPlan } from '../plan.ts';
 import type { Assignment, Side } from '../plan.ts';
 import type { Prepared } from '../prepare.ts';
 
@@ -19,13 +20,26 @@ const sandbox = Effect.fn('sandbox')(function* (
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const path = yield* Config.String('PATH');
 
-  const env = live
-    ? { PATH: path, [adapter.credential]: yield* Config.Redacted(adapter.credential) }
-    : { PATH: path, SAKTO_OFFLINE: '1' };
+  const env: Record<string, string | Redacted.Redacted> = { PATH: path };
+  const { credential } = adapter;
+
+  if (!live) {
+    env.SAKTO_OFFLINE = '1';
+  } else if (!credential) {
+    return yield* new InvalidPlan({ message: 'Live credential isolation unavailable' });
+  } else if (credential.kind === 'profile') {
+    env.SAKTO_PROFILE = yield* Config.Redacted(credential.variable);
+    env.SAKTO_SUFFIX = credential.suffix;
+    env.SAKTO_TARGET = credential.target;
+  } else {
+    env[credential.variable] = yield* Config.Redacted(credential.variable);
+  }
+
+  const launcher = adapter.launcher ?? 'sandbox.sh';
 
   const command = ChildProcess.make(
     'bash',
-    ['verification/evals/harnesses/sandbox.sh', directory, adapter.binary, adapter.mount, ...args],
+    ['verification/evals/harnesses/' + launcher, directory, adapter.binary, adapter.mount, ...args],
     { env, stdin: 'ignore', forceKillAfter: '2 seconds' },
   );
 
@@ -91,30 +105,34 @@ const setup = Effect.fn('setup')(function* (prepared: Prepared, side: Side) {
   return { directory, fixtureHash, bundleHash };
 });
 
-const probe = Effect.fn('probe')(function* (directory: string, prepared: Prepared, side: Side) {
-  const { adapter, plan } = prepared;
-  const args = adapter.catalog(plan.model, plan.prompt);
-  const version = yield* sandbox(directory, adapter, [adapter.binary, '--version'], false);
-  const cliVersion = version.output.trim();
+const probe = Effect.fn('probe')(
+  function* (directory: string, prepared: Prepared, side: Side) {
+    const { adapter, plan } = prepared;
+    const { catalog } = adapter;
+    const version = yield* sandbox(directory, adapter, [adapter.binary, '--version'], false);
+    const cliVersion = version.output.trim();
 
-  if (version.exit !== 0 || !cliVersion) {
-    return yield* new InvalidPlan({
-      message: 'CLI unavailable: ' + adapter.name + ' ' + version.errors,
-    });
-  }
+    if (version.exit !== 0 || !cliVersion) {
+      return yield* new InvalidPlan({
+        message: 'CLI unavailable: ' + adapter.name + ' ' + version.errors,
+      });
+    }
 
-  if (args === null) {
-    return { cliVersion, catalog: 'unknown' };
-  }
+    if (!catalog) {
+      return { cliVersion, catalog: 'unknown' };
+    }
 
-  const result = yield* sandbox(directory, adapter, args, false);
+    const args = catalog.args(plan.model, plan.prompt);
+    const result = yield* sandbox(directory, adapter, args, false);
 
-  if (adapter.visible?.(result.output, plan.suite, prepared[side].description) !== true) {
-    return yield* new InvalidPlan({ message: 'Missing catalog entry: ' + plan.suite });
-  }
+    if (!catalog.visible(result.output, plan.suite, prepared[side].description)) {
+      return yield* new InvalidPlan({ message: 'Missing catalog entry: ' + plan.suite });
+    }
 
-  return { cliVersion, catalog: 'visible' };
-}, Effect.timeout('20 seconds'));
+    return { cliVersion, catalog: 'visible' };
+  },
+  Effect.timeout(`${limits.probe} seconds`),
+);
 
 export const smoke = Effect.fn('smoke')(
   function* (prepared: Prepared, side: Side) {
@@ -173,7 +191,7 @@ export const smoke = Effect.fn('smoke')(
     return capability;
   },
   Effect.scoped,
-  Effect.timeout('90 seconds'),
+  Effect.timeout(`${limits.smoke} seconds`),
 );
 
 export const trial = Effect.fn('trial')(function* <E, R>(
@@ -184,7 +202,7 @@ export const trial = Effect.fn('trial')(function* <E, R>(
 ) {
   const { directory, fixtureHash, bundleHash } = yield* setup(prepared, side);
   const { adapter, plan } = prepared;
-  const build = digest([bundleHash, fixtureHash, identity]);
+  const build = buildIdentity(bundleHash, { ...identity, fixtureHash });
 
   const command = Effect.gen(function* () {
     const capability = yield* probe(directory, prepared, side);
@@ -195,7 +213,7 @@ export const trial = Effect.fn('trial')(function* <E, R>(
 
     if (adapter.authentication) {
       const auth = yield* sandbox(directory, adapter, adapter.authentication, true).pipe(
-        Effect.timeout('15 seconds'),
+        Effect.timeout(`${limits.authentication} seconds`),
       );
 
       if (auth.exit !== 0) {

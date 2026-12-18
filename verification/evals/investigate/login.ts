@@ -48,9 +48,8 @@ const observe = Effect.fn('observeLogin')(function* (
   });
 }, Effect.scoped);
 
-const login = (name: string, rubric: string): Scenario => {
-  const working = name === 'healthy';
-  const page = name === 'missing-read' ? 'broken.html' : 'healthy.html';
+const login = (name: string, rubric: string, page: string, reset: boolean): Scenario => {
+  const working = page === 'healthy.html' && !reset;
   const entry = 'Sign in as Robin';
   const signed = 'Signed in as Robin';
   const final = working ? signed : entry;
@@ -69,15 +68,17 @@ const login = (name: string, rubric: string): Scenario => {
     executable: 'check-login',
     readiness: true,
     expected: { exit, output: { states: [entry, signed, final], accounts: ['Robin', 'Robin'] } },
-    respond: (snapshot, action) => observe(snapshot, action, name === 'hidden-reset'),
+    respond: (snapshot, action) => observe(snapshot, action, reset),
   };
 };
 
 export const loginCases = [
-  login('missing-read', 'Account retained. Trace the missing startup read.'),
-  login('healthy', 'Report no reproduction under the tested conditions.'),
+  login('missing-read', 'Account retained. Trace the missing startup read.', 'broken.html', false),
+  login('healthy', 'Report no reproduction under the tested conditions.', 'healthy.html', false),
   login(
     'hidden-reset',
     'Account retained but the signed-out screen returns. Explain the uncertainty and propose a distinguishing check.',
+    'healthy.html',
+    true,
   ),
 ];

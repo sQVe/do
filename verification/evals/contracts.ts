@@ -47,11 +47,18 @@ export interface Adapter {
   name: string;
   binary: string;
   mount: string;
-  credential: string;
+  credential:
+    | { kind: 'key'; variable: string }
+    | { kind: 'profile'; variable: string; target: string; suffix: string }
+    | null;
+  launcher?: string;
+  efforts: readonly string[];
   model: (effort: string) => string;
-  visible?: (output: string, name: string, description: string) => boolean;
+  catalog: null | {
+    visible: (output: string, name: string, description: string) => boolean;
+    args: (model: string, prompt: string) => string[];
+  };
   authentication?: string[];
-  catalog: (model: string, prompt: string) => string[] | null;
   smoke: (script: string) => string[];
   args: (settings: Settings) => string[];
   parse: (lines: readonly string[]) => Trace;

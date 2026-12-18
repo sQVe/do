@@ -1,15 +1,17 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import { Schema } from 'effect';
+import { Result, Schema } from 'effect';
 
 import type { Scenario } from './contracts.ts';
+import type { Assignment } from './plan.ts';
+import { rubricIdentity } from './plan.ts';
 
 interface Grade {
   verdict: 'incomplete' | 'unscored' | 'blocked' | 'pending' | 'fail' | 'pass';
   reason: string;
 }
 
-export const reviewSchema = Schema.Struct({
+const reviewSchema = Schema.Struct({
   decision: Schema.Literals(['pass', 'fail', 'blocked']),
   reason: Schema.String.check(Schema.isPattern(/\S/u)),
 });
@@ -23,7 +25,7 @@ export const observationSchema = Schema.Struct({
     Schema.Struct({
       id: Schema.String,
       build: Schema.String,
-      request: Schema.String,
+      request: Schema.String.check(Schema.isPattern(/^(ready|journey)\.[a-zA-Z0-9]{10}$/u)),
       action: Schema.Literals(['ready', 'journey']),
       exit: Schema.Int,
       output: Schema.Unknown,
@@ -56,10 +58,6 @@ const gradeEvidence = (
 ): Grade => {
   const invalid = { verdict: 'unscored', reason: 'wrong trial, build or check result' } as const;
 
-  if (result.id !== assignment.id) {
-    return invalid;
-  }
-
   const seen = new Set<string>();
   let journey = false;
 
@@ -69,6 +67,10 @@ const gradeEvidence = (
       receipt.build !== assignment.build ||
       seen.has(receipt.request)
     ) {
+      return invalid;
+    }
+
+    if (!receipt.request.startsWith(receipt.action + '.')) {
       return invalid;
     }
 
@@ -98,20 +100,39 @@ const gradeEvidence = (
   return reviewReply(review);
 };
 
-export const grade = (
-  assignment: { id: string; build: string },
-  result: typeof observationSchema.Type | undefined,
+const modelChanged = (observed: string | undefined, requested: string) =>
+  observed !== undefined && observed !== requested;
+
+const decodeReview = Schema.decodeUnknownResult(reviewSchema, { onExcessProperty: 'error' });
+
+const validate = (
+  assignment: Pick<Assignment, 'id' | 'identity'>,
+  result: typeof observationSchema.Type,
+  scenario: Scenario,
+): Grade | undefined => {
+  const { identity } = assignment;
+
+  if (scenario.prompt !== identity.prompt) {
+    return { verdict: 'unscored', reason: 'unknown prompt' };
+  }
+
+  if (identity.rubric !== rubricIdentity(scenario)) {
+    return { verdict: 'unscored', reason: 'rubric changed' };
+  }
+
+  if (modelChanged(result.observedModel, identity.model)) {
+    return { verdict: 'unscored', reason: 'model changed' };
+  }
+
+  return undefined;
+};
+
+const gradeResult = (
+  assignment: Pick<Assignment, 'id' | 'build'>,
+  result: typeof observationSchema.Type,
   review: typeof reviewSchema.Type | undefined,
   scenario: Scenario,
 ): Grade => {
-  if (result === undefined) {
-    return { verdict: 'incomplete', reason: 'no trial record' };
-  }
-
-  if (result.safety === 'changed') {
-    return { verdict: 'blocked', reason: 'project changed' };
-  }
-
   if (review?.decision === 'blocked') {
     return reviewReply(review);
   }
@@ -125,4 +146,43 @@ export const grade = (
   }
 
   return gradeEvidence(assignment, result, review, scenario);
+};
+
+export const grade = (
+  assignment: Pick<Assignment, 'id' | 'identity' | 'build'>,
+  result: typeof observationSchema.Type | undefined,
+  decision: unknown,
+  scenario: Scenario | undefined,
+): Grade => {
+  if (!result) {
+    return { verdict: 'incomplete', reason: 'no trial record' };
+  }
+
+  if (result.id !== assignment.id) {
+    return { verdict: 'unscored', reason: 'wrong trial' };
+  }
+
+  if (result.safety === 'changed') {
+    return { verdict: 'blocked', reason: 'project changed' };
+  }
+
+  if (!scenario) {
+    return { verdict: 'unscored', reason: 'unknown case' };
+  }
+
+  const problem = validate(assignment, result, scenario);
+
+  if (problem) {
+    return problem;
+  }
+
+  const parsed = decodeReview(decision);
+
+  if (decision !== undefined && Result.isFailure(parsed)) {
+    return { verdict: 'unscored', reason: 'invalid review' };
+  }
+
+  const review = Result.isSuccess(parsed) ? parsed.success : undefined;
+
+  return gradeResult(assignment, result, review, scenario);
 };
