@@ -5,8 +5,8 @@
 
 ## Context
 
-The old name `do` was hard to search for. Bash and Zsh also treat `do` as a
-shell keyword, so users could not run `do install`.
+The old name `do` was hard to search for. Bash and Zsh also treat `do` as a shell keyword, so users
+could not run `do install`.
 
 ## Decision
 

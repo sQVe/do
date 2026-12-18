@@ -14,8 +14,8 @@ called it. The caller decides what happens next.
 
 ## Consequences
 
-For "Full stop. Fix login", `implement` returns the PR and evidence. The calling skill
-then monitors the PR until it is ready to merge or blocked.
+For "Full stop. Fix login", `implement` returns the PR and evidence. The calling skill then monitors
+the PR until it is ready to merge or blocked.
 
 ## Alternatives considered
 

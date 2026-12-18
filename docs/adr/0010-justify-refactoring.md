@@ -14,10 +14,9 @@ understand.
 
 ## Consequences
 
-For example, a reader can now check one place to see what changes a value. If the agent
-cannot show an improvement, it discards the refactoring.
+For example, a reader can now check one place to see what changes a value. If the agent cannot show
+an improvement, it discards the refactoring.
 
 ## Alternatives considered
 
-Passing tests give evidence about the behavior they cover. They say little about
-readability.
+Passing tests give evidence about the behavior they cover. They say little about readability.

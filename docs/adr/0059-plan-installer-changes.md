@@ -9,8 +9,8 @@ The installer must decide which files it can safely replace.
 
 ## Decision
 
-Use plain TypeScript functions to decide what to change from the files the
-installer found. Keep filesystem access outside those functions.
+Use plain TypeScript functions to decide what to change from the files the installer found. Keep
+filesystem access outside those functions.
 
 ## Consequences
 

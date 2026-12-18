@@ -9,14 +9,14 @@ A focused bug fix can expose unrelated gaps in coverage.
 
 ## Decision
 
-Keep ordinary verification within the scope of the change. When the user asks
-for broader coverage, improve the requested area and prove the new checks work.
-Report unrelated product defects separately.
+Keep ordinary verification within the scope of the change. When the user asks for broader coverage,
+improve the requested area and prove the new checks work. Report unrelated product defects
+separately.
 
 ## Consequences
 
-Fixing resume behavior can include a regression test without setting up
-verification for the entire project.
+Fixing resume behavior can include a regression test without setting up verification for the entire
+project.
 
 ## Alternatives considered
 

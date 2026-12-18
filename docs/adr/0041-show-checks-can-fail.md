@@ -9,13 +9,13 @@ A check can pass even when the behavior it claims to protect is broken.
 
 ## Decision
 
-For a regression test, see the expected failure before applying the fix.
-For an important law, show that its check catches a realistic violation in isolation.
+For a regression test, see the expected failure before applying the fix. For an important law, show
+that its check catches a realistic violation in isolation.
 
 ## Consequences
 
-An uninstall check should fail if broken code deletes an unrelated file in a
-temporary directory. A setup error does not prove the check works.
+An uninstall check should fail if broken code deletes an unrelated file in a temporary directory. A
+setup error does not prove the check works.
 
 ## Alternatives considered
 

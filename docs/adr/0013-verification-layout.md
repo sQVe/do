@@ -9,9 +9,8 @@ Contributors need a predictable place to find the behavior a project promises an
 
 ## Decision
 
-Keep setup, the journey index, evidence instructions and cleanup in
-`verification/README.md`. Add `verification/journeys/` and `verification/laws/`
-when each has its first entry.
+Keep setup, the journey index, evidence instructions and cleanup in `verification/README.md`. Add
+`verification/journeys/` and `verification/laws/` when each has its first entry.
 
 ## Consequences
 

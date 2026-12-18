@@ -1,4 +1,4 @@
-# ADR 0043: Run the full check before each commit
+# ADR 0060: Run the full check before each commit
 
 **Date**: 2026-12-17\
 **Status**: Accepted

@@ -13,8 +13,8 @@ Ship a small CLI with `sakto` to install, check, update and remove its skills.
 
 ## Consequences
 
-Users get the same setup across machines. We need to track which files belong to
-`sakto` so updates and removal preserve user files.
+Users get the same setup across machines. We need to track which files belong to `sakto` so updates
+and removal preserve user files.
 
 ## Alternatives considered
 

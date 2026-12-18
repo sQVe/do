@@ -49,7 +49,7 @@ records, even when they arise in the same discussion.
 
 ### Repository
 
-- [0043: Run the full check before each commit](./0043-full-check-before-each-commit.md)
+- [0060: Run the full check before each commit](./0060-full-check-before-each-commit.md)
 
 ### Workflows
 
@@ -100,16 +100,16 @@ records, even when they arise in the same discussion.
 These are topics for discussion. Remove each question when settled and record the decision above if
 it has a lasting tradeoff.
 
-The first CLI trials used disposable skills on one host and simulated delivery.
-We ran each routing case once per configuration. Pi was unavailable.
+The first CLI trials used disposable skills on one host and simulated delivery. We ran each routing
+case once per configuration. Pi was unavailable.
 
-- **Routing.** In T3 Code, do real skills need a routing hint? Repeat the comparison
-  after compaction. Check actual writes and stopping points in a disposable repository,
-  including when the user asks what "full send" means.
-- **Installation.** Can each harness, including Pi, follow nested links in skills
-  installed by `sakto` with the checkout unavailable?
-- **Simplicity.** Replay real tasks where agents added unnecessary code. Does the
-  guidance reduce unnecessary additions while preserving the required behavior?
+- **Routing.** In T3 Code, do real skills need a routing hint? Repeat the comparison after
+  compaction. Check actual writes and stopping points in a disposable repository, including when the
+  user asks what "full send" means.
+- **Installation.** Can each harness, including Pi, follow nested links in skills installed by
+  `sakto` with the checkout unavailable?
+- **Simplicity.** Replay real tasks where agents added unnecessary code. Does the guidance reduce
+  unnecessary additions while preserving the required behavior?
 
 ## Maintaining the records
 

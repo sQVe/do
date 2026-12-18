@@ -14,8 +14,8 @@ proof when it observes that outcome under those conditions.
 
 ## Consequences
 
-For a Safari login fix, start signed out in Safari and verify the session survives
-a refresh. If Safari is unavailable, report the gap and do not claim the change is ready.
+For a Safari login fix, start signed out in Safari and verify the session survives a refresh. If
+Safari is unavailable, report the gap and do not claim the change is ready.
 
 ## Alternatives considered
 

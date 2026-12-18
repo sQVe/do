@@ -1,4 +1,4 @@
-# do
+# sakto
 
 Read [the development guide](docs/development.md) for local setup and verification.
 

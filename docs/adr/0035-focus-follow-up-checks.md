@@ -14,8 +14,8 @@ only if the repair substantially expands the scope.
 
 ## Consequences
 
-Minor suggestions never block delivery. Stop reviewing once the defects are
-fixed and the affected behavior passes, even if suggestions remain.
+Minor suggestions never block delivery. Stop reviewing once the defects are fixed and the affected
+behavior passes, even if suggestions remain.
 
 ## Alternatives considered
 

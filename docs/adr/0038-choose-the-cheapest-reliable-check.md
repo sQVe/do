@@ -9,8 +9,8 @@ Two tests can repeat the same work while missing the same defect.
 
 ## Decision
 
-Before adding a permanent test, name the failure existing checks miss.
-Choose the cheapest check that reliably catches it, counting upkeep and runtime.
+Before adding a permanent test, name the failure existing checks miss. Choose the cheapest check
+that reliably catches it, counting upkeep and runtime.
 
 ## Consequences
 

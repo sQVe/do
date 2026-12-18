@@ -9,14 +9,13 @@ Even opening a page can save progress or change a preference.
 
 ## Decision
 
-Use an isolated instance and disposable data for checks that can change state.
-If isolation is unavailable, report the gap. Clean up only what the run created
-and preserve the evidence.
+Use an isolated instance and disposable data for checks that can change state. If isolation is
+unavailable, report the gap. Clean up only what the run created and preserve the evidence.
 
 ## Consequences
 
-An investigation can save a draft in a test account without changing the
-repository or touching a real user's draft.
+An investigation can save a draft in a test account without changing the repository or touching a
+real user's draft.
 
 ## Alternatives considered
 
