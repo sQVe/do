@@ -15,12 +15,9 @@ pnpm run evals plan investigate --case all --harness all --effort all
 
 The default is export with Codex at high effort, twice per revision. The full plan requests 96
 sessions across four cases, three CLIs and low and high effort. It prints the requested settings,
-hashes, omissions and maximum session time in seconds. Planning does not probe CLIs. The full
-request includes 32 potentially live Codex sessions. Claude Code and Antigravity are offline only.
-The full selection has zero runnable sessions because it mixes live and offline adapters. Use
-`--harness codex` to select the eligible subset. The plan separates requested time limits from
-eligible session, probe and preflight limits. Identical bundles also give zero runnable sessions
-unless explicitly allowed. Credentials and installed tools are checked separately at execution.
+hashes, omissions and maximum session time in seconds. Planning does not probe CLIs. All three
+harnesses are offline only. The plan shows zero eligible and runnable sessions. The runner refuses
+`run` before looking up credentials or launching a model, even with `--allow-identical`.
 
 Smoke requires Linux, Bash, Bubblewrap (`bwrap` on PATH), user namespaces and the selected CLIs. For
 login, set `SAKTO_BROWSER` to an absolute Chromium executable path.
@@ -37,27 +34,11 @@ the description and runs the check in its sandbox. Native Claude Code checks the
 startup event. Antigravity catalog visibility remains unknown. The latter two run fixture checks
 through the isolated shell. Smoke cannot establish live permissions or model access.
 
-## Compare with model sessions
-
-Only `run` spends usage. Use trusted revisions, synthetic data and a dedicated account. Start with
-one Codex pair. Check authentication and results before expanding coverage.
-
-| Harness       | CLI checked offline | Live setup                                                               |
-| ------------- | ------------------- | ------------------------------------------------------------------------ |
-| `codex`       | Codex 0.179.0       | Set `CODEX_API_KEY`.                                                     |
-| `claude`      | Claude Code 2.1.352 | Offline only. Live runs stop before exposing credentials to shell tools. |
-| `antigravity` | agy 1.6.0           | Offline only. Tool processes cannot be given access to a login profile.  |
-
-No live model access was checked. The plan records the requested model. When the CLI does not report
-the observed model, treat it as unknown.
-
-```sh
-pnpm run evals run investigate --base HEAD --candidate worktree --case export --harness codex --repeat 1
-```
+The offline checks used Codex 0.179.0, Claude Code 2.1.352 and Antigravity 1.6.0. The plan records
+the requested model. Treat a missing observed model as unknown.
 
 Choose `export`, `missing-read`, `healthy`, `hidden-reset` or `all`. Each session has six minutes.
-Set `--repeat` from 1 to 10, `--model` for one harness and `--effort low|medium|high|all`. Identical
-bundles stop before spending usage unless you pass `--allow-identical`.
+Set `--repeat` from 1 to 10, `--model` for one harness and `--effort low|medium|high|all`.
 
 ## Review and replay
 

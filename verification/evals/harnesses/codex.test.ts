@@ -30,3 +30,11 @@ it('pins the same tool path in smoke and isolated live shells', () => {
   expect(codex.args(settings)).toContain('shell_environment_policy.set.PATH="' + path + '"');
   expect(codex.smoke('check')).toContain('PATH=' + path);
 });
+
+it('refuses overflow in streamed token counts', () => {
+  expect(readTrace([answer, done.replace(':8', ':1e999')]).status).toBe('error');
+});
+
+it('keeps the Codex adapter offline', () => {
+  expect(codex.credential).toBeNull();
+});

@@ -2,7 +2,7 @@ import { Result, Schema } from 'effect';
 
 import type { Adapter, Trace } from '../contracts.ts';
 
-const usage = Schema.optional(Schema.Record(Schema.String, Schema.Unknown));
+const usage = Schema.optional(Schema.JsonObject);
 
 const claudeEvent = Schema.Struct({
   type: Schema.String,

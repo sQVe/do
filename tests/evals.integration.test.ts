@@ -114,7 +114,7 @@ it.live('refuses a mixed selection before looking up credentials', () =>
     const handle = yield* spawner.spawn(command);
     const output = yield* Stream.mkString(Stream.decodeText(handle.all));
     expect(yield* handle.exitCode).not.toBe(0);
-    expect(output).toContain('InvalidPlan: claude: live credential isolation unavailable');
+    expect(output).toContain('InvalidPlan: codex: live credential isolation unavailable');
     expect(output).not.toContain('CODEX_API_KEY');
     expect(output).not.toContain('Evidence directory');
   }).pipe(Effect.provide(NodeServices.layer)),
@@ -230,10 +230,10 @@ it.live('counts the full regression matrix without credentials', () =>
     expect(output).toContain('claude: live credential isolation unavailable');
     expect(output).toContain('antigravity: live credential isolation unavailable');
     expect(output).toContain('codex: medium excluded from regression matrix');
-    expect(output).toContain('"liveSessions": 32');
+    expect(output).toContain('"liveSessions": 0');
     expect(output).toContain('"probeSeconds": 1920');
     expect(output).toContain('"runnableSessions": 0');
-    expect(output).toContain('"eligibleSeconds": 11520');
+    expect(output).toContain('"eligibleSeconds": 0');
     expect(output).toContain('"hidden-reset"');
     expect(output).toContain('"antigravity"');
   }).pipe(Effect.provide(NodeServices.layer)),

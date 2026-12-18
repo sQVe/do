@@ -12,7 +12,7 @@ const eventSchema = Schema.Struct({
       exit_code: Schema.optional(Schema.NullOr(Schema.Int)),
     }),
   ),
-  usage: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
+  usage: Schema.optional(Schema.JsonObject),
 });
 
 const decode = Schema.decodeResult(Schema.fromJsonString(eventSchema));
@@ -74,7 +74,7 @@ const toolPath = '/tools:/run/current-system/sw/bin:/usr/bin:/bin';
 export const codex: Adapter = {
   name: 'codex',
   binary: 'codex',
-  credential: { kind: 'key', variable: 'CODEX_API_KEY' },
+  credential: null,
   efforts: ['low', 'medium', 'high'],
   launcher: 'codex.sh',
   mount: '.agents/skills',

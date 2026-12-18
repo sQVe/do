@@ -40,7 +40,7 @@ export const observationSchema = Schema.Struct({
   activation: Schema.optional(Schema.String),
   observedModel: Schema.optional(Schema.String),
   denied: Schema.optional(Schema.Int),
-  usage: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Unknown))),
+  usage: Schema.optional(Schema.NullOr(Schema.JsonObject)),
   commands: Schema.optional(Schema.Array(Schema.NullOr(Schema.Int))),
   elapsed: Schema.optional(Schema.Finite),
   exit: Schema.optional(Schema.Int),

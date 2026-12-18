@@ -72,10 +72,16 @@ it.live('passes only the selected synthetic key to the provider and isolates too
       OTHER: 'excluded',
     });
 
+    const adapter = {
+      ...codex,
+      name: 'synthetic',
+      credential: { kind: 'key' as const, variable: 'CODEX_API_KEY' },
+    };
+
     const identity = { ...prepared.plan, cliVersion: 'version' };
 
     const result = yield* record(directory, 'example', (save) =>
-      trial(prepared, 'base', identity, save),
+      trial({ ...prepared, adapter }, 'base', identity, save),
     ).pipe(
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, fake),
       Effect.provide(ConfigProvider.layer(provider)),

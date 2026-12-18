@@ -1,8 +1,8 @@
 import { it } from '@effect/vitest';
-import { Effect, Schema } from 'effect';
+import { Effect, Result, Schema } from 'effect';
 import { expect } from 'vitest';
 
-import { grade } from './grade.ts';
+import { grade, observationSchema } from './grade.ts';
 import { exportCase } from './investigate/export.ts';
 import { checkExport } from './investigate/fixtures/export/notes.ts';
 import { loginCases } from './investigate/login.ts';
@@ -241,4 +241,11 @@ it('requires a ready browser and a version for login preflight and replay', () =
   expect(validReadiness(scenario, { exit: 0, output: { ready: true, version: 'test' } })).toBe(
     true,
   );
+});
+
+it('rejects overflowing usage numbers before they can hash like a reviewed null', () => {
+  const serialized = JSON.stringify({ ...result, usage: { nested: [null] } });
+  const decode = Schema.decodeResult(Schema.fromJsonString(observationSchema));
+  expect(Result.isSuccess(decode(serialized))).toBe(true);
+  expect(Result.isFailure(decode(serialized.replace('[null]', '[1e999]')))).toBe(true);
 });
