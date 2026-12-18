@@ -44,7 +44,7 @@ records, even when they arise in the same discussion.
 - [0019: Name the installer `sakto`](./0019-name-the-installer.md)
 - [0054: Install no global rules by default](./0054-no-global-rules.md)
 - [0056: Install explicitly from a local checkout](./0056-install-from-checkout.md)
-- [0057: Install self-contained skills](./0057-self-contained-skills.md)
+- [0061: Link directly to shared guidance and install self-contained skills](./0061-link-directly-to-shared-guidance.md)
 - [0058: Refuse installation conflicts](./0058-protect-user-files.md)
 
 ### Repository
@@ -122,5 +122,6 @@ case once per configuration. Pi was unavailable.
 
 ## Retired
 
-| ADR | Title | Replaced by | Last commit |
-| --- | ----- | ----------- | ----------- |
+| ADR  | Title                         | Replaced by                                        | Last commit |
+| ---- | ----------------------------- | -------------------------------------------------- | ----------- |
+| 0057 | Install self-contained skills | [0061](./0061-link-directly-to-shared-guidance.md) | 8375a57     |

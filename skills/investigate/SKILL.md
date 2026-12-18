@@ -21,10 +21,10 @@ Keep the repository and real user data unchanged throughout the investigation.
 Choose the outcome the user asked for. If they want a change, return that request to the caller
 before starting an investigation.
 
-- "Why does login fail?" Follow [diagnosis](playbooks/diagnose.md) to explain the cause or say what
-  remains unknown.
-- "Verify login." Follow [verification](playbooks/verify.md) to report what happened. Stop at the
-  verdict unless the user also asked why.
+- "Why does login fail?" Follow [diagnosis](../../playbooks/diagnose.md) to explain the cause or say
+  what remains unknown.
+- "Verify login." Follow [verification](../../playbooks/verify.md) to report what happened. Stop at
+  the verdict unless the user also asked why.
 
 Return the findings to the caller and stop. Do not fix the problem, publish changes or start another
 workflow.
