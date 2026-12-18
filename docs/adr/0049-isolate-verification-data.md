@@ -9,7 +9,11 @@ Even opening a page can save progress or change a preference.
 
 ## Decision
 
-Use an isolated instance and disposable data for checks that can change state. If isolation is
+A check known to be read-only can run against the requested target. For example, a documented
+read-only endpoint can identify the deployed build.
+
+Use an isolated instance and disposable data whenever a step might change state, including when its
+effects are unknown. This applies to setup, focused diagnostic checks and cleanup. If isolation is
 unavailable, report the gap. Clean up only what the run created and preserve the evidence.
 
 ## Consequences

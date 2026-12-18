@@ -5,9 +5,9 @@
    documented commands that exercise the outcome.
 2. Choose the cheapest reliable check, including the cost of interpreting each run. At equal cost,
    prefer an automatic comparison. Check that the build and environment match the claim.
-3. Use an isolated instance and disposable data. Check setup and cleanup steps before running them.
-   If a step could touch real user data, leave it out and report what that prevents you from
-   checking.
+3. Inspect the check, setup and cleanup before running them. Only steps known to be read-only can
+   run directly against the target. If a step might change state, use an isolated instance and
+   disposable data. If you cannot isolate it, skip it and report the gap.
 4. Exercise the outcome and inspect the evidence. Compare the observed result with the expected one.
    A setup failure or a check on a different platform leaves the requested outcome unverified. If a
    verdict contradicts the observations, resolve the discrepancy or report it as a gap.

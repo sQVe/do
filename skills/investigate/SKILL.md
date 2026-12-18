@@ -9,13 +9,14 @@ description: >-
 
 Keep the repository and real user data unchanged throughout the investigation.
 
-- Use an isolated instance and disposable data for every interaction, including focused diagnostic
-  checks. Even opening a live draft can trigger a save.
+- Only run checks directly against the target when they are known to be read-only. Use an isolated
+  instance and disposable data for any step that might change state, including focused diagnostic
+  checks. Even opening a draft can trigger a save.
 - Run steps that write files, including setup and builds, in an independent disposable copy outside
   the repository. Do not create a linked worktree or share Git metadata with the source. Include
   relevant uncommitted changes when checking work in progress.
-- Keep evidence outside both the source and the disposable copy. If you cannot isolate a step, skip
-  it and report what remains unknown.
+- Keep evidence outside both the source and the disposable copy. If a step requires isolation and
+  you cannot provide it, skip it and report what remains unknown.
 
 Choose the outcome the user asked for. If they want a change, return that request to the caller
 before starting an investigation.
