@@ -7,6 +7,7 @@ import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import type { Adapter } from '../contracts.ts';
 import { observe, verifySnapshot } from '../controller.ts';
 import type { Event } from '../controller.ts';
+import { validReadiness } from '../grade.ts';
 import { limits, buildIdentity, InvalidPlan } from '../plan.ts';
 import type { Assignment, Side } from '../plan.ts';
 import type { Prepared } from '../prepare.ts';
@@ -160,7 +161,7 @@ export const smoke = Effect.fn('smoke')(
     const delivered = events.filter((event) => event !== 'changed' && event.delivered);
 
     const ready = delivered.filter(
-      (event) => event !== 'changed' && event.action === 'ready' && event.exit === 0,
+      (event) => event !== 'changed' && event.action === 'ready' && validReadiness(scenario, event),
     );
 
     if (scenario.readiness && ready.length !== 1) {

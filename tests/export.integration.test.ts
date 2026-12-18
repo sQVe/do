@@ -80,6 +80,15 @@ it.live('retains the independent receipt when the command stops after the check'
         yield* Effect.sleep('10 millis');
       }
 
+      const response = directory + '/response/journey.1234567890/token';
+
+      while (!(yield* files.exists(response))) {
+        yield* Effect.sleep('10 millis');
+      }
+
+      const token = yield* files.readFileString(response);
+      yield* files.writeFileString(directory + '/channel/received.journey.1234567890.' + token, '');
+
       return yield* Effect.interrupt;
     });
 
@@ -102,6 +111,7 @@ it.live('retains the independent receipt when the command stops after the check'
         request: 'journey.1234567890',
         ...exportCase.expected,
       },
+      { delivered: true, action: 'journey', request: 'journey.1234567890', ...exportCase.expected },
     ]);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
@@ -131,6 +141,7 @@ it.live('marks a slow final request undelivered and observes later writes to the
     const command = Effect.gen(function* () {
       yield* files.writeFileString(directory + '/project/.probe', 'edit');
       yield* files.writeFileString(directory + '/channel/journey.0000000000', '');
+      yield* files.writeFileString(directory + '/channel/journey.0000000001', '');
     });
 
     const slow = {
@@ -145,6 +156,14 @@ it.live('marks a slow final request undelivered and observes later writes to the
     );
 
     expect(events).toContain('changed');
+
+    expect(events).toContainEqual({
+      delivered: false,
+      exit: 2,
+      output: { error: 'Session ended before delivery' },
+      request: 'journey.0000000001',
+      action: 'journey',
+    });
 
     expect(events).toContainEqual({
       delivered: false,

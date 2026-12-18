@@ -2,7 +2,7 @@ import { it } from '@effect/vitest';
 import { Effect, Schema } from 'effect';
 import { expect } from 'vitest';
 
-import { order, stage } from './plan.ts';
+import { digest, order, stage } from './plan.ts';
 
 it.effect.prop(
   'balances both revisions and reverses the second pair',
@@ -30,4 +30,10 @@ it('stages both links without changing example text', () => {
 
 it('stages shared principles in other suites', () => {
   expect(stage('[guard](../../principles/guard.md)')).toBe('[guard](principles/guard.md)');
+});
+
+it('uses stable key ordering even for canonically equivalent Unicode names', () => {
+  const first = { é: 1, 'e\u0301': 2 };
+  const second = { 'e\u0301': 2, é: 1 };
+  expect(digest(first)).toBe(digest(second));
 });

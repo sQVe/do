@@ -8,9 +8,9 @@ binary=${SAKTO_BINARY:-$(readlink -f "$(command -v "$tool")")}
 unset SAKTO_BINARY
 test -x "$binary"
 mkdir -p "$trial/channel/response"
-extra=()
+network=
 if [[ -n "${SAKTO_OFFLINE:-}" ]]; then
-  extra+=(--unshare-net)
+  network=--unshare-net
   unset SAKTO_OFFLINE
 fi
 exec bwrap --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --new-session \
@@ -20,7 +20,7 @@ exec bwrap --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --new-ses
  --ro-bind-try /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt \
  --dev /dev --proc /proc --tmpfs /tmp --tmpfs /home --dir /home/runner \
  --ro-bind "$(command -v bwrap)" /tools/bwrap --ro-bind "$binary" "/tools/$tool" \
- --ro-bind "$trial/skills" "/home/runner/$mount" "${extra[@]}" \
+ --ro-bind "$trial/skills" "/home/runner/$mount" ${network:+"$network"} \
  --bind "$trial/project" /project --bind "$trial/channel" /tmp/check \
  --ro-bind "$trial/response" /tmp/check/response \
  --setenv HOME /home/runner --setenv SHELL /bin/sh \

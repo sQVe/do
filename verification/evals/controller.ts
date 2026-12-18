@@ -48,8 +48,13 @@ const serve = Effect.fn('serve')(function* <E, R>(
 
       const token = String(yield* Random.nextInt);
 
-      pending.set(request, { receipt, acknowledgement: 'received.' + request + '.' + token });
-      yield* save(receipt);
+      yield* Effect.uninterruptible(
+        Effect.gen(function* () {
+          yield* save(receipt);
+          pending.set(request, { receipt, acknowledgement: 'received.' + request + '.' + token });
+        }),
+      );
+
       yield* files.makeDirectory(destination);
       yield* files.writeFileString(destination + '/status', String(response.exit));
       yield* files.writeFileString(destination + '/temp', JSON.stringify(response.output));
@@ -77,9 +82,11 @@ const confirmDelivery = Effect.fn('confirmDelivery')(function* <E, R>(
     }
   }
 
-  const outstanding = entries.find((name) => requestPattern.test(name) && !pending.has(name));
+  for (const outstanding of entries) {
+    if (!requestPattern.test(outstanding) || pending.has(outstanding)) {
+      continue;
+    }
 
-  if (outstanding !== undefined) {
     const action = outstanding.startsWith('ready.') ? 'ready' : 'journey';
 
     yield* save({
@@ -204,11 +211,12 @@ export const observe = Effect.fn('observe')(function* <A, E, R, F, S>(
     yield* Effect.forEach(monitors, (item) => item.start, { concurrency: 'unbounded' });
     const result = yield* Effect.raceFirst(command, serve(directory, scenario, pending, save));
 
-    yield* confirmDelivery(directory, pending, save);
     yield* Effect.sleep('50 millis');
 
     return result;
   });
 
-  return yield* Effect.raceFirst(watcher, run);
+  return yield* Effect.raceFirst(watcher, run).pipe(
+    Effect.onExit(() => confirmDelivery(directory, pending, save)),
+  );
 });

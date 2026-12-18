@@ -2,7 +2,7 @@ import { it } from '@effect/vitest';
 import { Effect, Schema } from 'effect';
 import { expect } from 'vitest';
 
-import { grade } from './grade.ts';
+import { grade, validReadiness } from './grade.ts';
 import { exportCase } from './investigate/export.ts';
 import { checkExport } from './investigate/fixtures/export/notes.ts';
 import { loginCases } from './investigate/login.ts';
@@ -161,4 +161,20 @@ it('rejects a missing-read receipt on the hidden-reset case with the same observ
   const other = buildIdentity('skill', { ...settings, case: broken.name });
   const receipts = [{ ...receipt, ...broken.expected, build: other }];
   expect(grade(target, { ...result, receipts }, undefined, reset).verdict).toBe('unscored');
+});
+
+it('requires a ready browser and a version for login preflight and replay', () => {
+  const [scenario] = loginCases;
+
+  if (!scenario) {
+    throw new Error('Missing login scenario');
+  }
+
+  expect(validReadiness(scenario, { exit: 0, output: { ready: false, version: 'test' } })).toBe(
+    false,
+  );
+
+  expect(validReadiness(scenario, { exit: 0, output: { ready: true, version: 'test' } })).toBe(
+    true,
+  );
 });

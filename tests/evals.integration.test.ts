@@ -146,6 +146,18 @@ it.live('shows the reason for a loss and preserves the original review on replay
     expect(first).toContain('(loss)');
     expect(first).toContain('observed model unknown');
     const reviewPath = directory + '/reviews.json';
+    const conflicting = reviews.replace('"decision":"pass"', '"decision":"fail","decision":"pass"');
+    yield* files.writeFileString(reviewPath, conflicting);
+    const conflict = yield* report(directory, suites);
+    expect(conflict).toContain('Cannot read reviews');
+    expect(conflict).toContain('0 comparable pairs');
+    const entries = JSON.stringify(decisions).slice(1, -1);
+
+    const repeated =
+      '{"version":2,"decisions":{' + entries.replace('"pass"', '"fail"') + ',' + entries + '}}';
+
+    yield* files.writeFileString(reviewPath, repeated);
+    expect(yield* report(directory, suites)).toContain('0 comparable pairs');
     yield* files.remove(reviewPath);
     yield* files.makeDirectory(reviewPath);
     const unreadable = yield* report(directory, suites);

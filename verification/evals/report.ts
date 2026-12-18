@@ -1,4 +1,5 @@
 import { Effect, FileSystem, Result, Schema } from 'effect';
+import { visit } from 'jsonc-parser';
 
 import type { Suite } from './contracts.ts';
 import { grade, observationSchema } from './grade.ts';
@@ -42,6 +43,41 @@ const compare = (base: string, candidate: string): string => {
   return candidate === 'pass' ? 'win' : 'loss';
 };
 
+const checkKeys = (input: string) => {
+  const objects: Set<string>[] = [];
+
+  visit(input, {
+    onObjectBegin() {
+      objects.push(new Set());
+    },
+    onObjectProperty(key) {
+      const keys = objects.at(-1);
+
+      if (keys?.has(key) === true) {
+        throw new Error('Repeated JSON key');
+      }
+
+      keys?.add(key);
+    },
+    onObjectEnd() {
+      objects.pop();
+    },
+  });
+
+  return input;
+};
+
+const readEvidence = Effect.fn('readEvidence')(function* (path: string) {
+  const files = yield* FileSystem.FileSystem;
+  const input = yield* files.readFileString(path);
+
+  return yield* Effect.try({
+    try: () => checkKeys(input),
+    catch: (cause) =>
+      new InvalidPlan({ message: 'Invalid evidence in ' + path + ' ' + String(cause) }),
+  });
+});
+
 const readReviews = Effect.fn('readReviews')(function* (path: string) {
   const files = yield* FileSystem.FileSystem;
 
@@ -49,7 +85,7 @@ const readReviews = Effect.fn('readReviews')(function* (path: string) {
     return { decisions: {}, notice: '' };
   }
 
-  const input = yield* files.readFileString(path).pipe(Effect.orElseSucceed(() => ''));
+  const input = yield* readEvidence(path).pipe(Effect.orElseSucceed(() => ''));
   const parsed = decodeReviews(input);
 
   if (Result.isFailure(parsed)) {
@@ -86,7 +122,7 @@ const assess = Effect.fn('assess')(function* (
     return { ...grade(assignment, undefined, decision, undefined), attempted };
   }
 
-  const raw = yield* files.readFileString(path).pipe(Effect.orElseSucceed(() => ''));
+  const raw = yield* readEvidence(path).pipe(Effect.orElseSucceed(() => ''));
   const decoded = decodeTrial(raw);
 
   if (Result.isFailure(decoded)) {
@@ -183,8 +219,7 @@ const canCompare = (pair: ReturnType<typeof completePair>, valid: boolean) =>
   pair !== undefined && valid && matchPair(pair.base, pair.candidate);
 
 export const report = Effect.fn('report')(function* (directory: string, suites: readonly Suite[]) {
-  const files = yield* FileSystem.FileSystem;
-  const contents = yield* files.readFileString(directory + '/plan.json');
+  const contents = yield* readEvidence(directory + '/plan.json');
 
   const plan = yield* decodePlan(contents).pipe(
     Effect.mapError(

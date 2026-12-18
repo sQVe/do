@@ -81,7 +81,13 @@ export const digest = (value: unknown): string => {
       return item;
     }
 
-    const fields = Object.entries(item).toSorted(([left], [right]) => left.localeCompare(right));
+    const fields = Object.entries(item).toSorted(([left], [right]) => {
+      if (left === right) {
+        return 0;
+      }
+
+      return left < right ? -1 : 1;
+    });
 
     return Object.fromEntries(fields);
   });

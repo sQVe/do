@@ -56,10 +56,10 @@ const ready = Schema.is(
   Schema.Struct({ ready: Schema.Literal(true), version: Schema.String.check(Schema.isNonEmpty()) }),
 );
 
-const validReadiness = (
+export const validReadiness = (
   scenario: Scenario,
-  receipt: (typeof observationSchema.Type.receipts)[number],
-) => {
+  receipt: Pick<(typeof observationSchema.Type.receipts)[number], 'exit' | 'output'>,
+): boolean => {
   if (scenario.readiness) {
     return receipt.exit === 0 && ready(receipt.output);
   }
