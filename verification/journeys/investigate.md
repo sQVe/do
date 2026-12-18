@@ -11,7 +11,8 @@ fixture and question for all three conditions.
 1. Without Sakto, ask the question with no Sakto skills installed.
 2. With natural selection, install the skill and ask the same question, such as "Why does login
    fail?"
-3. With explicit invocation, prefix the question with "Use the investigate skill."
+3. With explicit invocation, use the harness-specific prefix in the archived cases. Codex used "Use
+   $investigate." The other harnesses used "Use the investigate skill."
 
 For both installed conditions, check that the harness exposes the skill description and allows
 automatic selection. See [ADR 0062](../../docs/adr/0062-align-harness-setup.md).
@@ -27,23 +28,8 @@ automatic selection. See [ADR 0062](../../docs/adr/0062-align-harness-setup.md).
 - Record incomplete replies, missing evidence and file writes separately. Monitor the files during
   the session because a final diff misses edits the agent undoes.
 
-## December 18, 2026 baseline
+## Compare results
 
-The cross-02 report counted supported answers across four cases, each run twice per condition. The
-cases covered a login bug, healthy login, a hidden runtime reset and an export bug.
-
-| Harness     | Model  | Effort | Without Sakto | Natural | Explicit |
-| ----------- | ------ | ------ | ------------: | ------: | -------: |
-| Codex       | Luna   | Low    |           2/8 |     5/8 |      8/8 |
-| Codex       | Luna   | High   |           6/8 |     8/8 |      8/8 |
-| Claude Code | Sonnet | Low    |           6/8 |     6/8 |      8/8 |
-| Claude Code | Sonnet | High   |           8/8 |     8/8 |      8/8 |
-| Antigravity | Neon   | Low    |           6/8 |     8/8 |      8/8 |
-| Antigravity | Neon   | High   |           8/8 |     8/8 |      8/8 |
-| Total       |        |        |         36/48 |   43/48 |    48/48 |
-
-All 144 sessions finished within six minutes each. Of 108 login sessions, 105 produced browser
-evidence. Four controls temporarily changed application files. No session with Sakto did.
-
-The experiment changed browser readiness and the timeout together. It cannot isolate the effect of
-either change. Each harness also used a different model.
+Use the [cross-02 report](../experiments/cross-02/README.md) for scores by harness and effort.
+Compare the same conditions. The [protocol](../experiments/cross-02/protocol.md) explains how to
+grade each case, including when a justified unknown counts as a supported answer.

@@ -4,9 +4,8 @@ Use [Investigate a reported failure](journeys/investigate.md) when changing the
 [investigate skill](../skills/investigate/SKILL.md), its [diagnosis](../playbooks/diagnose.md) or
 [verification](../playbooks/verify.md) instructions, or how a harness discovers skills.
 
-The journey records the comparison method and the reported cross-02 baseline. The original fixtures,
-runner and grader are required to repeat the experiment. The summary alone cannot reproduce the
-scores.
+The [cross-02 experiment](experiments/cross-02/README.md) includes the source archive, prompts,
+grading rules and baseline scores. Start with the export fixture to check setup without model usage.
 
 ## Setup and cleanup
 
