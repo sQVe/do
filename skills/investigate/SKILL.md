@@ -2,21 +2,22 @@
 name: investigate
 description: >-
   Use when the user asks why something fails or wants to verify that it works. Report findings and
-  evidence without changing the project or real user data.
+  evidence without changing the repository or real user data.
 ---
 
 # Investigate
 
-If the user wants a change, return the request to the caller before starting.
+If the user asks you to change the repository or user data, return the request to the caller before
+starting.
 
 Keep the repository and real user data unchanged. Follow [verification](../../playbooks/verify.md)
 for every check, including setup and cleanup.
 
 - Run steps that write files, including builds, in an independent disposable copy outside the
-  repository. Do not create a linked worktree or share Git metadata with the source. Include
-  relevant uncommitted changes when checking work in progress.
-- Keep evidence outside both the source and the copy. If a required copy is unavailable, skip the
+  repository. Do not create a linked worktree or share Git metadata with the repository. Include
+  relevant uncommitted changes when checking work in progress. If you cannot make the copy, skip the
   step and report the gap.
+- Save evidence outside both the repository and the copy.
 
 Choose the outcome the user asked for.
 
