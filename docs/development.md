@@ -14,6 +14,12 @@
    pins, and the pre-commit hook that runs the full check.
 6. Commit `pnpm-lock.yaml` with each dependency change. CI runs `pnpm install --frozen-lockfile`.
 
+## Update a branch
+
+Run `git fetch origin` and `git rebase origin/main` to bring a branch up to date. During a merge,
+Stomme can flag tests already removed on `main` because Git still points to the first parent when
+the hook runs. Rebasing gives Stomme the updated baseline.
+
 ## Run the full check
 
 Run the full check before you finish a change:

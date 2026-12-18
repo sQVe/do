@@ -15,8 +15,9 @@ files. `pnpm install` installs the hooks through the `prepare` script.
 
 ## Consequences
 
-No commit leaves the repository failing its own check, whoever makes it. Each commit waits for the
-full check, and `git commit --no-verify` still skips it, so CI stays the final gate.
+Each commit waits for a clean install from the staged lockfile and the full check. Unstaged edits
+and ignored files cannot hide a missing file. CI still checks the result because contributors can
+bypass local hooks.
 
 ## Alternatives considered
 
