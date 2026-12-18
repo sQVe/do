@@ -7,6 +7,16 @@ description: >-
 
 # Investigate
 
+Keep the repository and real user data unchanged throughout the investigation.
+
+- Use an isolated instance and disposable data for every interaction, including focused diagnostic
+  checks. Even opening a live draft can trigger a save.
+- Run steps that write files, including setup and builds, in an independent disposable copy outside
+  the repository. Do not create a linked worktree or share Git metadata with the source. Include
+  relevant uncommitted changes when checking work in progress.
+- Keep evidence outside both the source and the disposable copy. If you cannot isolate a step, skip
+  it and report what remains unknown.
+
 Choose the outcome the user asked for. If they want a change, return that request to the caller
 before starting an investigation.
 
@@ -14,10 +24,6 @@ before starting an investigation.
   remains unknown.
 - "Verify login." Follow [verification](playbooks/verify.md) to report what happened. Stop at the
   verdict unless the user also asked why.
-
-Keep the repository unchanged. Run steps that write files, including setup and builds, in a
-disposable copy outside the repository. Keep evidence outside the copy. If you cannot isolate a
-step, skip it and report the gap.
 
 Return the findings to the caller and stop. Do not fix the problem, publish changes or start another
 workflow.
