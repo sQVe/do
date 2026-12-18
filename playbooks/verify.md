@@ -7,12 +7,17 @@
 3. Inspect setup, the check and cleanup. Only steps known to be read-only may run on the target. If
    a step might change state, use an isolated instance and disposable data. Even opening a draft can
    trigger a save. If isolation is unavailable, skip that step and report the gap.
-4. Observe the outcome directly. Resolve any conflict between the verdict and the observations or
-   report the result as unverified. A setup failure or the wrong platform leaves a gap.
+4. Observe the outcome directly. Compare each observed result with the expected result. If a check's
+   verdict conflicts with the evidence, resolve the conflict or report the result as unverified. A
+   setup failure or the wrong platform leaves a gap.
 5. Inspect and save the tested revision, observations and relevant logs outside temporary resources
-   before cleanup. For visible results, capture, inspect and show a screenshot or recording.
-6. After each check, even if it failed, clean up only the temporary resources it created. Confirm
-   the saved evidence remains readable.
+   before cleanup. For visible results, capture, inspect and show a screenshot or recording. If
+   capture is unavailable, report the observation and flag the evidence gap. Missing capture alone
+   does not mean the product failed.
+6. Keep each temporary resource until the last check that needs it. For example, inspect session
+   state before closing the browser. Even if a check fails or the investigation stops early, remove
+   only resources this run created. Confirm the saved evidence remains readable.
 
-**Reply** Report verified, failed or unverified. Give the revision, evidence and first mismatch or
-gap. Limit the verdict to the conditions tested.
+**Reply** Report verified, failed or unverified for the conditions tested. Give the revision,
+evidence and the first mismatch, if any. For skipped steps, say what you left untouched. Explain
+what remains unverified, why and what would close the gap.
