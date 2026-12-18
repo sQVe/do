@@ -9,13 +9,13 @@ An agent choosing between skills may see only their names and descriptions.
 
 ## Decision
 
-Write a short "Use when..." sentence in the user's words. State the outcome
-that distinguishes the skill from its closest alternative. Keep steps in the skill body.
+Write a short "Use when..." sentence in the user's words. State the outcome that distinguishes the
+skill from its closest alternative. Keep steps in the skill body.
 
 ## Consequences
 
-For `full-stop`, write "Use when the user asks for full stop or wants a PR ready
-for them to merge." A question like "What does full stop mean?" asks for an explanation.
+For `full-stop`, write "Use when the user asks for full stop or wants a PR ready for them to merge."
+A question like "What does full stop mean?" asks for an explanation.
 
 ## Alternatives considered
 

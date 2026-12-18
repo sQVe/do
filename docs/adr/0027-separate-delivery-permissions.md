@@ -9,14 +9,14 @@ The user may want to make the final merge decision or delegate it.
 
 ## Decision
 
-Give each stopping point its own skill. `full-stop` hands the user an open PR
-ready to merge and never merges it. `full-send` merges once required reviews
-and checks pass. It stops when GitHub confirms the merge.
+Give each stopping point its own skill. `full-stop` hands the user an open PR ready to merge and
+never merges it. `full-send` merges once required reviews and checks pass. It stops when GitHub
+confirms the merge.
 
 ## Consequences
 
-Both skills can use the same monitoring steps. A PR waiting in a merge queue
-still leaves `full-send` with work to do.
+Both skills can use the same monitoring steps. A PR waiting in a merge queue still leaves
+`full-send` with work to do.
 
 ## Alternatives considered
 

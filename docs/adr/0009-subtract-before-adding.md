@@ -9,14 +9,14 @@ Adding another condition can hide a problem caused by an obsolete rule.
 
 ## Decision
 
-Before adding code, check whether removing or simplifying existing logic solves the
-problem. Review the final diff for additions the outcome does not need.
+Before adding code, check whether removing or simplifying existing logic solves the problem. Review
+the final diff for additions the outcome does not need.
 
 ## Consequences
 
-Check who still depends on the old behavior before removing it. In a simple
-trial, Codex and Claude Code both proposed deleting an obsolete condition
-with or without this guidance. Its value on harder tasks remains uncertain.
+Check who still depends on the old behavior before removing it. In a simple trial, Codex and Claude
+Code both proposed deleting an obsolete condition with or without this guidance. Its value on harder
+tasks remains uncertain.
 
 ## Alternatives considered
 

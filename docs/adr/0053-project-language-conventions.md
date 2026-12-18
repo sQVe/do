@@ -9,8 +9,8 @@ Two TypeScript projects can follow different conventions.
 
 ## Decision
 
-Follow the project's instructions and tools, including any Stomme guides it
-adopts. Where guidance is missing, check local configuration and nearby code.
+Follow the project's instructions and tools, including any Stomme guides it adopts. Where guidance
+is missing, check local configuration and nearby code.
 
 ## Consequences
 

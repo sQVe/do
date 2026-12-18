@@ -9,13 +9,13 @@ Both `full-stop` and `full-send` need to monitor CI and review feedback.
 
 ## Decision
 
-When skills follow the same steps, write those steps once and have each skill
-refer to them. Keep the decision about what happens next in the calling skill.
+When skills follow the same steps, write those steps once and have each skill refer to them. Keep
+the decision about what happens next in the calling skill.
 
 ## Consequences
 
-If the way we check a CI rerun changes, edit the monitoring instructions once.
-Both skills pick up the change.
+If the way we check a CI rerun changes, edit the monitoring instructions once. Both skills pick up
+the change.
 
 ## Alternatives considered
 

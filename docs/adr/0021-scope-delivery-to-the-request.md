@@ -9,13 +9,13 @@ Two tasks in the same conversation can have different stopping points.
 
 ## Decision
 
-Honor the delivery request for the current task only. A request to open a PR ends
-at publication. "Full send" authorizes a merge once required reviews and checks pass.
+Honor the delivery request for the current task only. A request to open a PR ends at publication.
+"Full send" authorizes a merge once required reviews and checks pass.
 
 ## Consequences
 
-The agent can use earlier context to understand "Now fix it" without carrying over
-merge permission from a previous task.
+The agent can use earlier context to understand "Now fix it" without carrying over merge permission
+from a previous task.
 
 ## Alternatives considered
 

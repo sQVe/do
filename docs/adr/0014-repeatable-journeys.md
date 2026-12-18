@@ -5,20 +5,19 @@
 
 ## Context
 
-A screenshot of a dashboard cannot show whether signing in worked or the session was
-already active.
+A screenshot of a dashboard cannot show whether signing in worked or the session was already active.
 
 ## Decision
 
-Give each journey a known starting state, user actions and observable results. Capture the
-actions and their effects on the running product.
+Give each journey a known starting state, user actions and observable results. Capture the actions
+and their effects on the running product.
 
 ## Consequences
 
-Keep manual steps in Markdown when automation costs more than it saves.
-Link to existing tests for the parts they cover. Document only the remaining steps.
+Keep manual steps in Markdown when automation costs more than it saves. Link to existing tests for
+the parts they cover. Document only the remaining steps.
 
 ## Alternatives considered
 
-A feature checklist names what to exercise but leaves the next agent guessing how to tell
-whether it worked.
+A feature checklist names what to exercise but leaves the next agent guessing how to tell whether it
+worked.

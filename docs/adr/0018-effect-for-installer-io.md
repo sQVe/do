@@ -5,8 +5,8 @@
 
 ## Context
 
-A missing file and a file the installer cannot read require different responses.
-Treating both as absent could overwrite a user's settings.
+A missing file and a file the installer cannot read require different responses. Treating both as
+absent could overwrite a user's settings.
 
 ## Decision
 
@@ -14,10 +14,10 @@ Use Effect's built-in filesystem service and typed errors for installer I/O.
 
 ## Consequences
 
-Callers can distinguish expected failures. Contributors need to understand Effect
-where the installer interacts with the filesystem.
+Callers can distinguish expected failures. Contributors need to understand Effect where the
+installer interacts with the filesystem.
 
 ## Alternatives considered
 
-Direct filesystem calls would save a dependency but leave us to model failures
-and isolate I/O in tests ourselves.
+Direct filesystem calls would save a dependency but leave us to model failures and isolate I/O in
+tests ourselves.

@@ -1,7 +1,7 @@
 # Architecture decision records
 
-Each ADR records one decision and why it matters. Give independently reversible choices
-separate records, even when they arise in the same discussion.
+Each ADR records one decision and why it matters. Give independently reversible choices separate
+records, even when they arise in the same discussion.
 
 ## Index
 
@@ -46,6 +46,10 @@ separate records, even when they arise in the same discussion.
 - [0056: Install explicitly from a local checkout](./0056-install-from-checkout.md)
 - [0057: Install self-contained skills](./0057-self-contained-skills.md)
 - [0058: Refuse installation conflicts](./0058-protect-user-files.md)
+
+### Repository
+
+- [0060: Run the full check before each commit](./0060-full-check-before-each-commit.md)
 
 ### Workflows
 
@@ -93,28 +97,28 @@ separate records, even when they arise in the same discussion.
 
 ## Open questions
 
-These are topics for discussion. Remove each question when settled and record the
-decision above if it has a lasting tradeoff.
+These are topics for discussion. Remove each question when settled and record the decision above if
+it has a lasting tradeoff.
 
-The first CLI trials used disposable skills on one host and simulated delivery.
-We ran each routing case once per configuration. Pi was unavailable.
+The first CLI trials used disposable skills on one host and simulated delivery. We ran each routing
+case once per configuration. Pi was unavailable.
 
-- **Routing.** In T3 Code, do real skills need a routing hint? Repeat the comparison
-  after compaction. Check actual writes and stopping points in a disposable repository,
-  including when the user asks what "full send" means.
-- **Installation.** Can each harness, including Pi, follow nested links in skills
-  installed by `sakto` with the checkout unavailable?
-- **Simplicity.** Replay real tasks where agents added unnecessary code. Does the
-  guidance reduce unnecessary additions while preserving the required behavior?
+- **Routing.** In T3 Code, do real skills need a routing hint? Repeat the comparison after
+  compaction. Check actual writes and stopping points in a disposable repository, including when the
+  user asks what "full send" means.
+- **Installation.** Can each harness, including Pi, follow nested links in skills installed by
+  `sakto` with the checkout unavailable?
+- **Simplicity.** Replay real tasks where agents added unnecessary code. Does the guidance reduce
+  unnecessary additions while preserving the required behavior?
 
 ## Maintaining the records
 
 1. Copy the [ADR template](./TEMPLATE.md) to `NNNN-short-name.md` using the next unused number.
 2. Fill in the record and add a link above with the same number and title. Merging the change
    accepts the record.
-3. Edit details in place when they change. If the choice reverses, write a new record that
-   stands on its own. Move the old entry to Retired and remove its file. Record the last
-   commit that still contains it.
+3. Edit details in place when they change. If the choice reverses, write a new record that stands on
+   its own. Move the old entry to Retired and remove its file. Record the last commit that still
+   contains it.
 
 ## Retired
 

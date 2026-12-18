@@ -9,8 +9,8 @@ Editing a skill during development should leave installed workflows unchanged.
 
 ## Decision
 
-Run `sakto install` from the local checkout on each machine. Run it again
-to update the installation. Repeating it with unchanged inputs has no effect.
+Run `sakto install` from the local checkout on each machine. Run it again to update the
+installation. Repeating it with unchanged inputs has no effect.
 
 ## Consequences
 

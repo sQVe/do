@@ -9,9 +9,9 @@ A skill name may already belong to another tool. Users may also edit installed f
 
 ## Decision
 
-Track which files `sakto` installed and whether they changed. Before
-writing, stop and report conflicts with unrelated files, links owned by other tools or local
-edits. Uninstall removes only unchanged files owned by `sakto`.
+Track which files `sakto` installed and whether they changed. Before writing, stop and report
+conflicts with unrelated files, links owned by other tools or local edits. Uninstall removes only
+unchanged files owned by `sakto`.
 
 ## Consequences
 

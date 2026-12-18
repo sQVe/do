@@ -9,14 +9,14 @@ Bug fixes, features and refactorings take different paths to the same outcome.
 
 ## Decision
 
-Give each skill one stopping point. `investigate` reports findings without
-changing the repository or real user data. It can use [isolated test data](./0049-isolate-verification-data.md).
-`implement` hands off [a PR with its verification status](./0022-publish-verified-changes.md).
+Give each skill one stopping point. `investigate` reports findings without changing the repository
+or real user data. It can use [isolated test data](./0049-isolate-verification-data.md). `implement`
+hands off [a PR with its verification status](./0022-publish-verified-changes.md).
 
 ## Consequences
 
-"Verify login" uses `investigate` and ends with evidence or a gap.
-"Set up verification" and "Improve offline verification" use `implement`.
+"Verify login" uses `investigate` and ends with evidence or a gap. "Set up verification" and
+"Improve offline verification" use `implement`.
 
 ## Alternatives considered
 

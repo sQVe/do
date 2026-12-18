@@ -9,13 +9,13 @@ We run our agents through T3 Code, an orchestrator that connects multiple harnes
 
 ## Decision
 
-Ship guidance for using T3 Code with `sakto`. When T3 is available, use its native
-capabilities for work such as delegating a task or monitoring a PR.
+Ship guidance for using T3 Code with `sakto`. When T3 is available, use its native capabilities for
+work such as delegating a task or monitoring a PR.
 
 ## Consequences
 
-Users can switch harnesses within T3 without setting up a separate integration. We need to
-keep the T3 guidance current.
+Users can switch harnesses within T3 without setting up a separate integration. We need to keep the
+T3 guidance current.
 
 ## Alternatives considered
 

@@ -9,8 +9,8 @@ People who share a workflow may prefer different writing styles and models.
 
 ## Decision
 
-Keep writing style, reply preferences and model choices in user settings.
-Users can share those settings across machines through their dotfiles.
+Keep writing style, reply preferences and model choices in user settings. Users can share those
+settings across machines through their dotfiles.
 
 ## Consequences
 

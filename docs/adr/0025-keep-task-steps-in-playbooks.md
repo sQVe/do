@@ -9,14 +9,13 @@ An agent fixing a bug has no use for instructions on restructuring code.
 
 ## Decision
 
-Give each kind of work a playbook. The skill uses one line to say when to read it.
-The playbook owns the steps. For example, the refactoring playbook starts by
-examining the structure of the code.
+Give each kind of work a playbook. The skill uses one line to say when to read it. The playbook owns
+the steps. For example, the refactoring playbook starts by examining the structure of the code.
 
 ## Consequences
 
-Adding performance investigation takes one playbook and one selection line.
-Removing it reverses those two edits.
+Adding performance investigation takes one playbook and one selection line. Removing it reverses
+those two edits.
 
 ## Alternatives considered
 
