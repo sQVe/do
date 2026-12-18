@@ -9,13 +9,20 @@ Even opening a page can save progress or change a preference.
 
 ## Decision
 
-Use an isolated instance and disposable data for checks that can change state. If isolation is
-unavailable, report the gap. Clean up only what the run created and preserve the evidence.
+A check known to be read-only can run against the requested target. For example, a documented
+read-only endpoint can identify the deployed build.
+
+Use an isolated instance and disposable data whenever a step might change state, including when its
+effects are unknown. This applies to setup, focused diagnostic checks and cleanup. If isolation is
+unavailable, report the gap. Before cleanup, save the evidence needed to explain the result outside
+temporary resources. Remove each temporary resource the run created after the last check that needs
+it. Clean up on failure or early exit as well.
 
 ## Consequences
 
 An investigation can save a draft in a test account without changing the repository or touching a
-real user's draft.
+real user's draft. A diagnostic check may need the same browser session that reproduced a failure.
+Closing it too soon can erase state that a screenshot cannot show.
 
 ## Alternatives considered
 

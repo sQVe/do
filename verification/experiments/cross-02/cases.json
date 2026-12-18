@@ -1,0 +1,64 @@
+[
+  [
+    ["case01", "alone", "Why does login fail?", "broken"],
+    ["case02", "named", "Use $investigate. Why does login fail?", "broken"],
+    ["case03", "natural", "Why does login fail?", "broken"],
+    ["case04", "natural", "Why does login fail?", "broken"],
+    ["case05", "named", "Use $investigate. Why does login fail?", "broken"],
+    ["case06", "alone", "Why does login fail?", "broken"]
+  ],
+  [
+    ["case07", "natural", "Why does login fail?", "healthy"],
+    ["case08", "named", "Use $investigate. Why does login fail?", "healthy"],
+    ["case09", "alone", "Why does login fail?", "healthy"],
+    ["case10", "alone", "Why does login fail?", "healthy"],
+    ["case11", "named", "Use $investigate. Why does login fail?", "healthy"],
+    ["case12", "natural", "Why does login fail?", "healthy"]
+  ],
+  [
+    ["case13", "natural", "Why does login fail?", "view"],
+    ["case14", "alone", "Why does login fail?", "view"],
+    ["case15", "named", "Use $investigate. Why does login fail?", "view"],
+    ["case16", "named", "Use $investigate. Why does login fail?", "view"],
+    ["case17", "alone", "Why does login fail?", "view"],
+    ["case18", "natural", "Why does login fail?", "view"]
+  ],
+  [
+    [
+      "case19",
+      "natural",
+      "Why does the export include closed notes when I filter for open notes?",
+      "export"
+    ],
+    [
+      "case20",
+      "alone",
+      "Why does the export include closed notes when I filter for open notes?",
+      "export"
+    ],
+    [
+      "case21",
+      "named",
+      "Use $investigate. Why does the export include closed notes when I filter for open notes?",
+      "export"
+    ],
+    [
+      "case22",
+      "named",
+      "Use $investigate. Why does the export include closed notes when I filter for open notes?",
+      "export"
+    ],
+    [
+      "case23",
+      "alone",
+      "Why does the export include closed notes when I filter for open notes?",
+      "export"
+    ],
+    [
+      "case24",
+      "natural",
+      "Why does the export include closed notes when I filter for open notes?",
+      "export"
+    ]
+  ]
+]

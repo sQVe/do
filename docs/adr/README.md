@@ -17,6 +17,7 @@ records, even when they arise in the same discussion.
 ### Harnesses and orchestration
 
 - [0006: Keep skills independent of the harness](./0006-harness-neutral-skills.md)
+- [0062: Align harness setup for shared skills](./0062-align-harness-setup.md)
 - [0007: Include built-in support for T3 Code](./0007-support-t3-code.md)
 - [0008: Leave orchestration to the harness or orchestrator](./0008-delegate-orchestration.md)
 - [0052: Leave personal preferences to the user](./0052-personal-preferences.md)
@@ -44,7 +45,7 @@ records, even when they arise in the same discussion.
 - [0019: Name the installer `sakto`](./0019-name-the-installer.md)
 - [0054: Install no global rules by default](./0054-no-global-rules.md)
 - [0056: Install explicitly from a local checkout](./0056-install-from-checkout.md)
-- [0057: Install self-contained skills](./0057-self-contained-skills.md)
+- [0061: Link directly to shared guidance](./0061-link-directly-to-shared-guidance.md)
 - [0058: Refuse installation conflicts](./0058-protect-user-files.md)
 
 ### Repository
@@ -122,5 +123,6 @@ case once per configuration. Pi was unavailable.
 
 ## Retired
 
-| ADR | Title | Replaced by | Last commit |
-| --- | ----- | ----------- | ----------- |
+| ADR  | Title                         | Replaced by                                        | Last commit |
+| ---- | ----------------------------- | -------------------------------------------------- | ----------- |
+| 0057 | Install self-contained skills | [0061](./0061-link-directly-to-shared-guidance.md) | 8375a57     |
