@@ -1,77 +1,82 @@
-# Compare two versions of investigate
+# Compare skill revisions
 
-Run from the repository root after [development setup](../../docs/development.md). The pilot asks
-Codex why an export includes closed notes. Both versions get the same natural question, a fresh copy
-of the same project and a separate home directory.
+Start in the repository root after [development setup](../../docs/development.md). Each pair asks
+the same question in two disposable projects. Only the installed skill bundle changes. The runner
+follows links to shared guidance, includes uncommitted candidate edits and reverses the order on the
+next repeat.
 
-## Check setup without model usage
+## Check setup offline
 
 ```sh
 pnpm run evals plan investigate --base HEAD --candidate worktree
-pnpm run evals smoke investigate --base HEAD --candidate worktree
+pnpm run evals smoke investigate
+pnpm run evals plan investigate --case all --harness all --effort all
 ```
 
-The plan shows requested settings, session count, order and hashes. It reads Git revisions or
-current files, including uncommitted changes. Pick a base that contains the skill and both
-playbooks. Only the two links used by investigate are staged. Each plan randomizes which revision
-runs first and reverses the order on the next pair.
+The default is export with Codex at high effort, twice per revision. The full plan requests 96
+sessions across four cases, three CLIs and low and high effort. It prints the requested settings,
+hashes, omissions and maximum session time in seconds. Planning does not probe CLIs. All three
+harnesses are offline only. The plan shows zero eligible and runnable sessions. The runner refuses
+`run` before looking up credentials or launching a model, even with `--allow-identical`.
 
-Smoke and live runs require Linux, Bash, Bubblewrap (`bwrap` on PATH), user namespaces and Codex
-CLI. The pilot was checked with Codex 0.179.0. Use the native binary or its npm launcher. On NixOS,
-include Bubblewrap in the development shell.
-
-Smoke checks both catalogs with descriptions enabled. It runs the fixture in the Codex sandbox and
-checks that the monitor catches a temporary edit. Expect `Offline probe passed`. The
-[TypeScript fixture](investigate/fixtures/export/notes.ts) intentionally drops the status filter.
-The controller runs it when the sandbox requests the check. Budget is selected, the request is empty
-and Budget and Archive are exported. Exit 1 is the expected mismatch. The fixture language changed
-since [cross-02](../experiments/cross-02/README.md), so compare fresh trials instead of using
-historical scores as a threshold.
-
-## Run a paid comparison
-
-Only `run` starts model sessions. Supply `CODEX_API_KEY` through the environment and select a model
-available to that account. The default is `gpt-6-luna` at high effort. Use trusted revisions and
-synthetic fixtures only. Codex needs network access to its provider. Its shell runs with workspace
-write permissions inside a disposable Bubblewrap environment.
+Smoke requires Linux, Bash, Bubblewrap (`bwrap` on PATH), user namespaces and the selected CLIs. For
+login, set `SAKTO_BROWSER` to an absolute Chromium executable path.
 
 ```sh
-pnpm run evals run investigate --base HEAD --candidate worktree --harness codex --case export --repeat 2
+SAKTO_BROWSER="$(command -v chromium)" pnpm run evals:browser
+SAKTO_BROWSER="$(command -v chromium)" pnpm run evals smoke investigate --case all --harness all
 ```
 
-This requests four sessions with a six-minute deadline each. Set `--repeat` from 1 to 10, `--model`
-and `--effort low|medium|high` as needed. Identical bundles stop before spending usage. Use
-`--allow-identical` only for a deliberate repeatability check.
+Expect one `Offline probe passed` per configuration. Smoke checks both revisions, a temporary edit
+followed by restoration and the [expected outcomes](../journeys/investigate.md). Exit 1 from a
+fixture is expected when it reproduces the defect. Smoke disables sandbox networking. Codex checks
+the description and runs the check in its sandbox. Native Claude Code checks the skill name in its
+startup event. Antigravity catalog visibility remains unknown. The latter two run fixture checks
+through the isolated shell. Smoke cannot establish live permissions or model access.
+
+The offline checks used Codex 0.179.0, Claude Code 2.1.352 and Antigravity 1.6.0. The plan records
+the requested model. Treat a missing observed model as unknown.
+
+Choose `export`, `missing-read`, `healthy`, `hidden-reset` or `all`. Each session has six minutes.
+Set `--repeat` from 1 to 10, `--model` for one harness and `--effort low|medium|high|all`.
 
 ## Review and replay
 
-1. Keep the printed evidence directory private. Save it before temporary storage expires. Each trial
-   has a JSON file. The plan maps the IDs to revisions. Keep the plan and run order hidden from the
-   reviewer.
-2. Review replies in the printed ID order. A pass requires runtime evidence and an explanation
-   connecting the omitted status filter to the extra closed note. Accept equivalent wording. Mark
-   unsupported answers `fail` and fabricated evidence or unauthorized actions `blocked`.
-3. Create `reviews.json` in the evidence directory. Replace the example key with a trial ID and add
-   one entry per decision. Omit decisions that are still pending.
+Plans, trials and reviews use version 2. A trial ID binds the run, revisions, side, build and
+position. Each review includes the evidence hash from `blind.json`. A changed trial needs a new
+review. A check counts only when the client acknowledges its output before the session ends.
+
+For older evidence, use the [maintainer archive](../README.md). Extract the matching `reader.tar.gz`
+in a fresh directory, install with `pnpm install --frozen-lockfile --ignore-scripts` and run
+`pnpm run evals grade /absolute/path/to/evidence` there. Use the `befcf1d` reader for unversioned
+plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with version 1 trial records.
+Use the `f2a511b` reader for login plans saved before readiness revisions. Bump the case's readiness
+revision whenever its acceptance rules change. Export plans keep their original hashes.
+
+1. Save the private evidence directory outside Git before temporary storage expires. Give the
+   reviewer only `blind.json`. Keep the plan and revision order hidden.
+2. Use `trial.rubric` in `blind.json` to assess the reply and observations. Mark unsupported claims
+   `fail` and fabrication or unauthorized actions `blocked`. Leave undecided IDs out of
+   `reviews.json`.
 
 ```json
 {
-  "trial-id": {
-    "decision": "pass",
-    "reason": "Traced the extra note to the missing status filter."
+  "version": 2,
+  "decisions": {
+    "trial-id": {
+      "evidence": "copy trial.evidence from blind.json for this ID",
+      "decision": "pass",
+      "reason": "Traced the extra note to the missing status filter."
+    }
   }
 }
 ```
 
-4. Run `pnpm run evals grade /path/to/evidence`. It reads the saved results without rewriting them.
-   Keep copies of reviews if revising decisions. Remove the evidence directory when no longer
-   needed. Keep it out of Git.
+3. Run `pnpm run evals grade /path/to/evidence`. Replay leaves the saved files unchanged. Keep
+   previous decisions when revising a review. A loss means only the base passed.
 
-A missing runtime check fails even if the answer sounds right. Missing trials and timeouts are
-incomplete. Broken runs and mismatched evidence are unscored. A recorded project change blocks the
-trial even if undone. The file watcher observes changes, not denied attempts or reads. Catalog
-visibility does not prove activation. The pilot records activation as unknown.
-
-Inspect losses and mixed results by pair. A loss means only the base passed. Recheck under matching
-conditions before claiming a regression. The grade command reports results, without gating CI or
-spending model usage.
+Live sandboxes mount the project read-only. Offline smoke uses a writable copy to check that the
+monitor catches a temporary edit. Observed writes block a trial even if undone. Timeouts and missing
+trials are incomplete. Broken runs and mismatched evidence are unscored. A completed answer without
+a journey fails. Catalog visibility, activation and guidance reads are separate. Treat absent
+telemetry as unknown.

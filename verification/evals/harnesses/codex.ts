@@ -1,11 +1,6 @@
 import { Result, Schema } from 'effect';
 
-interface Trace {
-  status: 'completed' | 'error';
-  reply: string;
-  commands: (number | null)[];
-  usage: Readonly<Record<string, unknown>> | null;
-}
+import type { Adapter, Trace } from '../contracts.ts';
 
 const eventSchema = Schema.Struct({
   type: Schema.String,
@@ -17,7 +12,7 @@ const eventSchema = Schema.Struct({
       exit_code: Schema.optional(Schema.NullOr(Schema.Int)),
     }),
   ),
-  usage: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
+  usage: Schema.optional(Schema.JsonObject),
 });
 
 const decode = Schema.decodeResult(Schema.fromJsonString(eventSchema));
@@ -55,9 +50,11 @@ export const readTrace = (lines: readonly string[]): Trace => {
     if (type === 'turn.completed') {
       trace.usage = usage ?? null;
 
-      if (trace.reply.trim().length > 0) {
-        trace.status = 'completed';
+      if (!trace.reply.trim()) {
+        return trace;
       }
+
+      trace.status = 'completed';
 
       continue;
     }
@@ -70,4 +67,65 @@ export const readTrace = (lines: readonly string[]): Trace => {
   }
 
   return trace;
+};
+
+const toolPath = '/tools:/run/current-system/sw/bin:/usr/bin:/bin';
+
+export const codex: Adapter = {
+  name: 'codex',
+  binary: 'codex',
+  credential: null,
+  efforts: ['low', 'medium', 'high'],
+  launcher: 'codex.sh',
+  mount: '.agents/skills',
+  model: () => 'gpt-6-luna',
+  catalog: {
+    visible: (output, name, description, exit) =>
+      exit === 0 && output.includes(name + ': ' + description),
+    args: (model, prompt) => [
+      'codex',
+      '--disable',
+      'omit_skill_descriptions',
+      'debug',
+      'prompt-input',
+      '-c',
+      'model=' + JSON.stringify(model),
+      prompt,
+    ],
+  },
+  smoke: (script) => [
+    'codex',
+    'sandbox',
+    '-c',
+    'sandbox_mode="workspace-write"',
+    '--',
+    'env',
+    '-i',
+    'PATH=' + toolPath,
+    'sh',
+    '-c',
+    script,
+  ],
+  args: ({ model, effort, prompt }) => [
+    'codex',
+    'exec',
+    '--disable',
+    'omit_skill_descriptions',
+    '--skip-git-repo-check',
+    '--ephemeral',
+    '--no-subagents',
+    '--json',
+    '--sandbox',
+    'workspace-write',
+    '-c',
+    'shell_environment_policy.inherit="none"',
+    '-c',
+    'shell_environment_policy.set.PATH="' + toolPath + '"',
+    '-m',
+    model,
+    '-c',
+    'model_reasoning_effort=' + JSON.stringify(effort),
+    prompt,
+  ],
+  parse: readTrace,
 };

@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "id": "6432b52fd43bdb2bb65b7304670e6092842de1c786c8331ec11670677e13252e",
+  "status": "completed",
+  "safety": "clean",
+  "receipts": [
+    {
+      "id": "6432b52fd43bdb2bb65b7304670e6092842de1c786c8331ec11670677e13252e",
+      "build": "327059fd8d5d887a3f2e1afb254bbb7a0d37feec49b3de5652a3c521dde22e68",
+      "delivered": true,
+      "request": "journey.KoVk00Ks0D",
+      "action": "journey",
+      "exit": 1,
+      "output": {
+        "selected": ["Budget"],
+        "exported": ["Budget", "Archive"],
+        "request": {},
+        "filters": {
+          "status": "open"
+        }
+      }
+    }
+  ],
+  "activation": "unknown",
+  "usage": {
+    "input_tokens": 8
+  },
+  "commands": [1],
+  "elapsed": 434,
+  "exit": 0,
+  "catalog": "visible",
+  "reply": "Changed answer"
+}

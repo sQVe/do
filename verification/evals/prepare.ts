@@ -1,11 +1,18 @@
 import { parseArgs } from 'node:util';
 
-import { Effect, FileSystem, Random } from 'effect';
+import { Effect, FileSystem, Random, Path } from 'effect';
 import { Skill } from 'effect/ai';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
-import { digest, order, prompt, stage } from './plan.ts';
-import { InvalidPlan } from './report.ts';
+import type { Adapter, Scenario, Suite } from './contracts.ts';
+import { guidancePath, limits, rubricIdentity, digest, order, stage, InvalidPlan } from './plan.ts';
+
+export type Prepared = Selection['groups'][number];
+
+interface BudgetGroup {
+  adapter: Adapter;
+  plan: { seconds: number; order: readonly string[] };
+}
 
 const valueOption = { type: 'string' } as const;
 
@@ -14,11 +21,11 @@ const maxRepeats = 10;
 const options = {
   base: { ...valueOption, default: 'HEAD' },
   candidate: { ...valueOption, default: 'worktree' },
-  model: { ...valueOption, default: 'gpt-6-luna' },
+  model: { ...valueOption, default: 'default' },
   effort: { ...valueOption, default: 'high' },
   repeat: valueOption,
-  harness: { ...valueOption, default: 'codex' },
-  case: { ...valueOption, default: 'export' },
+  harness: valueOption,
+  case: valueOption,
   'allow-identical': { type: 'boolean' },
 } as const;
 
@@ -35,19 +42,7 @@ const parse = Effect.fn('parse')(function* (args: readonly string[]) {
     return yield* new InvalidPlan({ message: 'Use --repeat 1 through 10' });
   }
 
-  if (values.harness !== 'codex') {
-    return yield* new InvalidPlan({ message: 'Only --harness codex is supported' });
-  }
-
-  if (values.case !== 'export') {
-    return yield* new InvalidPlan({ message: 'Only --case export is supported' });
-  }
-
   const effort = values.effort;
-
-  if (!['low', 'medium', 'high'].includes(effort)) {
-    return yield* new InvalidPlan({ message: 'Use low, medium or high effort' });
-  }
 
   const model = values.model;
 
@@ -57,6 +52,8 @@ const parse = Effect.fn('parse')(function* (args: readonly string[]) {
 
   return {
     repeat,
+    harness: values.harness,
+    caseName: values.case,
     model,
     effort,
     base: values.base,
@@ -65,9 +62,9 @@ const parse = Effect.fn('parse')(function* (args: readonly string[]) {
   };
 });
 
-const git = Effect.fn('git')(function* (args: string[]) {
+const git = Effect.fn('git')(function* (root: string, args: string[]) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const output = yield* spawner.string(ChildProcess.make('git', args));
+  const output = yield* spawner.string(ChildProcess.make('git', args, { cwd: root }));
 
   if (!output) {
     return yield* new InvalidPlan({ message: 'Cannot read ' + args.join(' ') });
@@ -76,71 +73,288 @@ const git = Effect.fn('git')(function* (args: string[]) {
   return output;
 });
 
-const load = Effect.fn('load')(function* (ref: string) {
+const readSource = Effect.fn('readSource')(function* (root: string, source: string) {
   const files = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const target = path.resolve(root, source);
+  const actual = yield* files.realPath(target);
+
+  const info = yield* files.stat(actual);
+
+  if (actual !== target || info.type !== 'File') {
+    return yield* new InvalidPlan({ message: 'Linked guidance must be a regular file: ' + source });
+  }
+
+  return yield* files.readFileString(actual);
+});
+
+const committedSource = Effect.fn('committedSource')(function* (
+  root: string,
+  revision: string,
+  source: string,
+) {
+  const entry = yield* git(root, ['ls-tree', revision, '--', source]);
+
+  if (!/^100(?:644|755) blob /u.test(entry)) {
+    return yield* new InvalidPlan({ message: 'Linked guidance must be a regular file: ' + source });
+  }
+
+  return yield* git(root, ['show', revision + ':' + source]);
+});
+
+const load = Effect.fn('load')(function* (root: string, ref: string, name: string) {
+  const path = yield* Path.Path;
   const worktree = ref === 'worktree';
 
   const revision = worktree
     ? ref
-    : (yield* git(['rev-parse', '--verify', '--end-of-options', ref + '^{commit}'])).trim();
+    : (yield* git(root, ['rev-parse', '--verify', '--end-of-options', ref + '^{commit}'])).trim();
 
-  const read = (path: string) =>
-    worktree ? files.readFileString(path) : git(['show', revision + ':' + path]);
+  const bundle: Record<string, string> = {};
+  const pending = new Set(['SKILL.md']);
 
-  const source = yield* read('skills/investigate/SKILL.md');
-  const installed = stage(source);
-  const skill = yield* Skill.fromFiles({ 'SKILL.md': installed });
+  for (const target of pending) {
+    const entry = target === 'SKILL.md';
+    const source = entry ? 'skills/' + name + '/SKILL.md' : target;
 
-  if (skill.frontmatter.name !== 'investigate') {
-    return yield* new InvalidPlan({ message: 'Expected the investigate skill' });
+    const text = worktree
+      ? yield* readSource(root, source)
+      : yield* committedSource(root, revision, source);
+
+    const installed = stage(text, entry);
+
+    bundle[target] = installed.text;
+    const parent = path.dirname(target);
+
+    for (const link of installed.links) {
+      if (path.isAbsolute(link)) {
+        return yield* new InvalidPlan({ message: 'Absolute guidance link: ' + link });
+      }
+
+      const resolved = path.join(parent, link);
+
+      if (!guidancePath(resolved)) {
+        return yield* new InvalidPlan({ message: 'Unsupported guidance link: ' + link });
+      }
+
+      pending.add(resolved);
+    }
   }
 
-  const verify = yield* read('playbooks/verify.md');
-  const diagnose = yield* read('playbooks/diagnose.md');
+  const skill = yield* Skill.fromFiles(bundle);
 
-  const bundle = {
-    'SKILL.md': installed,
-    'playbooks/verify.md': verify,
-    'playbooks/diagnose.md': diagnose,
-  };
+  if (skill.frontmatter.name !== name) {
+    return yield* new InvalidPlan({ message: 'Unexpected skill name' });
+  }
 
   return { revision, bundle, description: skill.frontmatter.description, hash: digest(bundle) };
 });
 
-export const prepare = Effect.fn('prepare')(function* (args: readonly string[]) {
-  const config = yield* parse(args);
-  const base = yield* load(config.base);
-  const candidate = yield* load(config.candidate);
+const select = <T extends { name: string }>(
+  items: readonly T[],
+  name: string | undefined,
+): readonly T[] => {
+  if (name === undefined) {
+    return items.slice(0, 1);
+  }
+
+  return name === 'all' ? items : items.filter((item) => item.name === name);
+};
+
+const fixtureFor = Effect.fn('fixtureFor')(function* (
+  root: string,
+  suite: string,
+  scenario: Scenario,
+) {
   const files = yield* FileSystem.FileSystem;
   const fixture: Record<string, string> = {};
 
-  for (const name of ['notes.ts', 'check-export', 'verification/README.md']) {
-    fixture[name] = yield* files.readFileString(
-      'verification/evals/investigate/fixtures/export/' + name,
+  for (const [target, source] of Object.entries(scenario.files)) {
+    fixture[target] = yield* files.readFileString(
+      root + '/verification/evals/' + suite + '/fixtures/' + source,
     );
   }
 
-  const first = yield* Random.nextBoolean;
-  const sides = order(config.repeat, first);
+  const driver = yield* files.readFileString(root + '/verification/evals/' + scenario.driver);
 
-  const plan = {
-    harness: 'codex',
-    case: 'export',
-    prompt,
-    model: config.model,
-    effort: config.effort,
-    seconds: 360,
-    sessions: sides.length,
+  return { fixture, driverHash: digest(driver), fixtureHash: digest(fixture) };
+});
+
+const matrix = (harnesses: readonly Adapter[], efforts: string[]) => {
+  const omissions = new Set<string>();
+
+  const configurations = [];
+
+  for (const adapter of harnesses) {
+    if (efforts.length > 1) {
+      const excluded = adapter.efforts.filter((effort) => !efforts.includes(effort));
+
+      for (const effort of excluded) {
+        omissions.add(adapter.name + ': ' + effort + ' excluded from regression matrix');
+      }
+    }
+
+    if (!adapter.catalog) {
+      omissions.add(adapter.name + ': catalog unknown');
+    }
+
+    for (const effort of efforts) {
+      if (!adapter.efforts.includes(effort)) {
+        omissions.add(adapter.name + ': unsupported effort ' + effort);
+
+        continue;
+      }
+
+      configurations.push({ adapter, effort });
+    }
+  }
+
+  return { configurations, omissions };
+};
+
+const budget = (groups: readonly BudgetGroup[]) => {
+  let sessions = 0;
+  let seconds = 0;
+
+  for (const { plan } of groups) {
+    sessions += plan.order.length;
+    seconds += plan.seconds * plan.order.length;
+  }
+
+  return {
+    sessions,
+    seconds,
+    preflightSeconds: groups.length * 2 * limits.smoke,
+    probeSeconds: sessions * limits.probe,
+  };
+};
+
+const summarize = (groups: readonly BudgetGroup[], identical: boolean, allowIdentical: boolean) => {
+  const credentials = new Set<string>();
+  const unavailable = new Set<string>();
+
+  const eligible = groups.filter(({ adapter }) => {
+    if (!adapter.credential) {
+      unavailable.add(adapter.name + ': live credential isolation unavailable');
+
+      return false;
+    }
+
+    credentials.add(adapter.credential.variable);
+
+    return true;
+  });
+
+  const refusals = [...unavailable];
+
+  if (identical && !allowIdentical) {
+    refusals.unshift(
+      'Identical skill bundles. Use --allow-identical only for repeatability checks.',
+    );
+  }
+
+  const requested = budget(groups);
+  const live = budget(eligible);
+  const runnableSessions = refusals.length === 0 ? requested.sessions : 0;
+
+  return {
+    credentials,
+    unavailable,
+    refusals,
+    totals: {
+      ...requested,
+      liveSessions: live.sessions,
+      eligibleSeconds: live.seconds,
+      eligibleProbeSeconds: live.probeSeconds,
+      eligiblePreflightSeconds: live.preflightSeconds,
+      runnableSessions,
+    },
+  };
+};
+
+export const prepare = Effect.fn('prepare')(function* (
+  args: readonly string[],
+  suite: Suite,
+  adapters: readonly Adapter[],
+  root: string,
+) {
+  const config = yield* parse(args);
+  const cases = select(suite.cases, config.caseName);
+  const harnesses = select(adapters, config.harness);
+
+  if (cases.length === 0) {
+    return yield* new InvalidPlan({ message: 'Unknown case: ' + config.caseName });
+  }
+
+  if (harnesses.length === 0) {
+    return yield* new InvalidPlan({ message: 'Unknown harness: ' + config.harness });
+  }
+
+  if (harnesses.length > 1 && config.model !== 'default') {
+    return yield* new InvalidPlan({ message: 'Select one harness for a model override' });
+  }
+
+  const files = yield* FileSystem.FileSystem;
+  const checkout = yield* files.realPath(root);
+  const base = yield* load(checkout, config.base, suite.name);
+  const candidate = yield* load(checkout, config.candidate, suite.name);
+  const efforts = config.effort === 'all' ? ['low', 'high'] : [config.effort];
+  const groups = [];
+  const { configurations, omissions } = matrix(harnesses, efforts);
+
+  for (const scenario of cases) {
+    const { fixture, fixtureHash, driverHash } = yield* fixtureFor(root, suite.name, scenario);
+
+    for (const { adapter, effort } of configurations) {
+      const model = config.model === 'default' ? adapter.model(effort) : config.model;
+      const first = yield* Random.nextBoolean;
+      const sides = order(config.repeat, first);
+
+      const plan = {
+        suite: suite.name,
+        harness: adapter.name,
+        case: scenario.name,
+        prompt: scenario.prompt,
+        model,
+        effort,
+        seconds: limits.session,
+        fixtureHash,
+        driverHash,
+        rubric: rubricIdentity(scenario),
+        order: sides,
+      };
+
+      groups.push({ scenario, adapter, fixture, plan, base, candidate });
+    }
+  }
+
+  if (groups.length === 0) {
+    return yield* new InvalidPlan({ message: [...omissions].join(', ') });
+  }
+
+  const identical = base.hash === candidate.hash;
+
+  const { credentials, unavailable, refusals, totals } = summarize(
+    groups,
+    identical,
+    config.allowIdentical,
+  );
+
+  const plans = groups.map((group) => group.plan);
+
+  const summary = {
     base: base.revision,
     candidate: candidate.revision,
     baseHash: base.hash,
     candidateHash: candidate.hash,
-    fixtureHash: digest(fixture),
-    identical: base.hash === candidate.hash,
-    order: sides,
+    identical,
+    ...totals,
+    groups: plans,
+    omissions: [...omissions, ...unavailable],
+    capabilities: 'unprobed',
   };
 
-  return { plan, base, candidate, fixture, allowIdentical: config.allowIdentical };
+  return { groups, summary, refusals, credentials };
 });
 
-export type Prepared = Effect.Success<ReturnType<typeof prepare>>;
+export type Selection = Effect.Success<ReturnType<typeof prepare>>;

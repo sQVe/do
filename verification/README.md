@@ -1,20 +1,19 @@
 # Verification
 
-Use [Investigate a reported failure](journeys/investigate.md) when changing the
-[investigate skill](../skills/investigate/SKILL.md), its [diagnosis](../playbooks/diagnose.md) or
-[verification](../playbooks/verify.md) instructions, or how a harness discovers skills.
+Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
+Use the [evals](evals/README.md) to compare skill revisions after changing a skill, linked guidance
+or CLI setup. Planning, smoke checks and replay require no model sessions.
 
-Use the [export evaluation](evals/README.md) to compare skill revisions with Codex. Planning, smoke
-checks and regrading require no model sessions.
+Follow [development setup](../docs/development.md) before running checks. Use disposable profiles
+and synthetic projects. Save private evidence outside Git, close browsers and remove temporary
+projects after the final check. Reopen the saved evidence after cleanup.
 
-The [cross-02 experiment](experiments/cross-02/README.md) includes the source archive, prompts,
-grading rules and baseline scores. Start with the export fixture to check setup without model usage.
+## Maintainer archive
 
-## Setup and cleanup
-
-1. Use disposable projects and browser profiles. Keep each session separate from personal data.
-2. Record the tested revision, harness version, model, effort, prompt and skill settings.
-3. Save the reply, browser or command report, playbook reads and application file events outside the
-   disposable project. Keep raw session data out of Git.
-4. Close the browser and remove the temporary project and profile after the last dependent check,
-   including on failure. Reopen the saved evidence to check that it survived cleanup.
+The original evaluation machine keeps private evidence and pinned readers under
+`~/.local/state/sakto/history/<revision>/`. This archive is separate from the checkout. On another
+machine, obtain the matching reader and evidence from the maintainer. The retired study is in
+`befcf1d/cross-02/`. If Git still has the object, recover the study with
+`git archive befcf1d -- verification/experiments/cross-02`. The original experiment.tar.gz has
+SHA-256 `da75983c78b43f60678281dbfaded4dfb6473b82885b47d266462c5b7ffe6476`. Its three invocation
+conditions answer a different question from revision comparisons.
