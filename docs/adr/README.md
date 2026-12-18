@@ -17,6 +17,7 @@ records, even when they arise in the same discussion.
 ### Harnesses and orchestration
 
 - [0006: Keep skills independent of the harness](./0006-harness-neutral-skills.md)
+- [0062: Align harness setup for shared skills](./0062-align-harness-setup.md)
 - [0007: Include built-in support for T3 Code](./0007-support-t3-code.md)
 - [0008: Leave orchestration to the harness or orchestrator](./0008-delegate-orchestration.md)
 - [0052: Leave personal preferences to the user](./0052-personal-preferences.md)
