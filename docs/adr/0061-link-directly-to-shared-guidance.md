@@ -1,4 +1,4 @@
-# ADR 0061: Link directly to shared guidance and install self-contained skills
+# ADR 0061: Link directly to shared guidance
 
 **Date**: 2026-12-18\
 **Status**: Accepted
