@@ -13,6 +13,7 @@ with a fix and proof that it works.
 If the agent can't verify the fix, it opens a draft and tells you what's missing. You decide whether
 it should monitor CI or merge.
 
-The skills are still in design. There is nothing to install yet.
+[Investigate](skills/investigate/SKILL.md) is the first prototype. The installer and delivery skills
+are still in design.
 
 [Architecture decisions and open questions](./docs/adr/README.md)
