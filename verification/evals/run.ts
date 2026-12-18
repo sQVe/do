@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { NodeRuntime, NodeServices } from '@effect/platform-node';
 import {
   Cause,
@@ -143,6 +145,8 @@ const execute = Effect.fn('execute')(function* (prepared: Selection) {
   const versions = yield* Effect.forEach(groups, (group) => preflight(group));
   const files = yield* FileSystem.FileSystem;
   const directory = yield* files.makeTempDirectory({ prefix: 'sakto-evidence-' });
+  const { base, candidate, baseHash, candidateHash } = summary;
+  const run = { runId: randomUUID(), base, candidate, baseHash, candidateHash };
   const assignments: Assignment[] = [];
   const jobs = [];
 
@@ -152,23 +156,14 @@ const execute = Effect.fn('execute')(function* (prepared: Selection) {
 
     for (const side of order) {
       const build = buildIdentity(group[side].hash, identity);
-      const assignment = assign(directory, assignments.length, side, { identity, build });
+      const assignment = assign(run, assignments.length, side, { identity, build });
 
       assignments.push(assignment);
       jobs.push({ assignment, group });
     }
   }
 
-  const { base, candidate, baseHash, candidateHash } = summary;
-
-  const plan = yield* encodePlan({
-    version: 1,
-    base,
-    candidate,
-    baseHash,
-    candidateHash,
-    assignments,
-  });
+  const plan = yield* encodePlan({ version: 2, ...run, assignments });
 
   yield* write(directory + '/plan.json', plan);
   yield* Console.log('Evidence directory', directory);

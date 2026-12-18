@@ -45,6 +45,7 @@ const result = {
 const accepted = { decision: 'pass', reason: 'Explains why Archive appears.' } as const;
 
 it.each([
+  ['contradictory process exit', { ...result, exit: 1 }, accepted, 'unscored'],
   ['confirmed diagnosis', result, accepted, 'pass'],
   ['unreviewed explanation', result, undefined, 'pending'],
   ['copied answer', { ...result, receipts: [] }, accepted, 'fail'],

@@ -12,6 +12,8 @@ it.each([
   ['missing terminal event', [answer], 'error'],
   ['malformed trace', ['bad', answer, done], 'error'],
   ['failed turn', [answer, '{"type":"turn.failed"}'], 'error'],
+  ['premature completion', [done, answer, done], 'error'],
+  ['extra event', [answer, done, answer], 'error'],
   ['no answer', [done], 'error'],
 ] as const)('checks Codex completion: %s', (_label, lines, expected) => {
   expect(readTrace(lines).status).toBe(expected);

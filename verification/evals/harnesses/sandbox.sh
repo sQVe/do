@@ -13,12 +13,6 @@ if [[ -n "${SAKTO_OFFLINE:-}" ]]; then
   extra+=(--unshare-net)
   unset SAKTO_OFFLINE
 fi
-if [[ -n "${SAKTO_PROFILE:-}" ]]; then
-  [[ "$SAKTO_PROFILE" == /* && -d "$SAKTO_PROFILE" ]]
-  [[ "$(realpath "$SAKTO_PROFILE")" == */"$SAKTO_SUFFIX" ]]
-  extra+=(--ro-bind "$SAKTO_PROFILE" "/home/runner/$SAKTO_TARGET")
-  unset SAKTO_PROFILE SAKTO_TARGET SAKTO_SUFFIX
-fi
 exec bwrap --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --new-session \
  --ro-bind /usr /usr --ro-bind /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 \
  --ro-bind-try /nix/store /nix/store --ro-bind-try /run/current-system/sw /run/current-system/sw \

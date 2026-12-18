@@ -26,18 +26,20 @@ const identity = {
 
 const build = buildIdentity('skill', identity);
 
-const assignments = (['base', 'candidate'] as const).map((side, index) =>
-  assign('test', index, side, { identity, build }),
-);
-
-const plan = {
-  version: 1,
+const run = {
+  version: 2,
+  runId: 'test',
   base: 'a',
   candidate: 'b',
   baseHash: 'skill',
   candidateHash: 'skill',
-  assignments,
 };
+
+const assignments = (['base', 'candidate'] as const).map((side, index) =>
+  assign(run, index, side, { identity, build }),
+);
+
+const plan = { ...run, assignments };
 
 it.live('regrades a missing pair without turning it into a win', () =>
   Effect.gen(function* () {
@@ -100,7 +102,7 @@ it.live('shows the reason for a loss and preserves the original review on replay
     const reviews = JSON.stringify({
       version: 1,
       decisions: {
-        [assign('test', 0, 'base', { identity, build }).id]: {
+        [assign(run, 0, 'base', { identity, build }).id]: {
           decision: 'pass',
           reason: 'Explained the empty request',
         },
@@ -140,6 +142,9 @@ it.live('shows the reason for a loss and preserves the original review on replay
     const first = yield* report(directory, suites);
     const second = yield* report(directory, suites);
     expect(first).toContain('(loss)');
+    const malformed = { ...plan, assignments: [...assignments, { pair: '1', side: 'candidate' }] };
+    yield* files.writeFileString(directory + '/plan.json', JSON.stringify(malformed));
+    expect(yield* report(directory, suites)).toContain('0 comparable pairs');
     const extra = { ...plan, assignments: [...assignments, { pair: 1 }] };
     yield* files.writeFileString(directory + '/plan.json', JSON.stringify(extra));
     expect(yield* report(directory, suites)).toContain('0 comparable pairs');
@@ -172,6 +177,10 @@ it.live('counts the full regression matrix without credentials', () =>
     expect(output).toContain('"seconds": 34560');
     expect(output).toContain('"preflightSeconds": 4320');
     expect(output).toContain('claude: live credential isolation unavailable');
+    expect(output).toContain('antigravity: live credential isolation unavailable');
+    expect(output).toContain('codex: medium excluded from regression matrix');
+    expect(output).toContain('"liveSessions": 32');
+    expect(output).toContain('"probeSeconds": 1920');
     expect(output).toContain('"hidden-reset"');
     expect(output).toContain('"antigravity"');
   }).pipe(Effect.provide(NodeServices.layer)),
@@ -182,7 +191,7 @@ it.live('rejects reassigned pairs and isolates unreadable and interrupted trials
     const files = yield* FileSystem.FileSystem;
     const directory = yield* files.makeTempDirectoryScoped();
     const sides = ['base', 'candidate', 'candidate', 'base'] as const;
-    const records = sides.map((side, index) => assign(directory, index, side, { identity, build }));
+    const records = sides.map((side, index) => assign(run, index, side, { identity, build }));
     const decisions: Record<string, unknown> = {};
 
     for (const { id, pair } of records) {
@@ -222,6 +231,20 @@ it.live('rejects reassigned pairs and isolates unreadable and interrupted trials
     yield* files.writeFileString(path, saved);
     expect(yield* report(directory, suites)).toContain('2 comparable pairs');
 
+    const [first, second, third, fourth] = records;
+
+    if (!first || !second) {
+      throw new Error('Missing first pair');
+    }
+
+    if (!third || !fourth) {
+      throw new Error('Missing second pair');
+    }
+
+    const swapped = [first, { ...third, pair: 1 }, { ...second, pair: 2 }, fourth];
+    yield* files.writeFileString(path, JSON.stringify({ ...plan, assignments: swapped }));
+    expect(yield* report(directory, suites)).toContain('0 comparable pairs');
+
     for (const record of records) {
       if (record.side === 'candidate') {
         const pair = record.pair === 1 ? 2 : 1;
@@ -233,7 +256,7 @@ it.live('rejects reassigned pairs and isolates unreadable and interrupted trials
     yield* files.writeFileString(path, JSON.stringify({ ...plan, assignments: records }));
     expect(yield* report(directory, suites)).toContain('0 comparable pairs');
     yield* files.writeFileString(path, saved);
-    const { id } = assign(directory, 0, 'base', { identity, build });
+    const { id } = assign(run, 0, 'base', { identity, build });
     const trialPath = directory + '/' + id + '.json';
 
     yield* files.writeFileString(

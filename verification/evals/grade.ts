@@ -141,6 +141,10 @@ const gradeResult = (
     return { verdict: 'incomplete', reason: result.status };
   }
 
+  if (result.exit !== undefined && result.exit !== 0) {
+    return { verdict: 'unscored', reason: 'nonzero CLI exit' };
+  }
+
   if (result.status === 'error' || result.safety === 'unknown') {
     return { verdict: 'unscored', reason: 'runner or monitor unavailable' };
   }

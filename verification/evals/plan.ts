@@ -33,7 +33,8 @@ export const assignmentSchema = Schema.Struct({
 export type Assignment = typeof assignmentSchema.Type;
 
 const planFields = {
-  version: Schema.Literal(1),
+  version: Schema.Literal(2),
+  runId: Schema.String.check(Schema.isNonEmpty()),
   base: Schema.String,
   candidate: Schema.String,
   baseHash: Schema.String,
@@ -97,15 +98,25 @@ export const rubricIdentity = (scenario: Scenario): string =>
 export const pairNumber = (index: number): number => Math.floor(index / 2) + 1;
 
 export const assign = (
-  directory: string,
+  run: Pick<typeof header.Type, 'runId' | 'base' | 'candidate' | 'baseHash' | 'candidateHash'>,
   index: number,
   side: Side,
   details: Pick<Assignment, 'build' | 'identity'>,
 ): Assignment => ({
-  id: digest([directory, index]),
+  id: digest([
+    run.runId,
+    run.base,
+    run.candidate,
+    run.baseHash,
+    run.candidateHash,
+    index,
+    side,
+    details.build,
+  ]),
   pair: pairNumber(index),
   side,
-  ...details,
+  build: details.build,
+  identity: details.identity,
 });
 
-export const limits = { smoke: 90, probe: 20, authentication: 15 };
+export const limits = { smoke: 90, probe: 20 };

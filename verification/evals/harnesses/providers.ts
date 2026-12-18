@@ -164,15 +164,9 @@ export const antigravity: Adapter = {
   name: 'antigravity',
   binary: 'agy',
   mount: '.gemini/config/skills',
-  credential: {
-    kind: 'profile',
-    variable: 'SAKTO_AGY_PROFILE',
-    target: '.config/antigravity',
-    suffix: 'sakto-agy-profile',
-  },
+  credential: null,
   efforts: ['low', 'high'],
   model: (effort) => 'gemini-4-neon-' + effort,
-  authentication: ['agy', 'login', '--status'],
   catalog: null,
   smoke: shellProbe,
   args: ({ model, effort, prompt, seconds }) => [

@@ -175,6 +175,10 @@ const matrix = (harnesses: readonly Adapter[], efforts: string[]) => {
       omissions.add(adapter.name + ': live credential isolation unavailable');
     }
 
+    if (efforts.length > 1 && adapter.efforts.includes('medium')) {
+      omissions.add(adapter.name + ': medium excluded from regression matrix');
+    }
+
     if (!adapter.catalog) {
       omissions.add(adapter.name + ': catalog unknown');
     }
@@ -267,11 +271,6 @@ export const prepare = Effect.fn('prepare')(function* (
     omissions: [...omissions],
     preflightSeconds: groups.length * 2 * limits.smoke,
     probeSeconds: sessions * limits.probe,
-    authenticationSeconds:
-      groups.filter((group) => group.adapter.authentication !== undefined).length *
-      config.repeat *
-      2 *
-      limits.authentication,
     liveSessions:
       groups.filter((group) => group.adapter.credential !== null).length * config.repeat * 2,
     capabilities: 'unprobed',

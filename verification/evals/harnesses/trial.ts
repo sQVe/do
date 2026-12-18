@@ -27,10 +27,6 @@ const sandbox = Effect.fn('sandbox')(function* (
     env.SAKTO_OFFLINE = '1';
   } else if (!credential) {
     return yield* new InvalidPlan({ message: 'Live credential isolation unavailable' });
-  } else if (credential.kind === 'profile') {
-    env.SAKTO_PROFILE = yield* Config.Redacted(credential.variable);
-    env.SAKTO_SUFFIX = credential.suffix;
-    env.SAKTO_TARGET = credential.target;
   } else {
     env[credential.variable] = yield* Config.Redacted(credential.variable);
   }
@@ -209,18 +205,6 @@ export const trial = Effect.fn('trial')(function* <E, R>(
 
     if (capability.cliVersion !== identity.cliVersion) {
       return yield* new InvalidPlan({ message: 'CLI version changed' });
-    }
-
-    if (adapter.authentication) {
-      const auth = yield* sandbox(directory, adapter, adapter.authentication, true).pipe(
-        Effect.timeout(`${limits.authentication} seconds`),
-      );
-
-      if (auth.exit !== 0) {
-        return yield* new InvalidPlan({
-          message: 'Isolated authentication unavailable for ' + adapter.name,
-        });
-      }
     }
 
     const result = yield* sandbox(directory, adapter, adapter.args(plan), true).pipe(

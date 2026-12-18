@@ -16,9 +16,9 @@ pnpm run evals plan investigate --case all --harness all --effort all
 The default is export with Codex at high effort, twice per revision. The full plan requests 96
 sessions across four cases, three CLIs and low and high effort. It prints the requested settings,
 hashes, omissions and maximum session time in seconds. Planning does not probe CLIs. The full
-request includes 64 potentially live sessions. The runner refuses a live selection containing Claude
-Code. Select Codex or Antigravity separately. The plan lists session time, preflight, CLI probe and
-authentication limits separately. Startup, cleanup and final checks can add time.
+request includes 32 potentially live Codex sessions. Claude Code and Antigravity are offline only.
+The runner refuses live selections containing either CLI. The plan lists session time, preflight and
+CLI probe limits separately. Startup, cleanup and final checks can add time.
 
 Smoke requires Linux, Bash, Bubblewrap (`bwrap` on PATH), user namespaces and the selected CLIs. For
 login, set `SAKTO_BROWSER` to an absolute Chromium executable path.
@@ -37,16 +37,16 @@ through the isolated shell. Smoke cannot establish live permissions or model acc
 ## Compare with model sessions
 
 Only `run` spends usage. Use trusted revisions, synthetic data and a dedicated account. Start with
-one pair per CLI. Check authentication and results before expanding coverage.
+one Codex pair. Check authentication and results before expanding coverage.
 
-| Harness       | CLI checked offline | Live setup                                                                                                            |
-| ------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `codex`       | Codex 0.179.0       | Set `CODEX_API_KEY`.                                                                                                  |
-| `claude`      | Claude Code 2.1.352 | Offline only. Live runs stop before exposing credentials to shell tools.                                              |
-| `antigravity` | agy 1.6.0           | Set `SAKTO_AGY_PROFILE` to an absolute path ending in `sakto-agy-profile`. Use a disposable authentication directory. |
+| Harness       | CLI checked offline | Live setup                                                               |
+| ------------- | ------------------- | ------------------------------------------------------------------------ |
+| `codex`       | Codex 0.179.0       | Set `CODEX_API_KEY`.                                                     |
+| `claude`      | Claude Code 2.1.352 | Offline only. Live runs stop before exposing credentials to shell tools. |
+| `antigravity` | agy 1.6.0           | Offline only. Tool processes cannot be given access to a login profile.  |
 
-Antigravity mounts that directory read-only. Execution stops if isolated `agy login --status` fails.
-Personal keyrings are unavailable. Live support remains unverified for all three CLIs.
+No live model access was checked. The plan records the requested model. When the CLI does not report
+the observed model, treat it as unknown.
 
 ```sh
 pnpm run evals run investigate --base HEAD --candidate worktree --case export --harness codex --repeat 1
@@ -57,6 +57,9 @@ Set `--repeat` from 1 to 10, `--model` for one harness and `--effort low|medium|
 bundles stop before spending usage unless you pass `--allow-identical`.
 
 ## Review and replay
+
+Plan version 2 binds each trial ID to its run, revision pair, side, build and position. Keep version
+1 plans with the reader from 94c430c. Trial and review files still use version 1.
 
 1. Save the private evidence directory outside Git before temporary storage expires. Give the
    reviewer only `blind.json`. Keep the plan and revision order hidden.

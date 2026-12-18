@@ -4,6 +4,7 @@ import type { Suite } from './contracts.ts';
 import { grade, observationSchema } from './grade.ts';
 import {
   header,
+  assign,
   buildIdentity,
   pairNumber,
   assignmentSchema,
@@ -104,8 +105,12 @@ const assess = Effect.fn('assess')(function* (
 
 const invalidate = (entry: unknown, invalid: Set<number>, duplicates: Set<string>) => {
   if (typeof entry === 'object' && entry !== null) {
-    if ('pair' in entry && typeof entry.pair === 'number') {
-      invalid.add(entry.pair);
+    if ('pair' in entry) {
+      const pair = entry.pair;
+
+      if (typeof pair === 'number' || typeof pair === 'string') {
+        invalid.add(Number(pair));
+      }
     }
 
     if ('id' in entry && typeof entry.id === 'string') {
@@ -136,7 +141,9 @@ const groupPairs = (plan: typeof header.Type, rows: string[]) => {
 
     const assignment = parsed.success;
 
-    if (assignment.pair !== expected) {
+    const original = assign(plan, index, assignment.side, assignment);
+
+    if (assignment.pair !== expected || original.id !== assignment.id) {
       invalid.add(assignment.pair);
       invalid.add(expected);
     }

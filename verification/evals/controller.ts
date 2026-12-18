@@ -88,6 +88,9 @@ export const observe = Effect.fn('observe')(function* <A, E, R, F, S>(
   yield* files.makeDirectory(directory + '/channel');
   yield* files.makeDirectory(directory + '/response');
   const project = directory + '/project';
+
+  // Create before watching so the initial rename cannot be classified after removal.
+  yield* files.writeFileString(project + '/.probe', '', { flag: 'wx' });
   const active = yield* Deferred.make<boolean>();
 
   const finished = yield* Deferred.make<boolean>();

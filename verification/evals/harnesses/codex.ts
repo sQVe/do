@@ -50,9 +50,11 @@ export const readTrace = (lines: readonly string[]): Trace => {
     if (type === 'turn.completed') {
       trace.usage = usage ?? null;
 
-      if (trace.reply.trim().length > 0) {
-        trace.status = 'completed';
+      if (!trace.reply.trim()) {
+        return trace;
       }
+
+      trace.status = 'completed';
 
       continue;
     }

@@ -61,9 +61,10 @@ it.live('plans and replays another suite with transitive guidance in an isolated
     const { order, ...settings } = group.plan;
     const identity = { ...settings, cliVersion: 'offline' };
     const build = buildIdentity(group.base.hash, identity);
-    const assignments = order.map((side, index) => assign(root, index, side, { identity, build }));
     const { base, candidate, baseHash, candidateHash } = prepared.summary;
-    const plan = { version: 1, base, candidate, baseHash, candidateHash, assignments };
+    const run = { version: 2, runId: 'offline', base, candidate, baseHash, candidateHash };
+    const assignments = order.map((side, index) => assign(run, index, side, { identity, build }));
+    const plan = { ...run, assignments };
     yield* files.writeFileString(root + '/plan.json', JSON.stringify(plan));
     const decisions: Record<string, unknown> = {};
 
@@ -86,10 +87,13 @@ it.live('plans and replays another suite with transitive guidance in an isolated
     yield* files.writeFileString(root + '/reviews.json', JSON.stringify({ version: 1, decisions }));
     expect(yield* report(root, [suite])).toContain('(both pass)');
 
-    yield* files.writeFileString(
-      root + '/' + assign(root, 0, 'base', { identity, build }).id + '.json',
-      '{}',
-    );
+    const [first] = assignments;
+
+    if (!first) {
+      throw new Error('Missing first assignment');
+    }
+
+    yield* files.writeFileString(root + '/' + first.id + '.json', '{}');
 
     expect(yield* report(root, [suite])).toContain('0 comparable pairs');
   }).pipe(Effect.provide(NodeServices.layer)),
