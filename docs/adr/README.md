@@ -12,17 +12,20 @@ separate records, even when they arise in the same discussion.
 - [0003: Load guidance by task](./0003-load-guidance-by-task.md)
 - [0004: Choose a skill by the requested outcome](./0004-choose-a-skill-by-outcome.md)
 - [0005: Share principles when decisions must stay consistent](./0005-share-recurring-principles.md)
+- [0055: Keep one source for each piece of guidance](./0055-organize-guidance-by-role.md)
 
 ### Harnesses and orchestration
 
 - [0006: Keep skills independent of the harness](./0006-harness-neutral-skills.md)
 - [0007: Include built-in support for T3 Code](./0007-support-t3-code.md)
 - [0008: Leave orchestration to the harness or orchestrator](./0008-delegate-orchestration.md)
+- [0052: Leave personal preferences to the user](./0052-personal-preferences.md)
 
 ### Implementation
 
 - [0009: Look for a simpler solution before adding code](./0009-subtract-before-adding.md)
 - [0010: Keep a refactoring only when it improves understanding](./0010-justify-refactoring.md)
+- [0053: Follow the project's language conventions](./0053-project-language-conventions.md)
 
 ### Verification
 
@@ -38,6 +41,10 @@ separate records, even when they arise in the same discussion.
 - [0017: Use Stomme for the TypeScript installer](./0017-stomme-for-typescript.md)
 - [0018: Use Effect for installer I/O](./0018-effect-for-installer-io.md)
 - [0019: Name the installer `do-skills`](./0019-name-the-installer.md)
+- [0054: Install no global rules by default](./0054-no-global-rules.md)
+- [0056: Install explicitly from a local checkout](./0056-install-from-checkout.md)
+- [0057: Install self-contained skills](./0057-self-contained-skills.md)
+- [0058: Refuse installation conflicts](./0058-protect-user-files.md)
 
 ### Workflows
 
@@ -91,8 +98,8 @@ decision above if it has a lasting tradeoff.
 - **Routing.** Do descriptions alone work across harnesses in T3 Code? Compare them
   with one global routing sentence. Check where each task stops and what it writes,
   including follow-ups after compaction and questions that mention "full send".
-- **Organization.** Where should shared procedures and principles live so agents can
-  find them across harnesses?
+- **Installation.** Can each harness follow relative links from a skill to a playbook
+  and then to a principle after installation? Test with the checkout unavailable.
 - **Simplicity.** On tasks where agents previously added unnecessary code, does checking
   for a simpler solution first change what they ship?
 
