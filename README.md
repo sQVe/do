@@ -1,18 +1,17 @@
 # `sakto`
 
-A minimal set of skills for coding agents.
+A good coding agent knows when to stop.
 
-## The name
-
-*Sakto* (SAK-toh) is Tagalog for "exact", "just right" or "enough". It comes
-from the Spanish word *exacto*. The name fits because the agent does exactly
-what you ask, no more, and shows you that the result works.
+*Sakto* (SAK-toh) means "just right" in Tagalog. These skills help your coding
+agent take a task as far as you want it to go.
 
 ## How it works
 
-"Why does login fail?" ends with an explanation. "Fix login" ends with a verified
-fix in a pull request ready for review. If verification is incomplete, the agent
-opens a draft and explains what remains unverified. Ask explicitly to monitor CI or merge.
+Ask "Why does login fail?" and you get an explanation. Say "Fix login" and
+you get a pull request with a fix and proof that it works.
+
+If the agent can't verify the fix, it opens a draft and tells you what's
+missing. You decide whether it should monitor CI or merge.
 
 The skills are still in design. There is nothing to install yet.
 
