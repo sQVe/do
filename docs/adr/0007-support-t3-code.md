@@ -9,7 +9,7 @@ We run our agents through T3 Code, an orchestrator that connects multiple harnes
 
 ## Decision
 
-Ship guidance for using T3 Code with `do`. When T3 is available, use its native
+Ship guidance for using T3 Code with `sakto`. When T3 is available, use its native
 capabilities for work such as delegating a task or monitoring a PR.
 
 ## Consequences

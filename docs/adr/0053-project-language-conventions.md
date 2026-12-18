@@ -14,8 +14,8 @@ adopts. Where guidance is missing, check local configuration and nearby code.
 
 ## Consequences
 
-Projects can use `do` without adopting Stomme.
+Projects can use `sakto` without adopting Stomme.
 
 ## Alternatives considered
 
-Shipping language guides with `do` would duplicate rules that projects already maintain.
+Shipping language guides with `sakto` would duplicate rules that projects already maintain.

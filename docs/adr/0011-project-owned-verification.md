@@ -12,7 +12,7 @@ application.
 
 The project owns its verification instructions and scripts. Its journey index
 lists the goals it covers, what affects them and how to check them.
-Include indirect effects through shared code. `do` helps agents find, create and use
+Include indirect effects through shared code. `sakto` helps agents find, create and use
 this guidance.
 
 ## Consequences
@@ -22,5 +22,5 @@ both the hosted app and its offline version.
 
 ## Alternatives considered
 
-Keeping project instructions in `do` would separate them from the code changes that can
+Keeping project instructions in `sakto` would separate them from the code changes that can
 break them.

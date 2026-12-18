@@ -1,20 +1,21 @@
-# ADR 0019: Name the installer `do-skills`
+# ADR 0019: Name the installer `sakto`
 
-**Date**: 2026-12-17\
+**Date**: 2026-12-18\
 **Status**: Accepted
 
 ## Context
 
-Bash and Zsh treat `do` as a shell keyword and reject `do install`.
+The old name `do` was hard to search for. Bash and Zsh also treat `do` as a
+shell keyword, so users could not run `do install`.
 
 ## Decision
 
-Name the installer executable `do-skills`. Keep `do` as the project name.
+Use `sakto` for both the project and the installer executable.
 
 ## Consequences
 
-Users have a separate command to remember, but its name tells them what it manages.
+Users can run `sakto install` in Bash and Zsh without a shell keyword conflict.
 
 ## Alternatives considered
 
-`do-cli` also avoids the keyword, but gives no hint that the command manages skills.
+Adding a suffix to the command would leave users with two names to remember.

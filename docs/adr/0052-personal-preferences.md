@@ -14,7 +14,7 @@ Users can share those settings across machines through their dotfiles.
 
 ## Consequences
 
-Installing `do` leaves these choices intact.
+Installing `sakto` leaves these choices intact.
 
 ## Alternatives considered
 

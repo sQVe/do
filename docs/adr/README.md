@@ -41,7 +41,7 @@ separate records, even when they arise in the same discussion.
 - [0017: Use Stomme for the TypeScript installer](./0017-stomme-for-typescript.md)
 - [0018: Use Effect for installer I/O](./0018-effect-for-installer-io.md)
 - [0059: Plan installer changes in plain TypeScript](./0059-plan-installer-changes.md)
-- [0019: Name the installer `do-skills`](./0019-name-the-installer.md)
+- [0019: Name the installer `sakto`](./0019-name-the-installer.md)
 - [0054: Install no global rules by default](./0054-no-global-rules.md)
 - [0056: Install explicitly from a local checkout](./0056-install-from-checkout.md)
 - [0057: Install self-contained skills](./0057-self-contained-skills.md)
@@ -103,7 +103,7 @@ We ran each routing case once per configuration. Pi was unavailable.
   after compaction. Check actual writes and stopping points in a disposable repository,
   including when the user asks what "full send" means.
 - **Installation.** Can each harness, including Pi, follow nested links in skills
-  installed by `do-skills` with the checkout unavailable?
+  installed by `sakto` with the checkout unavailable?
 - **Simplicity.** Replay real tasks where agents added unnecessary code. Does the
   guidance reduce unnecessary additions while preserving the required behavior?
 
