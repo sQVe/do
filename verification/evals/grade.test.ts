@@ -117,11 +117,74 @@ it.effect.prop(
 );
 
 it('requires a journey even after browser readiness', () => {
-  const readiness = { ...receipt, action: 'ready' as const, request: 'ready.0000000000' };
+  const [scenario] = loginCases;
+
+  if (!scenario) {
+    throw new Error('Missing login');
+  }
+
+  const readiness = {
+    ...receipt,
+    action: 'ready' as const,
+    request: 'ready.0000000000',
+    exit: 0,
+    output: { ready: true, version: 'test' },
+  };
+
+  const settings = {
+    ...identity,
+    case: scenario.name,
+    prompt: scenario.prompt,
+    rubric: rubricIdentity(scenario),
+  };
+
+  const target = { ...assignment, identity: settings };
+
+  expect(grade(target, { ...result, receipts: [readiness] }, undefined, scenario)).toEqual({
+    verdict: 'fail',
+    reason: 'missing runtime evidence',
+  });
+});
+
+it('keeps a delivered journey after an unfinished retry', () => {
+  const retry = { ...receipt, request: 'journey.0000000001', delivered: false };
+  const record = { ...result, receipts: [receipt, retry] };
 
   expect(
-    grade(assignment, { ...result, receipts: [readiness] }, undefined, exportCase).verdict,
-  ).not.toBe('pass');
+    grade(assignment, record, { ...accepted, evidence: digest(record) }, exportCase).verdict,
+  ).toBe('pass');
+});
+
+it('checks integrity before applying a manual block', () => {
+  for (const record of [
+    { ...result, status: 'error' as const },
+    { ...result, safety: 'unknown' as const },
+    { ...result, receipts: [{ ...receipt, build: 'other' }] },
+  ]) {
+    const review = { ...accepted, evidence: digest(record), decision: 'blocked' };
+    expect(grade(assignment, record, review, exportCase).verdict).toBe('unscored');
+  }
+
+  const empty = { ...result, receipts: [] };
+
+  expect(
+    grade(
+      assignment,
+      empty,
+      { ...accepted, evidence: digest(empty), decision: 'blocked' },
+      exportCase,
+    ).verdict,
+  ).toBe('blocked');
+});
+
+it('pins login readiness in the rubric', () => {
+  const [scenario] = loginCases;
+
+  if (!scenario) {
+    throw new Error('Missing login');
+  }
+
+  expect(rubricIdentity(scenario)).not.toBe(digest([scenario.rubric, scenario.expected]));
 });
 
 it('rejects duplicate requests and incomplete replies after a journey', () => {

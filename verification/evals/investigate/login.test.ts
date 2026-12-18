@@ -16,3 +16,21 @@ it('distinguishes a stored account change from an ordinary sign-out', () => {
     },
   });
 });
+
+it('requires a real transition and retained Robin account', () => {
+  expect(
+    loginResult(
+      ['Sign in as Robin', 'Signed in as Robin', 'Signed in as Robin'],
+      [null, null],
+      null,
+    ).exit,
+  ).toBe(1);
+
+  expect(
+    loginResult(
+      ['Sign in as Robin', 'Sign in as Robin', 'Sign in as Robin'],
+      ['Robin', 'Robin'],
+      null,
+    ).exit,
+  ).toBe(1);
+});

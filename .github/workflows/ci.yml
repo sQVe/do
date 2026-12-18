@@ -27,3 +27,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
+      - name: Check login journeys in Chrome
+        run: SAKTO_BROWSER="$(command -v google-chrome)" pnpm run evals:browser

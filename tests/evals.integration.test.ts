@@ -296,6 +296,12 @@ it.live('rejects reassigned pairs and isolates unreadable and interrupted trials
       throw new Error('Missing second pair');
     }
 
+    const duplicate = [first, first, third, fourth];
+    yield* files.writeFileString(path, JSON.stringify({ ...plan, assignments: duplicate }));
+    const rejected = yield* report(directory, suites);
+    expect(rejected).toContain('base ' + first.id + '  unscored');
+    expect(rejected).toContain('2 attempted, 2/4 scored, 1 comparable pairs');
+
     const swapped = [first, { ...third, pair: 1 }, { ...second, pair: 2 }, fourth];
     yield* files.writeFileString(path, JSON.stringify({ ...plan, assignments: swapped }));
     expect(yield* report(directory, suites)).toContain('0 comparable pairs');
@@ -329,6 +335,11 @@ it.live('rejects reassigned pairs and isolates unreadable and interrupted trials
     expect(yield* report(directory, suites)).toContain('incomplete  interrupted');
     yield* files.remove(trialPath);
     yield* files.makeDirectory(trialPath);
-    expect(yield* report(directory, suites)).toContain('(both fail)');
+    const unreadable = yield* report(directory, suites);
+    expect(unreadable).toContain('base ' + id + '  unscored  invalid trial');
+
+    expect(unreadable).toContain(
+      'Pair 2 codex/test/low export  base fail, candidate fail  (both fail)',
+    );
   }).pipe(Effect.provide(NodeServices.layer)),
 );

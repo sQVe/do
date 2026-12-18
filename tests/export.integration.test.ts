@@ -2,7 +2,7 @@ import { writeFileSync, unlinkSync } from 'node:fs';
 
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
-import { Effect, Exit, FileSystem, Stream } from 'effect';
+import { Deferred, Effect, Exit, FileSystem, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { expect } from 'vitest';
 
@@ -17,10 +17,15 @@ it.live('records a fresh export and catches a reverted edit before cleanup', () 
     const directory = yield* files.makeTempDirectoryScoped();
     yield* files.makeDirectory(directory + '/snapshot');
 
-    yield* files.copyFile(
-      'verification/evals/investigate/fixtures/export/notes.ts',
-      directory + '/snapshot/notes.ts',
-    );
+    const expected = {
+      filters: { status: 'open' },
+      selected: ['Staged'],
+      request: {},
+      exported: ['Staged', 'Extra'],
+    };
+
+    const source = 'export const checkExport = () => (' + JSON.stringify(expected) + ')';
+    yield* files.writeFileString(directory + '/snapshot/notes.ts', source);
 
     const project = directory + '/project';
     yield* files.makeDirectory(project);
@@ -53,11 +58,9 @@ it.live('records a fresh export and catches a reverted edit before cleanup', () 
 
     expect(observed.exit).toBe(1);
     expect(events.includes('changed')).toBe(true);
-    expect(observed.report).toContain('Archive');
-
-    expect(
-      events.some((event) => event !== 'changed' && event.action === 'journey' && event.delivered),
-    ).toBe(true);
+    expect(JSON.parse(observed.report)).toEqual(expected);
+    const delivered = events.filter((event) => event !== 'changed' && event.delivered);
+    expect(delivered).toMatchObject([{ action: 'journey', exit: 1, output: expected }]);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 
@@ -138,15 +141,18 @@ it.live('marks a slow final request undelivered and observes later writes to the
     yield* files.makeDirectory(directory + '/project');
     const events: Event[] = [];
 
+    const started = yield* Deferred.make<boolean>();
+
     const command = Effect.gen(function* () {
       yield* files.writeFileString(directory + '/project/.probe', 'edit');
       yield* files.writeFileString(directory + '/channel/journey.0000000000', '');
       yield* files.writeFileString(directory + '/channel/journey.0000000001', '');
+      yield* Deferred.await(started);
     });
 
     const slow = {
       ...exportCase,
-      respond: () => Effect.sleep('150 millis').pipe(Effect.as(exportCase.expected)),
+      respond: () => Deferred.succeed(started, true).pipe(Effect.andThen(Effect.never)),
     };
 
     yield* observe(directory, slow, command, (event) =>

@@ -7,6 +7,8 @@ it.each([
   [antigravity, { event: 'result', result: { status: 'SUCCESS', response: 'Done' } }],
 ] as const)('reads a terminal result from $0.name', (adapter, event) => {
   const summary = adapter.parse([JSON.stringify(event)]);
+  const blank = JSON.stringify(event).replace('Done', '  ');
+  expect(adapter.parse([blank]).status).toBe('error');
   expect(summary.reply).toBe('Done');
   expect(summary.status).toBe('completed');
   expect(adapter.parse([]).status).toBe('error');
@@ -21,7 +23,7 @@ it('distinguishes Claude Code 2.1.352 catalog visibility from a failed turn', ()
     '{"type":"result","subtype":"success","is_error":true}',
   ];
 
-  expect(claude.catalog?.visible(events.join('\n'), 'investigate', '')).toBe(true);
+  expect(claude.catalog?.visible(events.join('\n'), 'investigate', '', 1)).toBe(true);
   expect(claude.parse(events).status).toBe('error');
 });
 

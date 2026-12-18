@@ -143,6 +143,9 @@ importers:
       knip:
         specifier: 6.49.0
         version: 6.49.0(@clack/prompts@1.9.0)
+      mdast-util-from-markdown:
+        specifier: 2.1.0
+        version: 2.1.0
       playwright-core:
         specifier: 1.65.2
         version: 1.65.2

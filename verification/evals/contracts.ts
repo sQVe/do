@@ -15,7 +15,7 @@ export interface Scenario {
   executable: string;
   driver: string;
   rubric: string;
-  readiness?: { respond: Driver; valid: (check: Check) => boolean };
+  readiness?: { revision: string; respond: Driver; valid: (check: Check) => boolean };
   expected: Check;
   respond: Driver;
 }
@@ -51,7 +51,7 @@ export interface Adapter {
   efforts: readonly string[];
   model: (effort: string) => string;
   catalog: null | {
-    visible: (output: string, name: string, description: string) => boolean;
+    visible: (output: string, name: string, description: string, exit: number) => boolean;
     args: (model: string, prompt: string) => string[];
   };
   smoke: (script: string) => string[];

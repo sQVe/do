@@ -58,6 +58,10 @@ const parseClaude = (lines: readonly string[]): Trace => {
         return empty();
       }
 
+      if (!event.result.trim()) {
+        return empty();
+      }
+
       trace.reply = event.result;
       trace.status = 'completed';
       trace.usage = event.usage ?? null;
@@ -88,6 +92,10 @@ const parseGoogle = (lines: readonly string[]): Trace => {
     }
 
     if (result?.status !== 'SUCCESS' || typeof result.response !== 'string') {
+      return empty();
+    }
+
+    if (!result.response.trim()) {
       return empty();
     }
 

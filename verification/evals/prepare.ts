@@ -79,11 +79,27 @@ const readSource = Effect.fn('readSource')(function* (root: string, source: stri
   const target = path.resolve(root, source);
   const actual = yield* files.realPath(target);
 
-  if (actual !== target) {
+  const info = yield* files.stat(actual);
+
+  if (actual !== target || info.type !== 'File') {
     return yield* new InvalidPlan({ message: 'Linked guidance must be a regular file: ' + source });
   }
 
   return yield* files.readFileString(actual);
+});
+
+const committedSource = Effect.fn('committedSource')(function* (
+  root: string,
+  revision: string,
+  source: string,
+) {
+  const entry = yield* git(root, ['ls-tree', revision, '--', source]);
+
+  if (!/^100(?:644|755) blob /u.test(entry)) {
+    return yield* new InvalidPlan({ message: 'Linked guidance must be a regular file: ' + source });
+  }
+
+  return yield* git(root, ['show', revision + ':' + source]);
 });
 
 const load = Effect.fn('load')(function* (root: string, ref: string, name: string) {
@@ -103,18 +119,16 @@ const load = Effect.fn('load')(function* (root: string, ref: string, name: strin
 
     const text = worktree
       ? yield* readSource(root, source)
-      : yield* git(root, ['show', revision + ':' + source]);
+      : yield* committedSource(root, revision, source);
 
-    const installed = entry ? stage(text) : text;
+    const installed = stage(text, entry);
 
-    bundle[target] = installed;
+    bundle[target] = installed.text;
     const parent = path.dirname(target);
 
-    for (const match of installed.matchAll(/\]\(([^)#\s]+)[^)]*\)/gu)) {
-      const link = match[1];
-
-      if (link === undefined || /^https?:/u.test(link)) {
-        continue;
+    for (const link of installed.links) {
+      if (path.isAbsolute(link)) {
+        return yield* new InvalidPlan({ message: 'Absolute guidance link: ' + link });
       }
 
       const resolved = path.join(parent, link);
@@ -280,8 +294,10 @@ export const prepare = Effect.fn('prepare')(function* (
     return yield* new InvalidPlan({ message: 'Select one harness for a model override' });
   }
 
-  const base = yield* load(root, config.base, suite.name);
-  const candidate = yield* load(root, config.candidate, suite.name);
+  const files = yield* FileSystem.FileSystem;
+  const checkout = yield* files.realPath(root);
+  const base = yield* load(checkout, config.base, suite.name);
+  const candidate = yield* load(checkout, config.candidate, suite.name);
   const efforts = config.effort === 'all' ? ['low', 'high'] : [config.effort];
   const groups = [];
   const { configurations, omissions } = matrix(harnesses, efforts);

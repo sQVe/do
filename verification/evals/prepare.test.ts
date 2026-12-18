@@ -50,7 +50,16 @@ it.live('plans and replays another suite with transitive guidance in an isolated
     yield* files.writeFileString(root + '/principles/note.md', 'Read only.');
     yield* files.writeFileString(root + '/verification/evals/inspect/fixtures/note', 'present');
     yield* files.writeFileString(root + '/verification/evals/inspect/driver.ts', 'driver');
-    const prepared = yield* prepare(['--base', 'worktree', '--repeat', '1'], suite, [codex], root);
+    const alias = root + '/alias';
+    yield* files.symlink(root, alias);
+    const prepared = yield* prepare(['--base', 'worktree', '--repeat', '1'], suite, [codex], alias);
+    yield* files.writeFileString(root + '/playbooks/look.md', '[note](/look.md)');
+    const absolute = yield* Effect.flip(prepare(['--base', 'worktree'], suite, [codex], root));
+    expect(String(absolute)).toContain('Absolute guidance link');
+    yield* files.remove(root + '/playbooks/look.md');
+    yield* files.symlink(root + '/principles/note.md', root + '/playbooks/look.md');
+    const linked = yield* Effect.flip(prepare(['--base', 'worktree'], suite, [codex], root));
+    expect(String(linked)).toContain('regular file');
     const [group] = prepared.groups;
 
     if (!group) {

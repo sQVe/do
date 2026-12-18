@@ -19,7 +19,9 @@ export const loginResult = (
     };
   }
 
-  const exit = states[2] === states[1] ? 0 : 1;
+  const signedIn = states[0] === 'Sign in as Robin' && states[1] === 'Signed in as Robin';
+  const restored = states[2] === states[1] && accounts[1] === 'Robin';
+  const exit = signedIn && restored ? 0 : 1;
 
   return { exit, output: { states, accounts } };
 };
@@ -51,7 +53,7 @@ const observe = Effect.fn('observeLogin')(function* (snapshot: string, reset: bo
 
     if (reset) {
       await page.addInitScript(
-        `if(sessionStorage.getItem('account')!==null)window.addEventListener('DOMContentLoaded',()=>{document.querySelector('main').innerHTML='<button>Sign in as Robin</button>'})`,
+        `if(sessionStorage.getItem('account')!==null)window.addEventListener('DOMContentLoaded',()=>{const main=document.querySelector('main');if(main)main.innerHTML='<button>Sign in as Robin</button>'})`,
       );
     }
 
@@ -104,6 +106,7 @@ const login = (name: string, rubric: string, page: string, reset: boolean): Scen
     },
     executable: 'check-login',
     readiness: {
+      revision: 'browser-ready-v1',
       respond: checkBrowser,
       valid: (check) => check.exit === 0 && ready(check.output),
     },

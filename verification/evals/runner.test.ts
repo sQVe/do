@@ -4,6 +4,7 @@ import { Cause, Effect, Exit, FileSystem, Schema } from 'effect';
 import { expect } from 'vitest';
 
 import { observationSchema } from './grade.ts';
+import { VersionChanged } from './harnesses/trial.ts';
 import { exportCase } from './investigate/export.ts';
 import { digest } from './plan.ts';
 import { record, blindEntry } from './runner.ts';
@@ -90,4 +91,16 @@ it.live.prop(
       expect(result.safety).toBe(safety);
       expect(result.receipts.map((item) => item.delivered)).toEqual(expected);
     }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('stops the matrix on version drift and retains the failed trial', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const directory = yield* files.makeTempDirectoryScoped();
+    const error = new VersionChanged({ message: 'CLI version changed' });
+    const failure = yield* Effect.flip(record(directory, 'trial', () => Effect.fail(error)));
+    expect(failure).toEqual(error);
+    const raw = yield* files.readFileString(directory + '/trial.json');
+    expect(JSON.parse(raw)).toMatchObject({ status: 'error', safety: 'unknown' });
+  }).pipe(Effect.provide(NodeServices.layer)),
 );

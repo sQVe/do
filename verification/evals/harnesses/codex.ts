@@ -69,6 +69,8 @@ export const readTrace = (lines: readonly string[]): Trace => {
   return trace;
 };
 
+const toolPath = '/tools:/run/current-system/sw/bin:/usr/bin:/bin';
+
 export const codex: Adapter = {
   name: 'codex',
   binary: 'codex',
@@ -78,7 +80,8 @@ export const codex: Adapter = {
   mount: '.agents/skills',
   model: () => 'gpt-6-luna',
   catalog: {
-    visible: (output, name, description) => output.includes(name + ': ' + description),
+    visible: (output, name, description, exit) =>
+      exit === 0 && output.includes(name + ': ' + description),
     args: (model, prompt) => [
       'codex',
       '--disable',
@@ -96,6 +99,9 @@ export const codex: Adapter = {
     '-c',
     'sandbox_mode="workspace-write"',
     '--',
+    'env',
+    '-i',
+    'PATH=' + toolPath,
     'sh',
     '-c',
     script,
@@ -113,6 +119,8 @@ export const codex: Adapter = {
     'workspace-write',
     '-c',
     'shell_environment_policy.inherit="none"',
+    '-c',
+    'shell_environment_policy.set.PATH="' + toolPath + '"',
     '-m',
     model,
     '-c',

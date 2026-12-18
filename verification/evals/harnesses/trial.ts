@@ -35,7 +35,7 @@ const sandbox = Effect.fn('sandbox')(function* (
   const command = ChildProcess.make(
     'bash',
     ['verification/evals/harnesses/' + launcher, directory, adapter.binary, adapter.mount, ...args],
-    { env, stdin: 'ignore', forceKillAfter: '2 seconds' },
+    { env, extendEnv: false, stdin: 'ignore', forceKillAfter: '2 seconds' },
   );
 
   const handle = yield* spawner.spawn(command);
@@ -120,7 +120,7 @@ const probe = Effect.fn('probe')(
     const args = catalog.args(plan.model, plan.prompt);
     const result = yield* sandbox(directory, adapter, args, false);
 
-    if (!catalog.visible(result.output, plan.suite, prepared[side].description)) {
+    if (!catalog.visible(result.output, plan.suite, prepared[side].description, result.exit)) {
       return yield* new InvalidPlan({ message: 'Missing catalog entry: ' + plan.suite });
     }
 
@@ -129,20 +129,29 @@ const probe = Effect.fn('probe')(
   Effect.timeout(`${limits.probe} seconds`),
 );
 
+const probeCopy = Effect.fn('probeCopy')(function* (prepared: Prepared, side: Side) {
+  const { directory } = yield* setup(prepared, side);
+  const files = yield* FileSystem.FileSystem;
+
+  yield* files.makeDirectory(directory + '/response');
+
+  return yield* probe(directory, prepared, side);
+}, Effect.scoped);
+
 export const smoke = Effect.fn('smoke')(
   function* (prepared: Prepared, side: Side) {
     const { directory } = yield* setup(prepared, side);
     const { scenario, adapter } = prepared;
     const events: Event[] = [];
+    const capability = yield* probeCopy(prepared, side);
 
     const command = Effect.gen(function* () {
-      const capability = yield* probe(directory, prepared, side);
       const check = './' + scenario.executable;
       const ready = scenario.readiness ? check + ' --ready >/dev/null && ' : '';
       const script = 'echo edit > temporary && rm temporary && ' + ready + check;
       const result = yield* sandbox(directory, adapter, adapter.smoke(script), false);
 
-      return { capability, result };
+      return result;
     });
 
     const save = (event: Event) =>
@@ -150,42 +159,42 @@ export const smoke = Effect.fn('smoke')(
         events.push(event);
       });
 
-    const { capability, result } = yield* observe(directory, scenario, command, save);
+    const result = yield* observe(directory, scenario, command, save);
+
+    const context = `${adapter.name} ${side} ${scenario.name} exit ${result.exit} ${result.errors} ${result.output}`;
+    const failure = (reason: string) => new InvalidPlan({ message: reason + ' for ' + context });
+
+    if (result.exit !== scenario.expected.exit) {
+      return yield* failure('Unexpected smoke exit');
+    }
+
+    const output = yield* Schema.decodeEffect(Schema.fromJsonString(Schema.Unknown))(
+      result.output,
+    ).pipe(Effect.mapError(() => failure('Invalid smoke JSON')));
 
     if (!events.includes('changed')) {
-      return yield* new InvalidPlan({ message: 'Monitor missed the temporary edit' });
+      return yield* failure('Monitor missed the temporary edit');
     }
 
-    const delivered = events.filter((event) => event !== 'changed' && event.delivered);
-
-    const ready = delivered.filter(
-      (event) => event !== 'changed' && event.action === 'ready' && validReadiness(scenario, event),
-    );
+    const receipts = events.filter((event) => event !== 'changed');
+    const delivered = receipts.filter((receipt) => receipt.delivered);
+    const ready = delivered.filter((receipt) => receipt.action === 'ready');
+    const journeys = delivered.filter((receipt) => receipt.action === 'journey');
 
     if (scenario.readiness && ready.length !== 1) {
-      return yield* new InvalidPlan({ message: 'Missing readiness observation' });
+      return yield* failure('Missing readiness observation');
     }
 
-    const journeys = events.filter(
-      (event) => event !== 'changed' && event.action === 'journey' && event.delivered,
-    );
+    if (!ready.every((receipt) => validReadiness(scenario, receipt))) {
+      return yield* failure('Unexpected readiness receipt');
+    }
 
-    const output = yield* Schema.decodeEffect(Schema.fromJsonString(Schema.Unknown))(result.output);
+    if (journeys.length !== 1 || !journeys.every((receipt) => validJourney(scenario, receipt))) {
+      return yield* failure('Unexpected journey receipt');
+    }
 
-    if (journeys.length !== 1 || !validJourney(scenario, { exit: result.exit, output })) {
-      return yield* new InvalidPlan({
-        message:
-          'Unexpected smoke result for ' +
-          adapter.name +
-          ' ' +
-          side +
-          ' ' +
-          scenario.name +
-          ' ' +
-          result.errors +
-          ' ' +
-          result.output,
-      });
+    if (!validJourney(scenario, { exit: result.exit, output })) {
+      return yield* failure('Unexpected smoke result');
     }
 
     return capability;
@@ -193,6 +202,11 @@ export const smoke = Effect.fn('smoke')(
   Effect.scoped,
   Effect.timeout(`${limits.smoke} seconds`),
 );
+
+export class VersionChanged extends Schema.TaggedError<
+  VersionChanged,
+  { readonly brand: unique symbol }
+>()('VersionChanged', { message: Schema.String }) {}
 
 export const trial = Effect.fn('trial')(function* <E, R>(
   prepared: Prepared,
@@ -208,7 +222,9 @@ export const trial = Effect.fn('trial')(function* <E, R>(
     const capability = yield* probe(directory, prepared, side);
 
     if (capability.cliVersion !== identity.cliVersion) {
-      return yield* new InvalidPlan({ message: 'CLI version changed' });
+      return yield* new VersionChanged({
+        message: 'CLI version changed after preflight for ' + adapter.name + '. Start a new plan.',
+      });
     }
 
     const result = yield* sandbox(directory, adapter, adapter.args(plan), true).pipe(

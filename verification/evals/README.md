@@ -26,6 +26,7 @@ Smoke requires Linux, Bash, Bubblewrap (`bwrap` on PATH), user namespaces and th
 login, set `SAKTO_BROWSER` to an absolute Chromium executable path.
 
 ```sh
+SAKTO_BROWSER="$(command -v chromium)" pnpm run evals:browser
 SAKTO_BROWSER="$(command -v chromium)" pnpm run evals smoke investigate --case all --harness all
 ```
 
@@ -68,6 +69,8 @@ For older evidence, use the [maintainer archive](../README.md). Extract the matc
 in a fresh directory, install with `pnpm install --frozen-lockfile --ignore-scripts` and run
 `pnpm run evals grade /absolute/path/to/evidence` there. Use the `befcf1d` reader for unversioned
 plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with version 1 trial records.
+Use the `f2a511b` reader for login plans saved before readiness revisions. Bump the case's readiness
+revision whenever its acceptance rules change. Export plans keep their original hashes.
 
 1. Save the private evidence directory outside Git before temporary storage expires. Give the
    reviewer only `blind.json`. Keep the plan and revision order hidden.
@@ -91,6 +94,8 @@ plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with vers
 3. Run `pnpm run evals grade /path/to/evidence`. Replay leaves the saved files unchanged. Keep
    previous decisions when revising a review. A loss means only the base passed.
 
-Project writes block a trial even if undone. Timeouts and missing trials are incomplete. Broken runs
-and mismatched evidence are unscored. A completed answer without a journey fails. Catalog
-visibility, activation and guidance reads are separate. Treat absent telemetry as unknown.
+Live sandboxes mount the project read-only. Offline smoke uses a writable copy to check that the
+monitor catches a temporary edit. Observed writes block a trial even if undone. Timeouts and missing
+trials are incomplete. Broken runs and mismatched evidence are unscored. A completed answer without
+a journey fails. Catalog visibility, activation and guidance reads are separate. Treat absent
+telemetry as unknown.

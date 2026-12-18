@@ -9,7 +9,9 @@ unset SAKTO_BINARY
 test -x "$binary"
 mkdir -p "$trial/channel/response"
 network=
+project=--ro-bind
 if [[ -n "${SAKTO_OFFLINE:-}" ]]; then
+  project=--bind
   network=--unshare-net
   unset SAKTO_OFFLINE
 fi
@@ -21,7 +23,7 @@ exec bwrap --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --new-ses
  --dev /dev --proc /proc --tmpfs /tmp --tmpfs /home --dir /home/runner \
  --ro-bind "$(command -v bwrap)" /tools/bwrap --ro-bind "$binary" "/tools/$tool" \
  --ro-bind "$trial/skills" "/home/runner/$mount" ${network:+"$network"} \
- --bind "$trial/project" /project --bind "$trial/channel" /tmp/check \
+ "$project" "$trial/project" /project --bind "$trial/channel" /tmp/check \
  --ro-bind "$trial/response" /tmp/check/response \
  --setenv HOME /home/runner --setenv SHELL /bin/sh \
  --setenv PATH /tools:/run/current-system/sw/bin:/usr/bin:/bin \

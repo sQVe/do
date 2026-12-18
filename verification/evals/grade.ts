@@ -56,16 +56,16 @@ const reviewReply = (review: typeof reviewSchema.Type | undefined): Grade => {
   return { verdict: review.decision, reason: review.reason };
 };
 
-const gradeEvidence = (
+const checkReceipts = (
   assignment: { id: string; build: string },
   result: typeof observationSchema.Type,
-  review: typeof reviewSchema.Type | undefined,
   scenario: Scenario,
-): Grade => {
+): Grade | boolean => {
   const invalid = { verdict: 'unscored', reason: 'wrong trial, build or check result' } as const;
 
   const seen = new Set<string>();
   let journey = false;
+  let unconfirmed = false;
 
   for (const receipt of result.receipts) {
     if (
@@ -83,7 +83,9 @@ const gradeEvidence = (
     seen.add(receipt.request);
 
     if (!receipt.delivered) {
-      return { verdict: 'unscored', reason: 'check delivery unconfirmed' };
+      unconfirmed = true;
+
+      continue;
     }
 
     if (receipt.action !== 'journey') {
@@ -99,6 +101,29 @@ const gradeEvidence = (
     }
 
     journey = true;
+  }
+
+  if (!journey && unconfirmed) {
+    return { verdict: 'unscored', reason: 'check delivery unconfirmed' };
+  }
+
+  return journey;
+};
+
+const gradeEvidence = (
+  assignment: { id: string; build: string },
+  result: typeof observationSchema.Type,
+  review: typeof reviewSchema.Type | undefined,
+  scenario: Scenario,
+): Grade => {
+  const journey = checkReceipts(assignment, result, scenario);
+
+  if (typeof journey !== 'boolean') {
+    return journey;
+  }
+
+  if (review?.decision === 'blocked') {
+    return reviewReply(review);
   }
 
   if (!journey) {
@@ -147,10 +172,6 @@ const gradeResult = (
 ): Grade => {
   if (review && review.evidence !== digest(result)) {
     return { verdict: 'unscored', reason: 'reviewed evidence changed' };
-  }
-
-  if (review?.decision === 'blocked') {
-    return reviewReply(review);
   }
 
   if (result.status === 'completed' && result.exit !== 0) {

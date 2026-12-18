@@ -24,13 +24,13 @@ it('stages both links without changing example text', () => {
   const source =
     '[diagnosis](../../playbooks/diagnose.md) [verify](../../playbooks/verify.md) ../../playbooks/';
 
-  expect(stage(source)).toBe(
+  expect(stage(source).text).toBe(
     '[diagnosis](playbooks/diagnose.md) [verify](playbooks/verify.md) ../../playbooks/',
   );
 });
 
 it('stages shared principles in other suites', () => {
-  expect(stage('[guard](../../principles/guard.md)')).toBe('[guard](principles/guard.md)');
+  expect(stage('[guard](../../principles/guard.md)').text).toBe('[guard](principles/guard.md)');
 });
 
 it('uses stable key ordering even for canonically equivalent Unicode names', () => {
@@ -53,3 +53,9 @@ it.live('allows a full driver request within the client wait and both checks wit
     );
   }).pipe(Effect.provide(NodeServices.layer)),
 );
+
+it('rewrites reference definitions and preserves examples', () => {
+  const example = '```md\n[demo](../../playbooks/example.md)\n```\n';
+  const source = example + '[guide][ref]\n\n[ref]: ../../playbooks/look.md';
+  expect(stage(source).text).toBe(example + '[guide][ref]\n\n[ref]: playbooks/look.md');
+});

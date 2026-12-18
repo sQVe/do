@@ -244,6 +244,21 @@ const assessPair = Effect.fn('assessPair')(function* (
     matched !== undefined && valid && matchPair(matched.base, matched.candidate);
 
   const rows: string[] = [];
+
+  if (!comparableIdentity) {
+    for (const assignment of pair) {
+      rows.push(`${assignment.side} ${assignment.id}  unscored  invalid assignment`);
+    }
+
+    const reason = matched
+      ? 'Unscored pair ' + String(number) + ' mismatched identities'
+      : 'Incomplete pair ' + String(number);
+
+    rows.push(reason);
+
+    return { rows, attempted: 0, scored: 0, comparable: false };
+  }
+
   const values = new Map<Assignment['side'], Verdict>();
   let attempted = 0;
   let scored = 0;
@@ -255,7 +270,7 @@ const assessPair = Effect.fn('assessPair')(function* (
       attempted++;
     }
 
-    if (comparableIdentity && isScored(outcome.verdict)) {
+    if (isScored(outcome.verdict)) {
       scored++;
     }
 
@@ -266,14 +281,8 @@ const assessPair = Effect.fn('assessPair')(function* (
   const base = values.get('base');
   const candidate = values.get('candidate');
 
-  if (!matched || !base || !candidate) {
+  if (!base || !candidate) {
     rows.push('Incomplete pair ' + String(number));
-
-    return { rows, attempted, scored, comparable: false };
-  }
-
-  if (!comparableIdentity) {
-    rows.push('Unscored pair ' + String(number) + ' mismatched identities');
 
     return { rows, attempted, scored, comparable: false };
   }

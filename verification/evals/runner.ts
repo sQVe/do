@@ -4,7 +4,7 @@ import { SecureRandom } from 'effect/crypto';
 import type { Scenario } from './contracts.ts';
 import type { Event } from './controller.ts';
 import { observationSchema } from './grade.ts';
-import { smoke, trial } from './harnesses/trial.ts';
+import { smoke, trial, VersionChanged } from './harnesses/trial.ts';
 import { digest, assign, buildIdentity, InvalidPlan, planSchema } from './plan.ts';
 import type { Assignment } from './plan.ts';
 import type { Prepared, Selection } from './prepare.ts';
@@ -97,7 +97,17 @@ export const record = Effect.fn('record')(function* <E, R>(
 
       return persist({ status, reply: '' });
     }),
-    Effect.orElseSucceed(() => ({ status: 'error' as const, reply: '' })),
+    Effect.catch((error) => {
+      if (error instanceof VersionChanged) {
+        return Effect.fail(error);
+      }
+
+      const category = error instanceof Error ? error.name : 'Trial failure';
+
+      return Console.error('Trial', id, category).pipe(
+        Effect.as({ status: 'error' as const, reply: '' }),
+      );
+    }),
   );
 
   yield* persist(result);
