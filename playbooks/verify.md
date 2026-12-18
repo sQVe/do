@@ -1,18 +1,18 @@
 # Verify an outcome
 
-1. State what the user should observe, from which starting state and under which conditions. Find
-   the matching journey in `verification/README.md`. If it is missing, use existing tests and
-   documented commands that exercise the outcome.
-2. Choose the cheapest reliable check, including the cost of interpreting each run. At equal cost,
-   prefer an automatic comparison. Check that the build and environment match the claim.
-3. Inspect the check, setup and cleanup before running them. Only steps known to be read-only can
-   run directly against the target. If a step might change state, use an isolated instance and
-   disposable data. If you cannot isolate it, skip it and report the gap.
-4. Exercise the outcome and inspect the evidence. Compare the observed result with the expected one.
-   A setup failure or a check on a different platform leaves the requested outcome unverified. If a
-   verdict contradicts the observations, resolve the discrepancy or report it as a gap.
-5. Preserve evidence with the tested revision. For visible results, capture, inspect and show the
-   relevant screenshot or interaction recording when available. Clean up only what this run created,
-   even if a check failed. Check that the evidence remains readable.
-6. Return the result and supporting observations. For a failure, identify the first mismatch. For a
-   gap, say what remains unverified and why. Limit the conclusion to what the check covered.
+1. Name the starting state, conditions and expected result. Find the journey in
+   `verification/README.md`. Otherwise use existing tests and documented commands.
+2. Choose the cheapest reliable check, including interpretation time. At equal cost, prefer an
+   automatic comparison. Confirm the build and environment match the request.
+3. Inspect setup, the check and cleanup. Only steps known to be read-only may run on the target. If
+   a step might change state, use an isolated instance and disposable data. Even opening a draft can
+   trigger a save. If isolation is unavailable, skip that step and report the gap.
+4. Observe the outcome directly. Resolve any conflict between the verdict and the observations or
+   report the result as unverified. A setup failure or the wrong platform leaves a gap.
+5. Inspect and save the tested revision, observations and relevant logs outside temporary resources
+   before cleanup. For visible results, capture, inspect and show a screenshot or recording.
+6. After each check, even if it failed, clean up only the temporary resources it created. Confirm
+   the saved evidence remains readable.
+
+**Reply** Report verified, failed or unverified. Give the revision, evidence and first mismatch or
+gap. Limit the verdict to the conditions tested.

@@ -1,13 +1,15 @@
 # Explain a failure
 
-1. Identify the first point where the reported behavior differs from what the user expected. Use
-   [verification](verify.md) to check the symptom under the reported conditions.
-2. Trace the failing step through the relevant code or logs. Look for an observation that
-   distinguishes the suspected cause from another plausible explanation. Use a focused check when
-   the available evidence cannot distinguish them.
-3. Explain how the cause produces the observed failure. Cite the evidence for that connection. A
-   failed check alone establishes the symptom. If the cause is uncertain, separate what you observed
-   from what you suspect and name the smallest check that would settle it.
+Use [verification](verify.md) for the reported symptom and every focused check.
 
-If the problem does not reproduce, state which conditions you tested. Use any other available
-evidence before concluding that the cause is unknown.
+1. Find the first mismatch. Before cleanup, inspect the failing run and save the logs or state you
+   need to trace it.
+2. Trace the mismatch through the code. What observation would distinguish two plausible causes? Run
+   a focused check if the evidence cannot tell them apart.
+3. If the failure does not reproduce, check the available logs and state which conditions you tried.
+
+For example, login succeeds but the sign-in button returns after reload. Check whether the account
+is still stored. If it is, trace how startup restores the signed-in view.
+
+**Reply** Give the first mismatch and the evidence connecting it to the cause. If the cause is
+unknown, separate observations from hypotheses and name the smallest check that would settle it.

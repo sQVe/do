@@ -7,24 +7,20 @@ description: >-
 
 # Investigate
 
-Keep the repository and real user data unchanged throughout the investigation.
+If the user wants a change, return the request to the caller before starting.
 
-- Only run checks directly against the target when they are known to be read-only. Use an isolated
-  instance and disposable data for any step that might change state, including focused diagnostic
-  checks. Even opening a draft can trigger a save.
-- Run steps that write files, including setup and builds, in an independent disposable copy outside
-  the repository. Do not create a linked worktree or share Git metadata with the source. Include
+Keep the repository and real user data unchanged. Follow [verification](../../playbooks/verify.md)
+for every check, including setup and cleanup.
+
+- Run steps that write files, including builds, in an independent disposable copy outside the
+  repository. Do not create a linked worktree or share Git metadata with the source. Include
   relevant uncommitted changes when checking work in progress.
-- Keep evidence outside both the source and the disposable copy. If a step requires isolation and
-  you cannot provide it, skip it and report what remains unknown.
+- Keep evidence outside both the source and the copy. If a required copy is unavailable, skip the
+  step and report the gap.
 
-Choose the outcome the user asked for. If they want a change, return that request to the caller
-before starting an investigation.
+Choose the outcome the user asked for.
 
-- "Why does login fail?" Follow [diagnosis](../../playbooks/diagnose.md) to explain the cause or say
-  what remains unknown.
-- "Verify login." Follow [verification](../../playbooks/verify.md) to report what happened. Stop at
-  the verdict unless the user also asked why.
+- "Why does login fail?" Follow [diagnosis](../../playbooks/diagnose.md).
+- "Verify login." Stop at the verification verdict unless the user also asked why.
 
-Return the findings to the caller and stop. Do not fix the problem, publish changes or start another
-workflow.
+Return the findings to the caller. Do not fix, publish or start another workflow.

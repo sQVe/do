@@ -14,7 +14,8 @@ read-only endpoint can identify the deployed build.
 
 Use an isolated instance and disposable data whenever a step might change state, including when its
 effects are unknown. This applies to setup, focused diagnostic checks and cleanup. If isolation is
-unavailable, report the gap. Clean up only what the run created and preserve the evidence.
+unavailable, report the gap. Before cleanup, save the evidence needed to explain the result outside
+temporary resources. After each check, even on failure, remove only what that run created.
 
 ## Consequences
 
