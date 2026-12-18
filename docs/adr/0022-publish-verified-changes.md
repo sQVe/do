@@ -1,0 +1,22 @@
+# ADR 0022: Publish verified changes for review
+
+**Date**: 2026-12-17\
+**Status**: Accepted
+
+## Context
+
+Users review changes on GitHub. Asking for a PR after every fix adds an extra step.
+
+## Decision
+
+By default, `implement` opens a pull request ready for review after verifying a fix,
+feature or refactoring. If verification is incomplete, open a draft PR and name
+the missing evidence. Honor requests to keep work local.
+
+## Consequences
+
+If Safari is unavailable, the draft explains which sign-in check remains open.
+
+## Alternatives considered
+
+Stopping locally avoids notifications and CI costs but leaves opening the PR to the user.

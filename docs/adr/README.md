@@ -1,0 +1,122 @@
+# Architecture decision records
+
+Each ADR records one decision and why it matters. Give independently reversible choices
+separate records, even when they arise in the same discussion.
+
+## Index
+
+### Skills
+
+- [0001: Keep workflow guidance in skills](./0001-keep-workflow-guidance-in-skills.md)
+- [0002: Discover skills by description](./0002-discover-skills-by-description.md)
+- [0003: Load guidance by task](./0003-load-guidance-by-task.md)
+- [0004: Choose a skill by the requested outcome](./0004-choose-a-skill-by-outcome.md)
+- [0005: Share principles when decisions must stay consistent](./0005-share-recurring-principles.md)
+- [0055: Keep one source for each piece of guidance](./0055-organize-guidance-by-role.md)
+
+### Harnesses and orchestration
+
+- [0006: Keep skills independent of the harness](./0006-harness-neutral-skills.md)
+- [0007: Include built-in support for T3 Code](./0007-support-t3-code.md)
+- [0008: Leave orchestration to the harness or orchestrator](./0008-delegate-orchestration.md)
+- [0052: Leave personal preferences to the user](./0052-personal-preferences.md)
+
+### Implementation
+
+- [0009: Look for a simpler solution before adding code](./0009-subtract-before-adding.md)
+- [0010: Keep a refactoring only when it improves understanding](./0010-justify-refactoring.md)
+- [0053: Follow the project's language conventions](./0053-project-language-conventions.md)
+
+### Verification
+
+- [0011: Keep verification guidance in the project](./0011-project-owned-verification.md)
+- [0012: Define observable success before implementation](./0012-define-observable-success.md)
+- [0013: Group journeys and laws under `verification/`](./0013-verification-layout.md)
+- [0014: Describe a journey as a repeatable user scenario](./0014-repeatable-journeys.md)
+- [0015: Reserve changes to laws for the owner](./0015-owner-controlled-laws.md)
+
+### Installation
+
+- [0016: Distribute skills through a dedicated installer](./0016-dedicated-installer.md)
+- [0017: Use Stomme for the TypeScript installer](./0017-stomme-for-typescript.md)
+- [0018: Use Effect for installer I/O](./0018-effect-for-installer-io.md)
+- [0059: Plan installer changes in plain TypeScript](./0059-plan-installer-changes.md)
+- [0019: Name the installer `sakto`](./0019-name-the-installer.md)
+- [0054: Install no global rules by default](./0054-no-global-rules.md)
+- [0056: Install explicitly from a local checkout](./0056-install-from-checkout.md)
+- [0057: Install self-contained skills](./0057-self-contained-skills.md)
+- [0058: Refuse installation conflicts](./0058-protect-user-files.md)
+
+### Workflows
+
+- [0020: Let the caller choose the next step](./0020-return-control-to-the-calling-skill.md)
+- [0021: Scope delivery permission to the request](./0021-scope-delivery-to-the-request.md)
+- [0022: Publish verified changes for review](./0022-publish-verified-changes.md)
+- [0023: Make PR monitoring opt-in](./0023-monitor-prs-on-request.md)
+- [0024: Group work by stopping point](./0024-group-work-by-stopping-point.md)
+- [0025: Keep task-specific steps in playbooks](./0025-keep-task-steps-in-playbooks.md)
+- [0026: Write shared steps once](./0026-share-common-procedures.md)
+- [0027: Use separate skills for handoff and merge](./0027-separate-delivery-permissions.md)
+- [0028: Describe the request and stopping point](./0028-describe-the-request-and-outcome.md)
+- [0029: Link principles where they apply](./0029-link-principles-where-they-apply.md)
+- [0030: Reconsider the playbook when the work changes](./0030-reconsider-the-playbook.md)
+
+### Evidence and review
+
+- [0031: Use six complementary forms of verification](./0031-six-forms-of-verification.md)
+- [0032: Match proof to the promised outcome](./0032-match-proof-to-the-outcome.md)
+- [0033: Present visual evidence to the user](./0033-present-visual-evidence.md)
+- [0034: Review changes that can affect behavior](./0034-review-behavior-changes.md)
+- [0051: Keep review proportional to the change](./0051-proportional-review.md)
+- [0035: Focus follow-up checks on repairs](./0035-focus-follow-up-checks.md)
+- [0050: Reassess after two failed repairs](./0050-reassess-after-two-failed-repairs.md)
+- [0036: Use independent QA to close evidence gaps](./0036-target-independent-qa.md)
+
+### Choosing checks
+
+- [0037: Separate what to prove from how to check it](./0037-separate-promises-from-checks.md)
+- [0038: Keep the cheapest reliable check for each failure](./0038-choose-the-cheapest-reliable-check.md)
+- [0039: Extract a driver when setup or interaction repeats](./0039-reuse-application-drivers.md)
+- [0040: Select expensive checks by affected behavior](./0040-select-expensive-checks.md)
+- [0041: Show that important checks detect violations](./0041-show-checks-can-fail.md)
+- [0042: Reserve formal verification for hard-to-test guarantees](./0042-target-formal-verification.md)
+
+### Verification setup and maintenance
+
+- [0043: Use one verification playbook across workflows](./0043-share-the-verification-playbook.md)
+- [0044: Start verification with representative journeys](./0044-set-up-representative-journeys.md)
+- [0045: Have a fresh agent test the setup instructions](./0045-test-setup-independently.md)
+- [0046: Maintain affected verification as part of implementation](./0046-maintain-affected-verification.md)
+- [0047: Expand verification beyond the task only on request](./0047-expand-coverage-on-request.md)
+- [0048: Reuse evidence while it still applies](./0048-reuse-relevant-evidence.md)
+- [0049: Keep verification separate from real user data](./0049-isolate-verification-data.md)
+
+## Open questions
+
+These are topics for discussion. Remove each question when settled and record the
+decision above if it has a lasting tradeoff.
+
+The first CLI trials used disposable skills on one host and simulated delivery.
+We ran each routing case once per configuration. Pi was unavailable.
+
+- **Routing.** In T3 Code, do real skills need a routing hint? Repeat the comparison
+  after compaction. Check actual writes and stopping points in a disposable repository,
+  including when the user asks what "full send" means.
+- **Installation.** Can each harness, including Pi, follow nested links in skills
+  installed by `sakto` with the checkout unavailable?
+- **Simplicity.** Replay real tasks where agents added unnecessary code. Does the
+  guidance reduce unnecessary additions while preserving the required behavior?
+
+## Maintaining the records
+
+1. Copy the [ADR template](./TEMPLATE.md) to `NNNN-short-name.md` using the next unused number.
+2. Fill in the record and add a link above with the same number and title. Merging the change
+   accepts the record.
+3. Edit details in place when they change. If the choice reverses, write a new record that
+   stands on its own. Move the old entry to Retired and remove its file. Record the last
+   commit that still contains it.
+
+## Retired
+
+| ADR | Title | Replaced by | Last commit |
+| --- | ----- | ----------- | ----------- |

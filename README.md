@@ -1,8 +1,18 @@
-# do
+# `sakto`
 
-A minimal set of skills for coding agents.
+A good coding agent knows when to stop.
 
-The first prototype starts with one explicit request, such as `/do Fix the login bug in Safari`.
-The agent picks a playbook, loads the principles it needs and shows how it checked the result.
+*Sakto* (SAK-toh) means "just right" in Tagalog. These skills help your coding
+agent take a task as far as you want it to go.
 
-The prototype is in design. There is nothing to install yet.
+## How it works
+
+Ask "Why does login fail?" and you get an explanation. Say "Fix login" and
+you get a pull request with a fix and proof that it works.
+
+If the agent can't verify the fix, it opens a draft and tells you what's
+missing. You decide whether it should monitor CI or merge.
+
+The skills are still in design. There is nothing to install yet.
+
+[Architecture decisions and open questions](./docs/adr/README.md)
