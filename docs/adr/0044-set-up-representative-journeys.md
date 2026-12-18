@@ -20,4 +20,4 @@ The initial guide leaves other journeys uncovered.
 
 ## Alternatives considered
 
-Cataloging every feature up front creates instructions we may never exercise.
+Cataloging every feature up front creates instructions we may never use.

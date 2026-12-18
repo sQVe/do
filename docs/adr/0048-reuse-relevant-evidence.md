@@ -11,12 +11,12 @@ A later commit can leave one journey unchanged and invalidate another.
 
 Record the tested commit with the evidence. Compare later changes with the
 behavior, build and environment the evidence covers. Repeat affected checks
-and any whose relevance is uncertain. Always run project-required checks.
+and any check whose evidence may no longer apply. Always run project-required checks.
 
 ## Consequences
 
 An unrelated README edit can leave login evidence valid. A storage change
-can require new reload checks in both the hosted and offline app.
+can require new reload checks in both the hosted app and its offline version.
 
 ## Alternatives considered
 

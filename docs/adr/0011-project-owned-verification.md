@@ -12,7 +12,8 @@ application.
 
 The project owns its verification instructions and scripts. Its journey index
 lists each user goal, what changes affect it, where to check it and how to prove it.
-Include indirect effects through shared code. `do` helps agents find, create and use it.
+Include indirect effects through shared code. `do` helps agents find, create and use
+this guidance.
 
 ## Consequences
 

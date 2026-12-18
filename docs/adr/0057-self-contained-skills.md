@@ -6,8 +6,9 @@
 ## Context
 
 Links outside a skill can resolve differently across harnesses. In a CLI trial,
-Codex, Claude Code and Antigravity each followed links from a test skill to a
-playbook and then to a principle without the source checkout.
+links inside a self-contained skill worked without the source checkout. Codex,
+Claude Code and Antigravity each followed links from a test skill to a playbook
+and then to a principle.
 
 ## Decision
 

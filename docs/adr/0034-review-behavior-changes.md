@@ -13,7 +13,7 @@ Review the finished diff once. Skip independent review only if the entire diff
 is ordinary prose, formatting or purely cosmetic styling. For styling, show
 visual evidence that affected controls remain visible and usable.
 
-Review instructions that agents follow and refactorings of shared code.
+Also review instructions that agents follow and refactorings of shared code.
 When in doubt, review.
 
 ## Consequences

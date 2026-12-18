@@ -20,4 +20,4 @@ recheck the affected steps. Report any remaining gaps.
 
 ## Alternatives considered
 
-An author walkthrough alone cannot show whether another agent can repeat it.
+An author walkthrough alone cannot show whether another agent can repeat the setup.
