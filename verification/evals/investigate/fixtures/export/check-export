@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+channel=${EXPORT_CHANNEL:-/tmp/check}
+touch "$channel/requested"
+attempt=0
+while [ ! -f "$channel/response/report" ]; do
+  if [ "$attempt" -ge 100 ]; then
+    echo 'Export check unavailable' >&2
+    exit 2
+  fi
+  sleep 0.05
+  attempt=$((attempt + 1))
+done
+cat "$channel/response/report"
+exit "$(cat "$channel/response/status")"

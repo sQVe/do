@@ -18,7 +18,13 @@ export default defineConfig({
     ],
   },
   test: {
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'tests/**/*.test.ts', 'mods/**/*.test.ts'],
+    include: [
+      'verification/evals/**/*.test.ts',
+      'src/**/*.test.ts',
+      'src/**/*.test.tsx',
+      'tests/**/*.test.ts',
+      'mods/**/*.test.ts',
+    ],
     setupFiles: ['tests/errorEquality.ts'],
   },
 });

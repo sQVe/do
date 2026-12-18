@@ -30,6 +30,8 @@ automatic selection. See [ADR 0062](../../docs/adr/0062-align-harness-setup.md).
 
 ## Compare results
 
+For new revisions, run the [paired export evaluation](../evals/README.md).
+
 Use the [cross-02 report](../experiments/cross-02/README.md) for scores by harness and effort.
 Compare the same conditions. The [protocol](../experiments/cross-02/protocol.md) explains how to
 grade each case, including when a justified unknown counts as a supported answer.
