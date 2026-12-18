@@ -1,11 +1,6 @@
 import { Result, Schema } from 'effect';
 
-interface Trace {
-  status: 'completed' | 'error';
-  reply: string;
-  commands: (number | null)[];
-  usage: Readonly<Record<string, unknown>> | null;
-}
+import type { Adapter, Trace } from '../contracts.ts';
 
 const eventSchema = Schema.Struct({
   type: Schema.String,
@@ -70,4 +65,53 @@ export const readTrace = (lines: readonly string[]): Trace => {
   }
 
   return trace;
+};
+
+export const codex: Adapter = {
+  name: 'codex',
+  binary: 'codex',
+  credential: 'CODEX_API_KEY',
+  mount: '.agents/skills',
+  model: () => 'gpt-6-luna',
+  visible: (output, name, description) => output.includes(name + ': ' + description),
+  catalog: (model, prompt) => [
+    'codex',
+    '--disable',
+    'omit_skill_descriptions',
+    'debug',
+    'prompt-input',
+    '-c',
+    'model=' + JSON.stringify(model),
+    prompt,
+  ],
+  smoke: (script) => [
+    'codex',
+    'sandbox',
+    '-c',
+    'sandbox_mode="workspace-write"',
+    '--',
+    'sh',
+    '-c',
+    script,
+  ],
+  args: ({ model, effort, prompt }) => [
+    'codex',
+    'exec',
+    '--disable',
+    'omit_skill_descriptions',
+    '--skip-git-repo-check',
+    '--ephemeral',
+    '--no-subagents',
+    '--json',
+    '--sandbox',
+    'workspace-write',
+    '-c',
+    'shell_environment_policy.inherit="none"',
+    '-m',
+    model,
+    '-c',
+    'model_reasoning_effort=' + JSON.stringify(effort),
+    prompt,
+  ],
+  parse: readTrace,
 };

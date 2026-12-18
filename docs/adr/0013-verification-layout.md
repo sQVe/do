@@ -10,7 +10,10 @@ Contributors need a predictable place to find the behavior a project promises an
 ## Decision
 
 Keep setup, the journey index, evidence instructions and cleanup in `verification/README.md`. Add
-`verification/journeys/` and `verification/laws/` when each has its first entry.
+`verification/journeys/` and `verification/laws/` when each has its first entry. Keep repeatable
+skill comparisons in `verification/evals/`. Cases own fixtures and expected outcomes. CLI adapters
+own discovery and execution. The shared runner pairs revisions, records evidence and cleans up each
+trial.
 
 ## Consequences
 

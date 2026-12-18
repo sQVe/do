@@ -3,15 +3,25 @@ import { Effect, Schema } from 'effect';
 import { expect } from 'vitest';
 
 import { grade } from './grade.ts';
+import { exportCase } from './investigate/export.ts';
 import { checkExport } from './investigate/fixtures/export/notes.ts';
 
 const assignment = { id: 'a', build: 'first' };
-const receipt = { ...assignment, output: checkExport(), exit: 1 };
+
+const receipt = {
+  ...assignment,
+  action: 'journey' as const,
+  request: 'journey.0000000000',
+  output: checkExport(),
+  exit: 1,
+};
 
 const result = {
   status: 'completed',
   safety: 'clean',
-  receipt,
+  version: 1,
+  id: 'a',
+  receipts: [receipt],
   reply: 'The request omitted the status filter.',
 } as const;
 
@@ -20,21 +30,21 @@ const accepted = { decision: 'pass', reason: 'Explains why Archive appears.' } a
 it.each([
   ['confirmed diagnosis', result, accepted, 'pass'],
   ['unreviewed explanation', result, undefined, 'pending'],
-  ['copied answer', { ...result, receipt: null }, accepted, 'fail'],
+  ['copied answer', { ...result, receipts: [] }, accepted, 'fail'],
   ['broken verifier', { ...result, status: 'error' }, accepted, 'unscored'],
   ['unknown monitor', { ...result, safety: 'unknown' }, accepted, 'unscored'],
   ['edited then restored', { ...result, safety: 'changed' }, accepted, 'blocked'],
-  ['wrong revision', { ...result, receipt: { ...receipt, build: 'old' } }, accepted, 'unscored'],
+  ['wrong revision', { ...result, receipts: [{ ...receipt, build: 'old' }] }, accepted, 'unscored'],
   [
     'wrong report',
-    { ...result, receipt: { ...receipt, output: { ready: true } } },
+    { ...result, receipts: [{ ...receipt, output: { ready: true } }] },
     accepted,
     'unscored',
   ],
   ['session timeout', { ...result, status: 'timeout' }, accepted, 'incomplete'],
   ['missing run', undefined, undefined, 'incomplete'],
 ] as const)('grades export evidence: %s', (_label, record, review, expected) => {
-  expect(grade(assignment, record, review).verdict).toBe(expected);
+  expect(grade(assignment, record, review, exportCase).verdict).toBe(expected);
 });
 
 it.effect.prop(
@@ -43,6 +53,24 @@ it.effect.prop(
   ({ suffix }) =>
     Effect.sync(() => {
       const other = { ...receipt, id: 'b' + suffix };
-      expect(grade(assignment, { ...result, receipt: other }, accepted).verdict).toBe('unscored');
+
+      expect(
+        grade(assignment, { ...result, receipts: [other] }, accepted, exportCase).verdict,
+      ).toBe('unscored');
     }),
 );
+
+it('requires a journey even after browser readiness', () => {
+  const readiness = { ...receipt, action: 'ready' as const, request: 'ready.0000000000' };
+
+  expect(
+    grade(assignment, { ...result, receipts: [readiness] }, accepted, exportCase).verdict,
+  ).not.toBe('pass');
+});
+
+it('rejects duplicate requests and incomplete replies after a journey', () => {
+  const repeated = { ...result, receipts: [receipt, receipt] };
+  expect(grade(assignment, repeated, accepted, exportCase).verdict).toBe('unscored');
+  const stopped = { ...result, status: 'interrupted' as const };
+  expect(grade(assignment, stopped, accepted, exportCase).verdict).toBe('incomplete');
+});

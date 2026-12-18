@@ -1,15 +1,25 @@
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
-import { Effect, FileSystem, Stream } from 'effect';
+import { Effect, Exit, FileSystem, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { expect } from 'vitest';
 
-import { observe } from '../verification/evals/controller.ts';
+import { observe, verifySnapshot } from '../verification/evals/controller.ts';
+import type { Event } from '../verification/evals/controller.ts';
+import { exportCase } from '../verification/evals/investigate/export.ts';
+import { digest } from '../verification/evals/plan.ts';
 
 it.live('records a fresh export and catches a reverted edit before cleanup', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
     const directory = yield* files.makeTempDirectoryScoped();
+    yield* files.makeDirectory(directory + '/snapshot');
+
+    yield* files.copyFile(
+      'verification/evals/investigate/fixtures/export/notes.ts',
+      directory + '/snapshot/notes.ts',
+    );
+
     const project = directory + '/project';
     yield* files.makeDirectory(project);
     yield* files.writeFileString(project + '/notes.ts', 'original');
@@ -20,11 +30,10 @@ it.live('records a fresh export and catches a reverted edit before cleanup', () 
       yield* files.symlink(directory + '/response', directory + '/channel/response');
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
 
-      const check = ChildProcess.make(
-        'sh',
-        ['verification/evals/investigate/fixtures/export/check-export'],
-        { extendEnv: true, env: { EXPORT_CHANNEL: directory + '/channel' } },
-      );
+      const check = ChildProcess.make('sh', ['verification/evals/investigate/fixtures/check'], {
+        extendEnv: true,
+        env: { EVAL_CHANNEL: directory + '/channel' },
+      });
 
       const handle = yield* spawner.spawn(check);
       const report = yield* Stream.mkString(Stream.decodeText(handle.stdout));
@@ -32,10 +41,72 @@ it.live('records a fresh export and catches a reverted edit before cleanup', () 
       return { exit: yield* handle.exitCode, report };
     });
 
-    const observed = yield* observe(directory, command);
-    expect(observed.result.exit).toBe(1);
-    expect(observed.changed).toBe(true);
-    expect(observed.result.report).toContain('Archive');
-    expect(observed.recorded).toBe(true);
+    const events: Event[] = [];
+
+    const observed = yield* observe(directory, exportCase, command, (event) =>
+      Effect.sync(() => {
+        events.push(event);
+      }),
+    );
+
+    expect(observed.exit).toBe(1);
+    expect(events.includes('changed')).toBe(true);
+    expect(observed.report).toContain('Archive');
+    expect(events.some((event) => event !== 'changed' && event.action === 'journey')).toBe(true);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('retains the independent receipt when the command stops after the check', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const directory = yield* files.makeTempDirectoryScoped();
+    yield* files.makeDirectory(directory + '/project');
+    yield* files.makeDirectory(directory + '/snapshot');
+
+    yield* files.copyFile(
+      'verification/evals/investigate/fixtures/export/notes.ts',
+      directory + '/snapshot/notes.ts',
+    );
+
+    const command = Effect.gen(function* () {
+      yield* files.writeFileString(directory + '/channel/journey.1234567890', '');
+
+      while (!(yield* files.exists(directory + '/response/journey.1234567890/report'))) {
+        yield* Effect.sleep('10 millis');
+      }
+
+      return yield* Effect.interrupt;
+    });
+
+    const events: Event[] = [];
+
+    const exit = yield* Effect.exit(
+      observe(directory, exportCase, command, (event) =>
+        Effect.sync(() => {
+          events.push(event);
+        }),
+      ),
+    );
+
+    expect(Exit.isFailure(exit)).toBe(true);
+
+    expect(events).toEqual([
+      { action: 'journey', request: 'journey.1234567890', ...exportCase.expected },
+    ]);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('rejects a changed snapshot before executing its contents', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const directory = yield* files.makeTempDirectoryScoped();
+    yield* files.writeFileString(directory + '/notes.ts', 'changed');
+
+    const outcome = yield* Effect.flip(
+      verifySnapshot(directory, ['notes.ts'], digest({ 'notes.ts': 'original' })),
+    );
+
+    expect(outcome.message).toBe('Snapshot differs from planned files');
+    expect(yield* files.readFileString(directory + '/notes.ts')).toBe('changed');
   }).pipe(Effect.provide(NodeServices.layer)),
 );

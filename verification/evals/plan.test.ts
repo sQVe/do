@@ -27,3 +27,7 @@ it('stages both links without changing example text', () => {
     '[diagnosis](playbooks/diagnose.md) [verify](playbooks/verify.md) ../../playbooks/',
   );
 });
+
+it('stages shared principles in other suites', () => {
+  expect(stage('[guard](../../principles/guard.md)')).toBe('[guard](principles/guard.md)');
+});

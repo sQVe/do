@@ -1,0 +1,58 @@
+import type { NodeServices } from '@effect/platform-node';
+import type { Effect } from 'effect';
+
+export interface Check {
+  output: unknown;
+  exit: number;
+}
+
+export interface Scenario {
+  name: string;
+  prompt: string;
+  files: Readonly<Record<string, string>>;
+  executable: string;
+  driver: string;
+  rubric: string;
+  readiness: boolean;
+  expected: Check;
+  respond: (
+    snapshot: string,
+    action: string,
+  ) => Effect.Effect<Check, unknown, NodeServices.NodeServices>;
+}
+
+export interface Suite {
+  name: string;
+  cases: readonly Scenario[];
+}
+
+export interface Trace {
+  status: 'completed' | 'error';
+  reply: string;
+  commands: (number | null)[];
+  usage: Readonly<Record<string, unknown>> | null;
+  activation?: string;
+  denied?: number;
+  observedModel?: string;
+}
+
+interface Settings {
+  model: string;
+  effort: string;
+  seconds: number;
+  prompt: string;
+}
+
+export interface Adapter {
+  name: string;
+  binary: string;
+  mount: string;
+  credential: string;
+  model: (effort: string) => string;
+  visible?: (output: string, name: string, description: string) => boolean;
+  authentication?: string[];
+  catalog: (model: string, prompt: string) => string[] | null;
+  smoke: (script: string) => string[];
+  args: (settings: Settings) => string[];
+  parse: (lines: readonly string[]) => Trace;
+}

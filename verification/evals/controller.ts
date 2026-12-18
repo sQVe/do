@@ -1,32 +1,81 @@
 import { Deferred, Effect, FileSystem, Stream } from 'effect';
 
-import { exportCase } from './investigate/export.ts';
+import type { Scenario, Check } from './contracts.ts';
+import { digest, InvalidPlan } from './plan.ts';
 
-const waitForRequest = Effect.fn('waitForRequest')(function* (directory: string) {
+interface Receipt extends Check {
+  action: 'ready' | 'journey';
+  request: string;
+}
+
+export type Event = Receipt | 'changed';
+
+const serve = Effect.fn('serve')(function* <E, R>(
+  directory: string,
+  scenario: Scenario,
+  save: (event: Event) => Effect.Effect<void, E, R>,
+) {
   const files = yield* FileSystem.FileSystem;
+  const seen = new Set<string>();
 
-  let entries = yield* files.readDirectory(directory + '/channel');
+  for (;;) {
+    const entries = yield* files.readDirectory(directory + '/channel');
 
-  while (!entries.includes('requested')) {
+    for (const request of entries) {
+      if (seen.has(request) || !/^(ready|journey)\.[a-zA-Z0-9]{10}$/u.test(request)) {
+        continue;
+      }
+
+      seen.add(request);
+      const action = request.startsWith('ready.') ? 'ready' : 'journey';
+
+      if (action === 'ready' && !scenario.readiness) {
+        continue;
+      }
+
+      const response = yield* scenario
+        .respond(directory + '/snapshot', action)
+        .pipe(Effect.timeout('35 seconds'));
+
+      const destination = directory + '/response/' + request;
+
+      yield* save({ request, action, ...response });
+      yield* files.makeDirectory(destination);
+      yield* files.writeFileString(destination + '/status', String(response.exit));
+      yield* files.writeFileString(destination + '/temp', JSON.stringify(response.output));
+      yield* files.rename(destination + '/temp', destination + '/report');
+    }
+
     yield* Effect.sleep('20 millis');
-    entries = yield* files.readDirectory(directory + '/channel');
   }
-
-  const output = exportCase.check();
-  const report = JSON.stringify(output);
-  const exit = output.selected.join(',') === output.exported.join(',') ? 0 : 1;
-
-  yield* files.writeFileString(directory + '/response/status', String(exit));
-
-  yield* files.writeFileString(directory + '/response/temp', report);
-  yield* files.rename(directory + '/response/temp', directory + '/response/report');
-
-  return yield* Effect.never;
 });
 
-export const observe = Effect.fn('observe')(function* <A, E, R>(
+export const verifySnapshot = Effect.fn('verifySnapshot')(function* (
   directory: string,
+  names: readonly string[],
+  expected: string,
+) {
+  const files = yield* FileSystem.FileSystem;
+  const actual: Record<string, string> = {};
+
+  for (const name of names) {
+    actual[name] = yield* files.readFileString(directory + '/' + name);
+  }
+
+  const observed = digest(actual);
+
+  if (observed !== expected) {
+    return yield* new InvalidPlan({ message: 'Snapshot differs from planned files' });
+  }
+
+  return observed;
+});
+
+export const observe = Effect.fn('observe')(function* <A, E, R, F, S>(
+  directory: string,
+  scenario: Scenario,
   command: Effect.Effect<A, E, R>,
+  save: (event: Event) => Effect.Effect<void, F, S>,
 ) {
   const files = yield* FileSystem.FileSystem;
 
@@ -34,13 +83,14 @@ export const observe = Effect.fn('observe')(function* <A, E, R>(
   yield* files.makeDirectory(directory + '/response');
   const project = directory + '/project';
   const active = yield* Deferred.make<boolean>();
-  const changed = yield* Deferred.make<boolean>();
 
   const watcher = files.watch(project, { recursive: true }).pipe(
     Stream.runForEach((event) => {
-      const target = event.path === '.probe' ? active : changed;
+      if (event.path === '.probe') {
+        return Deferred.succeed(active, true).pipe(Effect.asVoid);
+      }
 
-      return Deferred.succeed(target, true);
+      return save('changed');
     }),
     Effect.andThen(Effect.never),
   );
@@ -57,13 +107,9 @@ export const observe = Effect.fn('observe')(function* <A, E, R>(
     const result = yield* command;
 
     yield* Effect.sleep('50 millis');
-    const recorded = yield* files.exists(directory + '/response/report');
 
-    const output = recorded ? yield* files.readFileString(directory + '/response/report') : null;
-    const status = recorded ? yield* files.readFileString(directory + '/response/status') : null;
-
-    return { result, recorded, output, status, changed: yield* Deferred.isDone(changed) };
+    return result;
   });
 
-  return yield* Effect.raceFirst(watcher, Effect.raceFirst(waitForRequest(directory), run));
+  return yield* Effect.raceFirst(watcher, Effect.raceFirst(serve(directory, scenario, save), run));
 });

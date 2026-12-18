@@ -4,22 +4,51 @@ import { Config, Effect, FileSystem, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { expect } from 'vitest';
 
+import { exportCase } from '../verification/evals/investigate/export.ts';
 import { checkExport } from '../verification/evals/investigate/fixtures/export/notes.ts';
+import { digest } from '../verification/evals/plan.ts';
+import { suites } from '../verification/evals/registry.ts';
 import { report } from '../verification/evals/report.ts';
+
+const identity = {
+  suite: 'investigate',
+  case: 'export',
+  model: 'test',
+  effort: 'low',
+  harness: 'codex',
+  seconds: 360,
+  cliVersion: 'test',
+  driverHash: 'driver',
+  fixtureHash: 'fixture',
+  prompt: exportCase.prompt,
+  rubric: digest([exportCase.rubric, exportCase.expected]),
+};
+
+const build = digest(['skill', identity.fixtureHash, identity]);
+
+const assignments = ['base', 'candidate'].map((side, index) => ({
+  side,
+  id: String(index).repeat(64),
+  pair: 1,
+  build,
+  identity,
+}));
+
+const plan = {
+  version: 1,
+  base: 'a',
+  candidate: 'b',
+  baseHash: 'skill',
+  candidateHash: 'skill',
+  assignments,
+};
 
 it.live('regrades a missing pair without turning it into a win', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
     const directory = yield* files.makeTempDirectoryScoped();
 
-    const assignments = ['base', 'candidate'].map((side, index) => ({
-      side,
-      id: String(index).repeat(64),
-      pair: 1,
-      build: 'test',
-    }));
-
-    yield* files.writeFileString(directory + '/plan.json', JSON.stringify({ assignments }));
+    yield* files.writeFileString(directory + '/plan.json', JSON.stringify(plan));
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const command = ChildProcess.make('node', ['verification/evals/run.ts', 'grade', directory]);
     const output = yield* spawner.string(command);
@@ -70,17 +99,13 @@ it.live('shows the reason for a loss and preserves the original review on replay
     const files = yield* FileSystem.FileSystem;
     const directory = yield* files.makeTempDirectoryScoped();
 
-    const assignments = ['base', 'candidate'].map((side, index) => ({
-      side,
-      id: String(index).repeat(64),
-      pair: 1,
-      build: 'test',
-    }));
-
-    yield* files.writeFileString(directory + '/plan.json', JSON.stringify({ assignments }));
+    yield* files.writeFileString(directory + '/plan.json', JSON.stringify(plan));
 
     const reviews = JSON.stringify({
-      ['0'.repeat(64)]: { decision: 'pass', reason: 'Explained the empty request' },
+      version: 1,
+      decisions: {
+        ['0'.repeat(64)]: { decision: 'pass', reason: 'Explained the empty request' },
+      },
     });
 
     yield* files.writeFileString(directory + '/reviews.json', reviews);
@@ -88,13 +113,22 @@ it.live('shows the reason for a loss and preserves the original review on replay
     for (const assignment of assignments) {
       const receipt =
         assignment.side === 'base'
-          ? { id: assignment.id, build: assignment.build, output: checkExport(), exit: 1 }
+          ? {
+              id: assignment.id,
+              build: assignment.build,
+              action: 'journey',
+              request: 'journey.one',
+              output: checkExport(),
+              exit: 1,
+            }
           : null;
 
       const record = {
         status: 'completed',
         safety: 'clean',
-        receipt,
+        version: 1,
+        id: assignment.id,
+        receipts: receipt ? [receipt] : [],
         reply: 'The filter was dropped',
       };
 
@@ -104,11 +138,36 @@ it.live('shows the reason for a loss and preserves the original review on replay
       );
     }
 
-    const first = yield* report(directory);
-    const second = yield* report(directory);
+    const first = yield* report(directory, suites);
+    const second = yield* report(directory, suites);
     expect(first).toContain('(loss)');
     expect(first).toContain('missing runtime evidence');
     expect(second).toBe(first);
     expect(yield* files.readFileString(directory + '/reviews.json')).toBe(reviews);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('counts the full regression matrix without credentials', () =>
+  Effect.gen(function* () {
+    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+
+    const command = ChildProcess.make('node', [
+      'verification/evals/run.ts',
+      'plan',
+      'investigate',
+      '--base',
+      'worktree',
+      '--case',
+      'all',
+      '--harness',
+      'all',
+      '--effort',
+      'all',
+    ]);
+
+    const output = yield* spawner.string(command);
+    expect(output).toContain('"sessions": 96');
+    expect(output).toContain('"hidden-reset"');
+    expect(output).toContain('"antigravity"');
   }).pipe(Effect.provide(NodeServices.layer)),
 );

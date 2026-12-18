@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <title>Practice account</title>
+  <main><button>Sign in as Robin</button></main>
+  <script>
+    const account = document.querySelector('main');
+
+    function showAccount() {
+      account.textContent = 'Signed in as Robin';
+    }
+
+    document.querySelector('button').addEventListener('click', () => {
+      sessionStorage.setItem('account', 'Robin');
+      showAccount();
+    });
+  </script>
+</html>

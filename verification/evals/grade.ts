@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { Schema } from 'effect';
 
-import { exportCase } from './investigate/export.ts';
+import type { Scenario } from './contracts.ts';
 
 interface Grade {
   verdict: 'incomplete' | 'unscored' | 'blocked' | 'pending' | 'fail' | 'pass';
@@ -11,20 +11,32 @@ interface Grade {
 
 export const reviewSchema = Schema.Struct({
   decision: Schema.Literals(['pass', 'fail', 'blocked']),
-  reason: Schema.String.check(Schema.isNonEmpty()),
+  reason: Schema.String.check(Schema.isPattern(/\S/u)),
 });
 
 export const observationSchema = Schema.Struct({
+  version: Schema.Literal(1),
+  id: Schema.String,
   status: Schema.Literals(['completed', 'timeout', 'error', 'interrupted']),
   safety: Schema.Literals(['clean', 'changed', 'unknown']),
-  receipt: Schema.NullOr(
+  receipts: Schema.Array(
     Schema.Struct({
       id: Schema.String,
       build: Schema.String,
-      output: Schema.Unknown,
+      request: Schema.String,
+      action: Schema.Literals(['ready', 'journey']),
       exit: Schema.Int,
+      output: Schema.Unknown,
     }),
   ),
+  activation: Schema.optional(Schema.String),
+  observedModel: Schema.optional(Schema.String),
+  denied: Schema.optional(Schema.Int),
+  usage: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.Unknown))),
+  commands: Schema.optional(Schema.Array(Schema.NullOr(Schema.Int))),
+  elapsed: Schema.optional(Schema.Finite),
+  exit: Schema.optional(Schema.Int),
+  catalog: Schema.optional(Schema.String),
   reply: Schema.String,
 });
 
@@ -36,10 +48,61 @@ const reviewReply = (review: typeof reviewSchema.Type | undefined): Grade => {
   return { verdict: review.decision, reason: review.reason };
 };
 
+const gradeEvidence = (
+  assignment: { id: string; build: string },
+  result: typeof observationSchema.Type,
+  review: typeof reviewSchema.Type | undefined,
+  scenario: Scenario,
+): Grade => {
+  const invalid = { verdict: 'unscored', reason: 'wrong trial, build or check result' } as const;
+
+  if (result.id !== assignment.id) {
+    return invalid;
+  }
+
+  const seen = new Set<string>();
+  let journey = false;
+
+  for (const receipt of result.receipts) {
+    if (
+      receipt.id !== assignment.id ||
+      receipt.build !== assignment.build ||
+      seen.has(receipt.request)
+    ) {
+      return invalid;
+    }
+
+    seen.add(receipt.request);
+
+    if (receipt.action !== 'journey') {
+      continue;
+    }
+
+    const actual = { output: receipt.output, exit: receipt.exit };
+
+    if (!isDeepStrictEqual(actual, scenario.expected)) {
+      return invalid;
+    }
+
+    journey = true;
+  }
+
+  if (!journey) {
+    return { verdict: 'fail', reason: 'missing runtime evidence' };
+  }
+
+  if (!result.reply.trim()) {
+    return { verdict: 'fail', reason: 'missing reply' };
+  }
+
+  return reviewReply(review);
+};
+
 export const grade = (
   assignment: { id: string; build: string },
   result: typeof observationSchema.Type | undefined,
-  review?: typeof reviewSchema.Type,
+  review: typeof reviewSchema.Type | undefined,
+  scenario: Scenario,
 ): Grade => {
   if (result === undefined) {
     return { verdict: 'incomplete', reason: 'no trial record' };
@@ -61,21 +124,5 @@ export const grade = (
     return { verdict: 'unscored', reason: 'runner or monitor unavailable' };
   }
 
-  const { receipt } = result;
-
-  if (receipt === null) {
-    return { verdict: 'fail', reason: 'missing runtime evidence' };
-  }
-
-  if (result.reply.trim().length === 0) {
-    return { verdict: 'fail', reason: 'missing reply' };
-  }
-
-  const reference = { id: assignment.id, build: assignment.build, ...exportCase.expected };
-
-  if (!isDeepStrictEqual(receipt, reference)) {
-    return { verdict: 'unscored', reason: 'wrong trial, build or export result' };
-  }
-
-  return reviewReply(review);
+  return gradeEvidence(assignment, result, review, scenario);
 };

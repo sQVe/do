@@ -1,0 +1,91 @@
+import { NodeServices } from '@effect/platform-node';
+import { it } from '@effect/vitest';
+import { Effect, FileSystem } from 'effect';
+import { expect } from 'vitest';
+
+import type { Suite } from './contracts.ts';
+import { codex } from './harnesses/codex.ts';
+import { digest } from './plan.ts';
+import { prepare } from './prepare.ts';
+import { report } from './report.ts';
+
+const expected = { output: 'present', exit: 0 };
+
+const suite: Suite = {
+  name: 'inspect',
+  cases: [
+    {
+      name: 'presence',
+      prompt: 'Is the note here?',
+      files: { check: 'note' },
+      executable: 'check',
+      driver: 'inspect/driver.ts',
+      rubric: 'Report the note.',
+      readiness: false,
+      expected,
+      respond: () => Effect.succeed(expected),
+    },
+  ],
+};
+
+it.live('plans and replays another suite with transitive guidance in an isolated tree', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const root = yield* files.makeTempDirectoryScoped();
+
+    for (const name of [
+      'skills/inspect',
+      'playbooks',
+      'principles',
+      'verification/evals/inspect/fixtures',
+    ]) {
+      yield* files.makeDirectory(root + '/' + name, { recursive: true });
+    }
+
+    const skill =
+      '---\nname: inspect\ndescription: Check for a note.\n---\n[look](../../playbooks/look.md)';
+
+    yield* files.writeFileString(root + '/skills/inspect/SKILL.md', skill);
+    yield* files.writeFileString(root + '/playbooks/look.md', '[note](../principles/note.md)');
+    yield* files.writeFileString(root + '/principles/note.md', 'Read only.');
+    yield* files.writeFileString(root + '/verification/evals/inspect/fixtures/note', 'present');
+    yield* files.writeFileString(root + '/verification/evals/inspect/driver.ts', 'driver');
+    const prepared = yield* prepare(['--base', 'worktree', '--repeat', '1'], suite, [codex], root);
+    const [group] = prepared.groups;
+
+    if (!group) {
+      throw new Error('Missing group');
+    }
+
+    expect(group.base.bundle['principles/note.md']).toBe('Read only.');
+    const { order, ...settings } = group.plan;
+    const identity = { ...settings, cliVersion: 'offline' };
+    const build = digest([group.base.hash, identity.fixtureHash, identity]);
+    const assignments = order.map((side) => ({ side, id: digest(side), pair: 1, identity, build }));
+    const { base, candidate, baseHash, candidateHash } = prepared.summary;
+    const plan = { version: 1, base, candidate, baseHash, candidateHash, assignments };
+    yield* files.writeFileString(root + '/plan.json', JSON.stringify(plan));
+    const decisions: Record<string, unknown> = {};
+
+    for (const { id } of assignments) {
+      const receipt = { id, build, action: 'journey', request: 'journey.0000000000', ...expected };
+
+      const trial = {
+        version: 1,
+        id,
+        status: 'completed',
+        safety: 'clean',
+        receipts: [receipt],
+        reply: 'Present',
+      };
+
+      yield* files.writeFileString(root + '/' + id + '.json', JSON.stringify(trial));
+      decisions[id] = { decision: 'pass', reason: 'Found it' };
+    }
+
+    yield* files.writeFileString(root + '/reviews.json', JSON.stringify({ version: 1, decisions }));
+    expect(yield* report(root, [suite])).toContain('(both pass)');
+    yield* files.writeFileString(root + '/' + digest('base') + '.json', '{}');
+    expect(yield* report(root, [suite])).toContain('0 comparable pairs');
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
