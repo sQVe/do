@@ -77,6 +77,13 @@ records, even when they arise in the same discussion.
 - [0050: Reassess after two failed repairs](./0050-reassess-after-two-failed-repairs.md)
 - [0036: Use independent QA to close evidence gaps](./0036-target-independent-qa.md)
 
+### Skill evaluation
+
+- [0063: Separate discovery from revision comparisons](./0063-compare-skill-revisions.md)
+- [0064: Observe skill actions independently](./0064-observe-skill-effects.md)
+- [0065: Bind replay to the reviewed evidence](./0065-bind-reviews-to-evidence.md)
+- [0066: Grade explanations without revealing the revision](./0066-grade-blind.md)
+
 ### Choosing checks
 
 - [0037: Separate what to prove from how to check it](./0037-separate-promises-from-checks.md)
