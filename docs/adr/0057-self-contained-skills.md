@@ -12,13 +12,14 @@ and then to a principle.
 
 ## Decision
 
-Copy each skill with its supporting files. Use relative links that work in
-both the checkout and the installed skill, including links inside playbooks.
+In the checkout, link each skill's `playbooks/` and `principles/` directories
+to the shared sources. At installation, copy their contents into the skill.
+Use the same relative paths in both places.
 
 ## Consequences
 
-Installed skills can share a source file while keeping separate copies on disk.
-Moving the checkout leaves those copies usable.
+A skill can link to `playbooks/fix.md`, which can link to `../principles/check.md`.
+Moving the checkout leaves the installed copies usable.
 
 ## Alternatives considered
 

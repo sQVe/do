@@ -11,7 +11,8 @@ Repeated fixes can fail because they share a mistaken assumption about the cause
 
 After two failed attempts to fix the same problem, stop editing and test the
 assumption behind the repairs. Resume only when new evidence supports a different
-approach. Otherwise, report the blocker and ask the user for help only if needed.
+approach. Otherwise, report the blocker. Ask the user only for a decision,
+information or access the agent cannot obtain on its own.
 
 ## Consequences
 

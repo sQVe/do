@@ -9,8 +9,8 @@ Different checks answer different questions about a change.
 
 ## Decision
 
-Choose evidence according to what the change needs to prove. Run the checks the
-project requires. One run can answer several questions.
+Choose evidence according to what the change needs to prove. One run can
+answer several questions.
 
 | Form | Question |
 | --- | --- |

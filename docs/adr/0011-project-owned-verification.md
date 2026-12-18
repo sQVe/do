@@ -11,7 +11,7 @@ application.
 ## Decision
 
 The project owns its verification instructions and scripts. Its journey index
-lists each user goal, what changes affect it, where to check it and how to prove it.
+lists the goals it covers, what affects them and how to check them.
 Include indirect effects through shared code. `do` helps agents find, create and use
 this guidance.
 

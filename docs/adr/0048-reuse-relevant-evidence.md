@@ -11,7 +11,8 @@ A later commit can leave one journey unchanged and invalidate another.
 
 Record the tested commit with the evidence. Compare later changes with the
 behavior, build and environment the evidence covers. Repeat affected checks
-and any check whose evidence may no longer apply. Always run project-required checks.
+and any check whose evidence may no longer apply. Follow the
+[project check requirements](./0040-select-expensive-checks.md).
 
 ## Consequences
 

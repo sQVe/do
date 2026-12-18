@@ -11,7 +11,6 @@ Treating both as absent could overwrite a user's settings.
 ## Decision
 
 Use Effect's built-in filesystem service and typed errors for installer I/O.
-Keep decisions about what to change in plain TypeScript functions.
 
 ## Consequences
 
