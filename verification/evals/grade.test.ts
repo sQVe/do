@@ -2,8 +2,8 @@ import { it } from '@effect/vitest';
 import { Effect, Schema } from 'effect';
 import { expect } from 'vitest';
 
-import { checkExport } from './fixtures/export/notes.ts';
 import { grade } from './grade.ts';
+import { checkExport } from './investigate/fixtures/export/notes.ts';
 
 const assignment = { id: 'a', build: 'first' };
 const receipt = { ...assignment, output: checkExport(), exit: 1 };

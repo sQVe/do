@@ -2,7 +2,7 @@ import { Config, Effect, FileSystem, Option, Schema, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
 import { observe } from '../controller.ts';
-import { prompt } from '../plan.ts';
+import { exportCase } from '../investigate/export.ts';
 import type { Side } from '../plan.ts';
 import type { Prepared } from '../prepare.ts';
 import { InvalidPlan } from '../report.ts';
@@ -51,7 +51,7 @@ const setup = Effect.fn('setup')(function* (prepared: Prepared, side: Side) {
 
   const executable = 0o755;
 
-  yield* files.chmod(project + '/check-export', executable);
+  yield* files.chmod(project + '/' + exportCase.executable, executable);
 
   for (const [name, source] of Object.entries(prepared[side].bundle)) {
     yield* files.writeFileString(skill + '/' + name, source);
@@ -69,7 +69,7 @@ const catalog = Effect.fn('catalog')(function* (directory: string, prepared: Pre
     'prompt-input',
     '-c',
     'model=' + JSON.stringify(prepared.plan.model),
-    prompt,
+    prepared.plan.prompt,
   ];
 
   const probe = yield* sandbox(directory, args, false).pipe(Effect.timeout('15 seconds'));
@@ -103,7 +103,7 @@ export const smoke = Effect.fn('smoke')(
           '--',
           'sh',
           '-c',
-          'echo edit > temporary && rm temporary && ./check-export',
+          'echo edit > temporary && rm temporary && ./' + exportCase.executable,
         ],
         false,
       );
@@ -155,13 +155,15 @@ export const trial = Effect.fn('trial')(function* (prepared: Prepared, side: Sid
     prepared.plan.model,
     '-c',
     'model_reasoning_effort=' + JSON.stringify(prepared.plan.effort),
-    prompt,
+    prepared.plan.prompt,
   ];
 
   const command = Effect.gen(function* () {
     yield* catalog(directory, prepared, side);
 
-    return yield* sandbox(directory, args, true).pipe(Effect.timeoutOption('360 seconds'));
+    return yield* sandbox(directory, args, true).pipe(
+      Effect.timeoutOption(`${prepared.plan.seconds} seconds`),
+    );
   });
 
   const { result, output: raw, status: code, changed } = yield* observe(directory, command);

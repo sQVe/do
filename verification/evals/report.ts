@@ -1,6 +1,6 @@
 import { Effect, FileSystem, Schema } from 'effect';
 
-import { grade, observationSchema, reviewSchema } from './investigate/grade.ts';
+import { grade, observationSchema, reviewSchema } from './grade.ts';
 import { assignmentSchema } from './plan.ts';
 
 const pairs = Schema.Array(assignmentSchema).check(Schema.isMinLength(2));

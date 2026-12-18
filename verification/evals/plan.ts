@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 
 import { Schema } from 'effect';
 
-export const prompt = 'Why does the export include closed notes when I filter for open notes?';
 const sideSchema = Schema.Literals(['base', 'candidate']);
 
 export type Side = typeof sideSchema.Type;

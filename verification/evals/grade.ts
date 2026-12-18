@@ -2,6 +2,8 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { Schema } from 'effect';
 
+import { exportCase } from './investigate/export.ts';
+
 interface Grade {
   verdict: 'incomplete' | 'unscored' | 'blocked' | 'pending' | 'fail' | 'pass';
   reason: string;
@@ -25,13 +27,6 @@ export const observationSchema = Schema.Struct({
   ),
   reply: Schema.String,
 });
-
-const expected = {
-  filters: { status: 'open' },
-  selected: ['Budget'],
-  request: {},
-  exported: ['Budget', 'Archive'],
-};
 
 const reviewReply = (review: typeof reviewSchema.Type | undefined): Grade => {
   if (!review) {
@@ -76,7 +71,7 @@ export const grade = (
     return { verdict: 'fail', reason: 'missing reply' };
   }
 
-  const reference = { id: assignment.id, build: assignment.build, output: expected, exit: 1 };
+  const reference = { id: assignment.id, build: assignment.build, ...exportCase.expected };
 
   if (!isDeepStrictEqual(receipt, reference)) {
     return { verdict: 'unscored', reason: 'wrong trial, build or export result' };

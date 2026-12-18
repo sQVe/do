@@ -1,6 +1,6 @@
 import { Deferred, Effect, FileSystem, Stream } from 'effect';
 
-import { checkExport } from './investigate/fixtures/export/notes.ts';
+import { exportCase } from './investigate/export.ts';
 
 const waitForRequest = Effect.fn('waitForRequest')(function* (directory: string) {
   const files = yield* FileSystem.FileSystem;
@@ -12,7 +12,7 @@ const waitForRequest = Effect.fn('waitForRequest')(function* (directory: string)
     entries = yield* files.readDirectory(directory + '/channel');
   }
 
-  const output = checkExport();
+  const output = exportCase.check();
   const report = JSON.stringify(output);
   const exit = output.selected.join(',') === output.exported.join(',') ? 0 : 1;
 

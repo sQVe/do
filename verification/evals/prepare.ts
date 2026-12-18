@@ -4,7 +4,8 @@ import { Effect, FileSystem, Random } from 'effect';
 import { Skill } from 'effect/ai';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
-import { digest, order, prompt, stage } from './plan.ts';
+import { exportCase } from './investigate/export.ts';
+import { digest, order, stage } from './plan.ts';
 import { InvalidPlan } from './report.ts';
 
 const valueOption = { type: 'string' } as const;
@@ -114,7 +115,7 @@ export const prepare = Effect.fn('prepare')(function* (args: readonly string[]) 
   const files = yield* FileSystem.FileSystem;
   const fixture: Record<string, string> = {};
 
-  for (const name of ['notes.ts', 'check-export', 'verification/README.md']) {
+  for (const name of exportCase.files) {
     fixture[name] = yield* files.readFileString(
       'verification/evals/investigate/fixtures/export/' + name,
     );
@@ -125,8 +126,8 @@ export const prepare = Effect.fn('prepare')(function* (args: readonly string[]) 
 
   const plan = {
     harness: 'codex',
-    case: 'export',
-    prompt,
+    case: exportCase.name,
+    prompt: exportCase.prompt,
     model: config.model,
     effort: config.effort,
     seconds: 360,
