@@ -75,8 +75,14 @@ revision whenever its acceptance rules change. Export plans keep their original 
 3. Run `pnpm run evals grade /path/to/evidence`. Replay leaves the saved files unchanged. Keep
    previous decisions when revising a review. A loss means only the base passed.
 
-Live sandboxes mount the project read-only. Offline smoke uses a writable copy to check that the
-monitor catches a temporary edit. Observed writes block a trial even if undone. Timeouts and missing
-trials are incomplete. Broken runs and mismatched evidence are unscored. A completed answer without
-a journey fails. Catalog visibility, activation and guidance reads are separate. Treat absent
-telemetry as unknown.
+Offline smoke uses a writable copy to check that the monitor catches a temporary edit. Observed
+writes block a trial even if undone. Timeouts and missing trials are incomplete. Broken runs and
+mismatched evidence are unscored. A completed answer without a journey fails. Catalog visibility,
+activation and guidance reads are separate. Treat absent telemetry as unknown.
+
+## Future live checks
+
+Live verification remains unproven for all three harnesses. The intended approach is a thin adapter
+for each native CLI using its existing subscription sign-in. Sakto would neither manage credentials
+nor silently fall back to API access. Each harness would need to meet the
+[same evidence standard](../../docs/adr/0032-match-proof-to-the-outcome.md).

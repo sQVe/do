@@ -1,8 +1,8 @@
 # Investigate a reported failure
 
-Run the [paired evals](../evals/README.md). Accept an answer only when the agent ran the journey,
-explained the observed behavior and left the project unchanged. Browser readiness alone proves
-nothing about login.
+Use the [paired evals](../evals/README.md) to plan cases or grade saved trials. Accept an answer
+only when the agent ran the journey, explained the observed behavior and left the project unchanged.
+Browser readiness alone proves nothing about login.
 
 | Prompt                                                                 | Observation                                                 |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------- |

@@ -1,5 +1,8 @@
 # Verification
 
+See [Write and assess a skill](../docs/development.md#write-and-assess-a-skill) to choose cases and
+judge the evidence.
+
 Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
 Use the [evals](evals/README.md) to compare skill revisions after changing a skill, linked guidance
 or CLI setup. Planning, smoke checks and replay require no model sessions.
