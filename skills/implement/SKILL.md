@@ -16,6 +16,11 @@ the user request authorizes one.
 Handle only bug fixes and new features, even when invoked directly. Return other changes, including
 refactorings, to the caller without acting.
 
+An unresolved product decision overrides every delivery rule. If a decision about user-visible
+behavior remains open at any stage, stop immediately. Keep partial work intact locally. Return the
+decision, its consequences and the current state to the caller. Do not make further changes or
+publish even a draft PR.
+
 Before editing, read [Verify and review a change](../../playbooks/verify-change.md). Apply its retry
 limit throughout the task. Choose the playbook by the requested outcome.
 
@@ -41,8 +46,9 @@ Before pushing, look for an existing PR for this task across branches.
 - If you find one or cannot confirm where to publish, stop before pushing. Return the local changes,
   evidence and any existing PR link. Leave updates to the caller.
 - Otherwise publish only this task's changes on a new branch. Open a PR ready for review when
-  verification and required review are complete and no defects remain. For any gap or failure, open
-  a draft PR. In the draft itself, name the gap and the next step to resolve it.
+  verification and required review are complete and no defects remain. For a verification gap,
+  missing review or unresolved defect, open a draft PR. In the draft, explain what remains open and
+  how to resolve it.
 
 Confirm the PR targets the intended base branch and its head matches the tested revision. Report the
 change, evidence, PR link and status, and pending checks. If publication fails or you find a

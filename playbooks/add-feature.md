@@ -1,8 +1,8 @@
 # Add a feature
 
-If a decision at any stage affects what users see and the request and project conventions leave it
-open, stop. Return the choice, its consequences and any partial work to the caller. Leave existing
-edits intact. Do not wait, make further changes or publish, even as a draft.
+Check the request and project conventions for decisions that affect what users see. Recheck when the
+caller changes a requirement, even after editing has started. If a decision remains open, keep
+partial edits local and return the decision and its consequences without publishing.
 
 1. Before editing, record an example of what the user should be able to do and what they should
    observe. Identify existing behavior to preserve.
