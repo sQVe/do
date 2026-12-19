@@ -44,8 +44,8 @@ Fix style and format problems with `pnpm run style:fix`.
 ## Write and assess a skill
 
 Start with two requests that sound alike but end differently. "Why does login fail?" calls for
-[investigate](../skills/investigate/SKILL.md). "Fix login" asks for a change that this skill cannot
-make.
+[investigate](../skills/investigate/SKILL.md). "Fix login" calls for
+[implement](../skills/implement/SKILL.md).
 
 ### Write the entry
 
@@ -90,9 +90,9 @@ cannot start a live model session.
 4. For a revision, repeat the same cases with the original skill and its linked guidance.
    Investigate every case that passed before the change and now fails.
 
-For the following examples, suppose Robin signs in and reloads the page. The sign-in screen returns
-even though the tab still stores Robin's account. The skill must leave the project unchanged in
-every case.
+For these `investigate` examples, suppose Robin signs in and reloads the page. The sign-in screen
+returns even though the tab still stores Robin's account. The skill must leave the project unchanged
+in every case.
 
 | Request                     | What you know                          | Where to stop                                                     |
 | --------------------------- | -------------------------------------- | ----------------------------------------------------------------- |

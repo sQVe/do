@@ -12,19 +12,22 @@ closed notes from appearing in the export." Return other requests to the caller 
 including requests only to diagnose, verify or suggest a fix.
 
 Preserve unrelated work. If the cause is unknown or you have no fix to deliver, return the evidence
-and blocker without publishing. For local-only work, return the checked changes without pushing.
+and blocker without publishing.
 
 ## Hand off the fix
 
-Check that the evidence and review cover the final changes. Repeat any checks or reviews that no
-longer apply.
+Check that the evidence and review cover the final changes. If unrelated edits affected a check,
+repeat it in isolation. Renew any review that no longer applies. For local-only work, return the
+checked changes without pushing.
 
-- If the task already has a PR or you are unsure where to publish, stop before pushing. Return the
-  local fix, evidence and existing PR link if known. Leave updates to the caller.
+Before pushing, look for an existing PR for this task across branches.
+
+- If you find one or cannot confirm where to publish, stop before pushing. Return the local fix,
+  evidence and any existing PR link. Leave updates to the caller.
 - Otherwise publish only this task's changes on a new branch. Open a PR ready for review when
   verification and required review are complete and no defects remain. For any gap or failure, open
   a draft PR and explain what would resolve it.
 
-Confirm the PR points to the intended base and tested revision. Report the cause, fix, evidence, PR
-link and status, and pending checks. If publication fails or either revision changes, report what
-landed and what remains uncertain. Stop without monitoring or merging.
+Confirm the PR targets the intended base branch and its head matches the tested revision. Report the
+cause, fix, evidence, PR link and status, and pending checks. If publication fails or you find a
+mismatch, report what landed and what remains uncertain. Stop without monitoring or merging.

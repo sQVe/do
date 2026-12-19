@@ -3,8 +3,8 @@
 See [Write and assess a skill](../docs/development.md#write-and-assess-a-skill) to choose cases and
 judge the evidence.
 
-Use the [implement cases](journeys/implement.md) to test a repair, a missing check, a local fix and
-a diagnosis request. Run them by hand with a live agent.
+Use the [implement cases](journeys/implement.md) to test a repair, a missing check, an existing PR,
+a local fix and a diagnosis request. Run them by hand with a live agent.
 
 Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
 Use the [evals](evals/README.md) to plan an investigate comparison, check fixtures or grade saved

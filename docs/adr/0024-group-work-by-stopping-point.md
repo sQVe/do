@@ -15,8 +15,8 @@ hands off [a PR with its verification status](./0022-publish-verified-changes.md
 
 ## Consequences
 
-"Verify login" uses `investigate` and ends with evidence or a gap. "Set up verification" and
-"Improve offline verification" use `implement`.
+"Verify login" uses `investigate` and ends with evidence or a gap. "Fix login" uses `implement`. The
+first version handles bug fixes. Verification setup and improvements are planned for later.
 
 ## Alternatives considered
 
