@@ -13,6 +13,9 @@ By default, `implement` opens a pull request ready for review after verifying a 
 refactoring. If verification is incomplete, open a draft PR and name the missing evidence. Honor
 requests to keep work local.
 
+If the task already has a PR, return the local changes and the PR link to the caller. Updating an
+existing PR can affect another author's work and the review status they chose.
+
 ## Consequences
 
 If Safari is unavailable, the draft explains which sign-in check remains open.

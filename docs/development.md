@@ -68,6 +68,14 @@ unchanged. If a check writes files, it uses an independent disposable copy. If i
 it skips the check and reports the gap. It saves evidence outside the repository and the copy,
 cleans up and returns its findings.
 
+### Write reusable evals
+
+Give each skill [repeatable cases](../verification/README.md) with a starting state, request,
+expected outcome and forbidden actions. A written procedure with a fixture and a scoring rule is
+enough to start. Reuse an existing fixture when two skills should handle it differently. For
+example, [implement](../verification/journeys/implement.md) must repair the export that
+[investigate](../verification/journeys/investigate.md) leaves unchanged.
+
 ### Walk through a skill by hand
 
 Use this walkthrough for any skill. Only `investigate` has an automated evaluation suite. The runner
@@ -94,6 +102,19 @@ every case.
 | Find out why and fix login. | The request includes a change.         | Return it to the caller before running checks.                    |
 
 ### Assess the evidence
+
+Before marking a new skill or behavior change ready, run the affected cases with a live agent. A
+walkthrough or offline check cannot replace these observations. Keep the PR in draft if a required
+outcome fails or evidence is missing.
+
+- To measure what a skill adds, repeat the same request without the skill. Score the result and the
+  stopping point separately. A correct fix can still miss a local-only request.
+- To compare revisions, keep the model fixed. For a model upgrade, rerun the same cases with the
+  skill fixed. Use fresh projects, keep other settings equal and reverse the order on repeats.
+- Record the prompt, fixture, skill revision, harness, requested and observed model, effort and
+  results per trial. Distinguish seeing a description, reading guidance and acting on it. Keep
+  unknowns explicit. Record actions outside the agent, including edits later undone. Label simulated
+  services and judge explanations without showing the revision.
 
 Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
 skill. For `investigate`, also

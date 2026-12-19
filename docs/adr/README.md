@@ -83,6 +83,7 @@ records, even when they arise in the same discussion.
 - [0064: Observe skill actions independently](./0064-observe-skill-effects.md)
 - [0065: Bind replay to the reviewed evidence](./0065-bind-reviews-to-evidence.md)
 - [0066: Grade explanations without revealing the revision](./0066-grade-blind.md)
+- [0067: Require live evidence for skill changes](./0067-require-live-skill-evidence.md)
 
 ### Choosing checks
 

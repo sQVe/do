@@ -1,0 +1,25 @@
+# ADR 0067: Require live evidence for skill changes
+
+**Date**: 2026-12-19\
+**Status**: Accepted
+
+## Context
+
+A skill can read well and still leave an agent's behavior unchanged. A model upgrade can change that
+behavior even when the skill stays the same.
+
+## Decision
+
+Keep repeatable evals for every skill. Require observed live results on affected cases before a new
+skill or behavior change is ready for review. Rerun the same cases on model upgrades.
+[Compare one change at a time](./0063-compare-skill-revisions.md).
+
+## Consequences
+
+A maintainer can run cases by hand. Missing evidence keeps the PR in draft. A model session costs
+time and quota, so the repository check stays offline.
+
+## Alternatives considered
+
+Walkthroughs alone predict behavior. Requiring a fully automated runner before writing cases would
+delay testing the first useful examples.
