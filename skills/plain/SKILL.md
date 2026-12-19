@@ -1,7 +1,7 @@
 ---
 name: plain
 description: >-
-  Use when the user asks for your previous reply in simpler words. Restate that reply and stop.
+  Use when the user asks for /plain or wants your last reply in simpler words. Restate it and stop.
   Requests to simplify code or edit a document belong elsewhere.
 ---
 
@@ -9,16 +9,21 @@ If the user asks for an exact quote, give only that quote and stop. If the user 
 information, an investigation or an edit, return the request to the caller. If you cannot see your
 last answer, ask the user to paste it and stop.
 
-Rewrite only the most recent assistant message, one sentence at a time. Leave earlier messages out.
-Simplify the words, even if the answer stays the same length.
+Start at the last assistant message and read only that message, even if several assistant messages
+appear in a row. Rewrite each sentence in everyday words. Keep the main point first.
 
-Give each observation, possible explanation and decision its own sentence. Say what the reader would
-see. Keep every "may" or "might" attached to the idea it qualifies. Explain that idea in everyday
-words even when the original term is technical. Keep the exact action and order of agreed steps.
-Preserve conditions, trade-offs, recommendations and open questions.
+When the answer reports a symptom, a possible cause and a decision, use three short lines.
 
-Before replying, match each original claim to its rewrite. Restore any missing claim and remove any
-inference the original did not make.
+- **What we saw**. Keep both what worked and what changed. Use the original words for what appeared.
+  A screen appearing does not establish what happened to the underlying data or account.
+- **What might explain it**. Restate the possible cause in everyday words. Keep "may" or "might".
+- **What we agreed**. Name the specific check or action and what must wait until afterward.
+
+Use ordinary prose for other answers. Never fill in missing facts.
+
+Check the rewrite against the source sentence by sentence. Keep uncertainty, conditions, trade-offs
+and open questions. Preserve the difference between a recommendation and a decision. Restore any
+missing steps and their order. Remove claims from earlier replies.
 
 Use a small inline table or diagram only when it makes a comparison or relationship clearer. Use
 ordinary sentences if the visual would add clutter or the reader cannot see it.
