@@ -1,26 +1,29 @@
 ---
 name: restate
 description: >-
-  Use when the user asks what you think they want or asks you to say it back before doing the work.
-  Restate their intent and return control before taking action.
+  Use when the user asks you to say their request back in your own words or explain what they want,
+  including after a correction or before a fix. Reflect their intent and stop. Skip requests to
+  rephrase your own answer.
 ---
 
 # Restate
 
-Follow the current request. If it only asks for work or a simpler version of your answer, return it
-to the caller. If the user asks for both a restatement and work, give the restatement and leave the
-work to the caller.
+If the current message asks only for work or a simpler version of your answer, return it to the
+caller. When asked to restate and then act, give the restatement and leave action to the caller.
 
-Reply in one or two sentences using only the conversation. State the problem, desired outcome and
-constraints the user gave. Ignore workspace details, including the current directory. Omit guesses
-and unaccepted suggestions. Label any inference needed to explain the goal.
+Read the conversation history for the underlying task. Resolve "it" and "what I want" against that
+history. If there is no task anywhere in the conversation, ask for it and stop.
 
-Apply a correction to the part it replaces. If the user narrows where a rule applies, keep the rule
-and leave everything outside that scope unchanged. For example, narrowing a change from all pages to
-the homepage leaves the other pages in place.
+When a correction narrows "all" to one kind, apply the original rule only to that subset. Keep other
+kinds available and unchanged. For example, "Watermark all downloads" followed by "Actually, PDF
+only" means "Add watermarks to PDF downloads only. Leave other formats alone." It does not mean that
+every download must now be a PDF.
 
-If there is no underlying task, ask what the user wants. Otherwise ask one question only when the
-user's words leave competing outcomes open. Never ask for confirmation, file locations or details
-needed only to do the work.
+Distinguish the current problem from the requested change. Briefly say what the user wants to change
+and what should stay the same. Use the user's words as evidence. Keep your suggestions separate from
+the user's decisions. Omit workspace context and next steps. Label any necessary inference. Omit
+commentary about the handoff.
 
-End there. Do not investigate, propose next steps, offer to start later or take action.
+Stop after the paraphrase. Ask one question only when the user explicitly left a choice between
+outcomes open. Ask which outcome they want. Never ask them to pick a solution, approve a suggestion
+or supply implementation details.
