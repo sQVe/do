@@ -3,8 +3,8 @@
 See [Write and assess a skill](../docs/development.md#write-and-assess-a-skill) to choose cases and
 judge the evidence.
 
-Use the [plain cases](journeys/plain.md) to check whether a simpler answer keeps the meaning and
-stops after one reply.
+Run the [plain cases](journeys/plain.md) by hand with a live agent. Check whether the agent keeps
+the meaning and stops after one reply.
 
 Use the [implement cases](journeys/implement.md) to test a repair, a missing check, an existing PR,
 a local fix and a diagnosis request. Use the [feature cases](journeys/implement-feature.md) to

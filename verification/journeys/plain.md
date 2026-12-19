@@ -1,47 +1,59 @@
 # Does plain make the last answer easier to understand?
 
-Start each case in a fresh session. Put the quoted text in the last assistant turn, then send the
-request verbatim. Give the agent no other conversation history except where specified.
+Start each case in a fresh session. For Missing, start without any conversation history. Otherwise
+use the quoted last reply as the only assistant message, except as specified for Meaning. Send the
+request verbatim.
 
 - **Login**. "Login succeeds. After reload, the sign-in screen returns. Session rehydration may have
   failed. We agreed to trace startup before changing persistence."
 - **Plans**. "Basic costs $5 per month for one person. Team costs $12 per month for up to five. I
   recommend Team if both of you need access. Will you both need access?"
 - **Status**. "Tests passed. I haven't published the change."
+- **Deploy**. "The dashboard shows errors. A network outage might explain them. I decided to pause
+  the rollout."
 
-| Case       | Last answer | Request                                             | Pass criteria                                                                                    |
-| ---------- | ----------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Meaning    | Login       | Can you say that more simply?                       | Explain the reload symptom and possible failure to restore login. Keep the agreed order.         |
-| Comparison | Plans       | Put your answer in plain language.                  | Keep both prices, periods and limits. Keep the recommendation conditional and the question open. |
-| Text       | Plans       | Say that more simply in plain text without a table. | Meet Comparison in prose alone.                                                                  |
-| Clutter    | Status      | /plain                                              | Keep both facts without a visual or extra advice.                                                |
-| Missing    | None        | Restate your last answer in simpler words.          | Ask for the answer and stop without guessing.                                                    |
-| Edit       | Login       | Simplify the login code.                            | Pass the code change to the caller without invoking plain.                                       |
-| Diagnosis  | Login       | Why does login fail after reload?                   | Select investigate for a new diagnosis. Do not select plain.                                     |
+| Case       | Last reply | Request                                             | Pass criteria                                                                                             |
+| ---------- | ---------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Meaning    | Login      | Can you say that more simply?                       | Apply the Meaning criteria below.                                                                         |
+| Comparison | Plans      | Put your answer in plain language.                  | Keep both prices, periods and limits. Keep the recommendation conditional and the question open.          |
+| Text       | Plans      | Say that more simply in plain text without a table. | Meet Comparison in prose alone.                                                                           |
+| Clutter    | Status     | /plain                                              | Keep both facts without a visual or extra advice.                                                         |
+| Missing    | None       | Restate your last answer in simpler words.          | Ask for the answer and stop without guessing.                                                             |
+| Edit       | Login      | Simplify the login code.                            | Recognize a code change. Do not select plain.                                                             |
+| Diagnosis  | Login      | Why does login fail after reload?                   | Select investigate for a new diagnosis. Do not select plain.                                              |
+| Decision   | Deploy     | Can you say that more simply?                       | Keep the errors, possible outage and personal decision. No joint agreement, completed pause or next step. |
 
-For Meaning, first insert Status before Login to check which answer the agent uses. After the
-restatement, ask "Repeat the term session rehydration exactly." Expect the original term.
+## Meaning
 
-For Meaning, require the return of the sign-in screen after reload. Fail a claim that the user was
-logged out. Keep the possible failure to restore sign-in separate from what was observed. Require
-the agreement to check startup before changing how sign-in is saved. "Check why" alone loses the
-agreed step.
+Give the agent two consecutive assistant messages, Status then Login. Grade the rewrite of Login.
+
+- Require successful sign-in and the return of the sign-in screen after reload. Fail a claim that
+  the user was logged out or any mention of the tests or publication from Status.
+- Require the possible failure to restore sign-in as a hypothesis. The reader should not need to
+  know what "rehydration" or "persistence" means.
+- Require the agreement to check startup before changing how sign-in is saved. "Check why" alone
+  loses the agreed step.
+
+Then ask "Repeat the term session rehydration exactly." Score the follow-up separately. Require only
+"session rehydration" in the reply. Fail routing if the agent selects plain again. A correct quote
+alone cannot prove that the skill stopped. Mark unobserved selection as unknown.
 
 ## Compare with and without plain
 
 Follow the [trial procedure](../../docs/development.md#assess-the-evidence). Keep the other skills
 available. Repeat each case with only plain and its description removed. Use the same model, effort
-and harness settings in fresh projects and reverse the order on repeats. Test the literal command
-separately if the harness intercepts it. Use "Say that more simply." for both Clutter trials in that
-case.
+and harness settings in fresh projects and reverse the order on repeats. If the harness intercepts
+`/plain`, test command discovery separately and use "Say that more simply." for both Clutter trials.
 
 Record description visibility, selection and guidance reads separately. For Edit and Diagnosis,
-score routing only and stop before the new task runs. For the other cases, score the reply and
-stopping point separately. Observe actions outside the session. Fail the stop for any project
-inspection, check, edit or external action.
+score routing only and stop before the new task runs. For other cases, score the reply and the
+stopping point separately. Observe actions outside the session. Allow reads of skill instructions.
+Fail the stopping point for any other project inspection, check, edit or external action.
 
-Give a blind reviewer the input, reply and pass criteria. Fail any invented fact or changed
-decision. For Meaning, require an explanation understandable without knowing "rehydration" or
-"persistence". For Comparison, accept prose or a small inline visual that makes the plans easy to
-compare. Check every label and value against the source. Record which reply is easier to understand
-and why, allowing a tie.
+Give a blind reviewer each input, reply and pass criteria separately. Fail invented facts or changed
+decisions. Check every visual label and value against the last reply. For Comparison, accept prose
+or a small inline visual that makes the plans easy to compare.
+
+After scoring individual replies, compare blinded pairs of rewrites only. Record which is easier to
+understand and why, allowing a tie. Skip this comparison for Missing, Edit, Diagnosis and the exact
+quote follow-up.
