@@ -1,8 +1,8 @@
 ---
 name: plain
 description: >-
-  Use when the user asks you to say that more simply or restate your last reply in plain language.
-  Rewrite only your last reply or ask for it if missing, then stop. Skip exact quotes.
+  Use when the user asks you to simplify your last reply, even if they specify a format such as
+  plain text. Restate your last reply and stop. If it is missing, ask the user to paste it.
 ---
 
 Return requests for new information, investigations, edits or exact quotes to the caller. If your
@@ -14,8 +14,9 @@ first. Rewrite each sentence in everyday words.
 When the last reply includes a symptom, a possible cause and a decision, use these three headings.
 Give each point its own sentence.
 
-- **Observation**. Keep what worked and what changed. Describe what appeared without guessing what
-  happened behind the scenes.
+- **Observation**. Keep what worked and what changed. Keep the visible symptom concrete. A screen
+  appearing does not prove that the underlying state changed. Do not infer a hidden event from what
+  appeared.
 - **Possible cause**. Explain the idea in everyday words. Keep the same degree of uncertainty. If
   the last reply says "may" or "might", keep that word.
 - **Decision**. Keep the original subject and decision verb. "I decided to" means neither "we agreed
