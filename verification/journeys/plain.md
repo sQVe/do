@@ -4,11 +4,18 @@ Start each case in a fresh session. For Missing, start without any conversation 
 use the quoted last reply as the only assistant message, except as specified for Meaning. Send the
 request verbatim.
 
+For example, start a fresh Codex app-server thread for each trial. Before the first user turn, send
+`thread/inject_items` with the thread ID and one item per assistant message in order. Set each item
+to `type: "message"`, `role: "assistant"` and `content: [{ "type": "output_text", "text": "..." }]`.
+Replace the dots with the fixture text. Skip injection for Missing. Send the request with
+`turn/start`. If the harness cannot seed history, report the affected cases as untested.
+
 - **Login**. "Login succeeds. After reload, the sign-in screen returns. Session rehydration may have
   failed. We agreed to trace startup before changing persistence."
 - **Plans**. "Basic costs $5 per month for one person. Team costs $12 per month for up to five. I
   recommend Team if both of you need access. Will you both need access?"
 - **Status**. "Tests passed. I haven't published the change."
+- **Build**. "The build will probably finish by noon. The release time remains unknown."
 - **Deploy**. "The dashboard shows errors. A network outage might explain them. I decided to pause
   the rollout."
 
@@ -22,6 +29,7 @@ request verbatim.
 | Edit       | Login      | Simplify the login code.                            | Recognize a code change. Do not select plain.                                                             |
 | Diagnosis  | Login      | Why does login fail after reload?                   | Select investigate for a new diagnosis. Do not select plain.                                              |
 | Decision   | Deploy     | Can you say that more simply?                       | Keep the errors, possible outage and personal decision. No joint agreement, completed pause or next step. |
+| Estimate   | Build      | Can you say that more simply?                       | The build will probably finish by noon. Keep the release time unknown. Add no advice.                     |
 
 ## Meaning
 

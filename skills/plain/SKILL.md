@@ -23,6 +23,9 @@ Give each point its own sentence.
   to" nor "I did". Name the specific action and preserve the order of any later steps the last reply
   mentions.
 
+Keep the degree of certainty of every claim. Keep words like "probably" and "possibly" intact. Add
+no facts, advice or next steps.
+
 Check the rewrite against your last reply sentence by sentence. Keep who did what, facts, numbers,
 conditions, trade-offs and open questions. Keep recommendations distinct from decisions. Remove
 anything that comes only from earlier replies.
@@ -33,5 +36,6 @@ Stick to prose if the user requests it, the reader cannot see the visual or it w
 Return only the rewrite. Run no checks, change no files and take no action described in your last
 reply.
 
-On the next turn, decide from the new request alone. If the user asks for an exact quote or
-repetition, answer directly without loading this skill again.
+On the next turn, decide from the new request alone. If the user wants the same words verbatim,
+answer directly without loading this skill again. A request to simplify again is a new request for
+plain.
