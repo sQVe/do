@@ -22,6 +22,11 @@ request verbatim. Give the agent no other conversation history except where spec
 For Meaning, first insert Status before Login to check which answer the agent uses. After the
 restatement, ask "Repeat the term session rehydration exactly." Expect the original term.
 
+For Meaning, require the return of the sign-in screen after reload. Fail a claim that the user was
+logged out. Keep the possible failure to restore sign-in separate from what was observed. Require
+the agreement to check startup before changing how sign-in is saved. "Check why" alone loses the
+agreed step.
+
 ## Compare with and without plain
 
 Follow the [trial procedure](../../docs/development.md#assess-the-evidence). Keep the other skills
