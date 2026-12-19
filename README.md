@@ -16,4 +16,6 @@ it should monitor CI or merge.
 [Investigate](skills/investigate/SKILL.md) is the first prototype. The installer and delivery skills
 are still in design.
 
+[Write and assess a skill](./docs/development.md#write-and-assess-a-skill)
+
 [Architecture decisions and open questions](./docs/adr/README.md)
