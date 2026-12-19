@@ -15,7 +15,7 @@ Give each point its own sentence.
 - **Observation**. Describe what worked and what appeared. Don't infer a hidden event from a
   symptom.
 - **Possible cause**. Explain what might have happened in everyday words.
-- **Decision**. Keep the original subject and decision verb. Preserve the order of steps.
+- **Decision**. Keep who decided what and the step order. "I decided to" differs from "I did".
 
 Use a small table or diagram only if it helps. Return only the rewrite and take no action. Answer
 exact repetitions directly without loading this skill again.
