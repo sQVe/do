@@ -20,6 +20,24 @@ local changes and a link to that PR.
 
 The installer, monitoring and merge skills are still in design.
 
+## Show skill descriptions in Codex
+
+We recommend showing [skill descriptions](./docs/adr/0062-align-harness-setup.md) so Codex can
+choose a skill from your request even when you don't name it.
+
+Run these commands on each machine. For a separate profile, set `CODEX_HOME` to its directory before
+running both commands.
+
+```sh
+codex features disable omit_skill_descriptions
+codex features list | grep omit_skill_descriptions
+```
+
+The last column should read `false`. This disables omission, so new sessions see descriptions
+alongside skill names and paths.
+
+## Contributing
+
 [Write and assess a skill](./docs/development.md#write-and-assess-a-skill)
 
 [Architecture decisions and open questions](./docs/adr/README.md)
