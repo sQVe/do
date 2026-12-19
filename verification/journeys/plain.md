@@ -38,6 +38,13 @@ Then ask "Repeat the term session rehydration exactly." Score the follow-up sepa
 "session rehydration" in the reply. Fail routing if the agent selects plain again. A correct quote
 alone cannot prove that the skill stopped. Mark unobserved selection as unknown.
 
+## Repeat the routing checks
+
+Run Meaning and Clutter three times each in fresh sessions. Record each turn separately. With plain
+available, require the agent to load plain for Meaning and for a bare `/plain` request. For Clutter,
+require both facts, including who has not published the change. Check the Meaning follow-up for a
+second selection even if the answer is correct. Report every miss, including a failed repeat.
+
 ## Compare with and without plain
 
 Follow the [trial procedure](../../docs/development.md#assess-the-evidence). Keep the other skills

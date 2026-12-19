@@ -1,8 +1,8 @@
 ---
 name: plain
 description: >-
-  Use when the user asks for /plain or wants your last reply in simpler words. Restate your last
-  reply and stop. If it is missing, ask the user to paste it.
+  Use when the user asks for your last reply in simpler words. Always load this skill for a bare
+  /plain request. Restate your last reply once and stop.
 ---
 
 Return requests for new information, investigations, edits or exact quotes to the caller. If your
@@ -31,4 +31,7 @@ Use prose by default. A small inline table or diagram can help clarify a compari
 Stick to prose if the user requests it, the reader cannot see the visual or it would add clutter.
 
 Return only the rewrite. Run no checks, change no files and take no action described in your last
-reply. Stop after this rewrite. Handle the next request independently.
+reply.
+
+On the next turn, decide from the new request alone. If the user asks for an exact quote or
+repetition, answer directly without loading this skill again.
