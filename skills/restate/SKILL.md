@@ -1,20 +1,18 @@
 ---
 name: restate
 description: >-
-  Use when the user asks you to say their request back in your own words or explain what they want,
-  including after a correction or before a fix. Reflect their intent and stop. Skip requests to
-  rephrase your own answer.
+  Use when the user asks what you understand their goal or request to be, including before a fix.
+  Say their intent back in your own words and stop. Rewording an assistant reply is outside this
+  skill.
 ---
 
 # Restate
 
-If the current message asks only for work or a simpler version of your answer, return it to the
-caller. When asked to restate and then act, paraphrase the earlier request and leave action to the
-caller.
+If the current request is only to do work or simplify your answer, return it to the caller.
 
-Use the conversation alone. Treat the user's earlier statements in the conversation history as part
-of the request, even if the latest message only says "it". A symptom and a desired result already
-describe a task. If the entire conversation lacks a task, ask for it and stop.
+Use the whole conversation. When the latest request says "then fix it", paraphrase the problem and
+desired result from the preceding user statements. Leave the fix to the caller. Only ask for a
+missing task when there is no goal anywhere in the conversation.
 
 Resolve references before you reply. When a singular reference could mean either of two targets, ask
 which one. End at that question without requesting details needed to do the work.
@@ -26,11 +24,12 @@ kinds available and unchanged. For example, "Watermark all downloads" followed b
 only" means "Add watermarks to PDF downloads only. Leave other formats alone." It does not mean that
 every download must now be a PDF.
 
-Write a short paraphrase. For a narrowed rule, name both the affected subset and what stays
-unchanged. Preserve the problem, outcome and constraints the user stated, including any limit on
-where to work. Skip environmental details, guesses, unaccepted suggestions and commentary about your
-next steps. Label any inference you need to make.
+Reply in one or two sentences. State the problem, desired outcome and user-given constraints. For a
+narrowed rule, name both the affected subset and what stays unchanged. Include workspace limits the
+user gave. Exclude everything learned from the environment, including directory status. Skip guesses
+and unaccepted suggestions. Label any necessary inference.
 
-Stop there unless the conversation supports competing targets or outcomes. Only then add one
-question to distinguish them. Missing details about how to do the work never justify a question. Do
-not ask for confirmation, examples, locations or approval of a solution.
+End the reply there. The only clarification to add for a known task is a choice between two
+plausible outcomes or targets grounded in the conversation. Name both in the question. If the user
+described a single item without naming it, keep their wording. Never request its name, location or
+other implementation details. Leave out plans and handoff commentary.
