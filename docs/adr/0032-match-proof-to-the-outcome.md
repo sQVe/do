@@ -13,8 +13,8 @@ Exercise the promised behavior under the conditions that matter. An automated te
 proof when it observes that outcome under those conditions.
 
 Apply the same standard to each harness. Offline planning and smoke checks establish only the inputs
-and setup they exercise. Grading saved evidence assesses that trial. A claim about live skill use
-requires an observed model session under the stated conditions.
+and setup they exercise. Grading saved evidence assesses only the recorded trial. A claim about live
+skill use requires an observed model session under the stated conditions.
 
 ## Consequences
 

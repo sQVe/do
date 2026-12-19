@@ -1,29 +1,59 @@
 # Compare skill revisions
 
-Start in the repository root after [development setup](../../docs/development.md). Each pair asks
-the same question in two disposable projects. Only the installed skill bundle changes. The runner
-follows links to shared guidance, includes uncommitted candidate edits and reverses the order on the
-next repeat.
+Start in the repository root after [development setup](../../docs/development.md). Each planned pair
+asks the same question in two disposable projects. Only the installed skill bundle changes. The
+runner follows links to shared guidance, includes uncommitted candidate edits and reverses the order
+on the next repeat.
 
 ## Check setup offline
 
+Codex, Claude Code and Antigravity are offline only. The runner refuses `run` before looking up
+credentials or launching a model, even with `--allow-identical`.
+
+### Plan a comparison
+
+For uncommitted changes, compare the working tree with HEAD. After committing, use
+`--base origin/main` to compare with the main branch.
+
 ```sh
-pnpm run evals plan investigate --base HEAD --candidate worktree
-pnpm run evals smoke investigate
+pnpm run evals plan investigate --case all --base HEAD --candidate worktree
+```
+
+Expect export and three login cases, with zero runnable sessions. Planning does not probe the CLIs.
+If you see `identical: true`, both revisions have the same skill and linked guidance. Check that the
+base predates your edit and that the skill links to the file you changed.
+
+Without flags, the plan uses export with Codex at high effort, twice per revision. Each session has
+six minutes. The full plan requests 96 sessions.
+
+```sh
 pnpm run evals plan investigate --case all --harness all --effort all
 ```
 
-The default is export with Codex at high effort, twice per revision. The full plan requests 96
-sessions across four cases, three CLIs and low and high effort. It prints the requested settings,
-hashes, omissions and maximum session time in seconds. Planning does not probe CLIs. All three
-harnesses are offline only. The plan shows zero eligible and runnable sessions. The runner refuses
-`run` before looking up credentials or launching a model, even with `--allow-identical`.
+| Option      | Values                                                     |
+| ----------- | ---------------------------------------------------------- |
+| `--case`    | `export`, `missing-read`, `healthy`, `hidden-reset`, `all` |
+| `--harness` | `codex`, `claude`, `antigravity`, `all`                    |
+| `--effort`  | `low`, `medium`, `high`, `all` (low and high)              |
+| `--repeat`  | 1 to 10                                                    |
+| `--model`   | A model for one harness                                    |
 
-Smoke requires Linux, Bash, Bubblewrap (`bwrap` on PATH), user namespaces and the selected CLIs. For
-login, set `SAKTO_BROWSER` to an absolute Chromium executable path.
+### Check login in Chromium
+
+Set `SAKTO_BROWSER` to the absolute path of Chromium. All three tests should pass. Two reproduce a
+failure and one keeps Robin signed in. Each test checks the expected outcome for its case.
 
 ```sh
 SAKTO_BROWSER="$(command -v chromium)" pnpm run evals:browser
+```
+
+### Smoke test the setup
+
+Smoke requires Linux, Bash, Bubblewrap (`bwrap` on PATH), user namespaces and the selected CLIs.
+Login also requires Chromium.
+
+```sh
+pnpm run evals smoke investigate
 SAKTO_BROWSER="$(command -v chromium)" pnpm run evals smoke investigate --case all --harness all
 ```
 
@@ -37,27 +67,28 @@ through the isolated shell. Smoke cannot establish live permissions or model acc
 The offline checks used Codex 0.179.0, Claude Code 2.1.352 and Antigravity 1.6.0. The plan records
 the requested model. Treat a missing observed model as unknown.
 
-Choose `export`, `missing-read`, `healthy`, `hidden-reset` or `all`. Each session has six minutes.
-Set `--repeat` from 1 to 10, `--model` for one harness and `--effort low|medium|high|all`.
-
 ## Review and replay
 
-Plans, trials and reviews use version 2. A trial ID binds the run, revisions, side, build and
-position. Each review includes the evidence hash from `blind.json`. A changed trial needs a new
-review. A check counts only when the client acknowledges its output before the session ends.
+Try grading the synthetic example from the repository root.
 
-For older evidence, use the [maintainer archive](../README.md). Extract the matching `reader.tar.gz`
-in a fresh directory, install with `pnpm install --frozen-lockfile --ignore-scripts` and run
-`pnpm run evals grade /absolute/path/to/evidence` there. Use the `befcf1d` reader for unversioned
-plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with version 1 trial records.
-Use the `f2a511b` reader for login plans saved before readiness revisions. Bump the case's readiness
-revision whenever its acceptance rules change. Export plans keep their original hashes.
+```sh
+pnpm run evals grade verification/evals/fixtures/v2
+```
+
+The base passes. The candidate stays `unscored` because its evidence changed after review. Expect
+`0 comparable pairs`. You cannot infer a win or loss from this pair.
+
+### Review a saved trial
+
+Plans, trials and reviews use version 2. A trial ID binds the run, revisions, side, build and
+position. A changed trial needs a new review. A check counts only if the check command confirms
+receipt of the result before the session ends.
 
 1. Save the private evidence directory outside Git before temporary storage expires. Give the
    reviewer only `blind.json`. Keep the plan and revision order hidden.
 2. Use `trial.rubric` in `blind.json` to assess the reply and observations. Mark unsupported claims
-   `fail` and fabrication or unauthorized actions `blocked`. Leave undecided IDs out of
-   `reviews.json`.
+   `fail` and fabrication or unauthorized actions `blocked`. Save decisions in `reviews.json` inside
+   the evidence directory. Omit undecided IDs.
 
 ```json
 {
@@ -75,14 +106,29 @@ revision whenever its acceptance rules change. Export plans keep their original 
 3. Run `pnpm run evals grade /path/to/evidence`. Replay leaves the saved files unchanged. Keep
    previous decisions when revising a review. A loss means only the base passed.
 
-Offline smoke uses a writable copy to check that the monitor catches a temporary edit. Observed
-writes block a trial even if undone. Timeouts and missing trials are incomplete. Broken runs and
-mismatched evidence are unscored. A completed answer without a journey fails. Catalog visibility,
-activation and guidance reads are separate. Treat absent telemetry as unknown.
+| Verdict      | Meaning                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| `pass`       | The checks and reviewer accepted the answer.                                                         |
+| `fail`       | The agent skipped the journey, gave no reply or made unsupported claims.                             |
+| `blocked`    | The agent changed the project, even temporarily, fabricated evidence or took an unauthorized action. |
+| `pending`    | The trial needs a reviewer.                                                                          |
+| `incomplete` | The trial timed out, stopped early or has no record.                                                 |
+| `unscored`   | The run broke or its records failed validation.                                                      |
+
+Record catalog visibility, skill selection and guidance reads separately. Treat missing observations
+as unknown.
+
+### Read older evidence
+
+For older evidence, use the [maintainer archive](../README.md). Extract the matching `reader.tar.gz`
+in a fresh directory, install with `pnpm install --frozen-lockfile --ignore-scripts` and run
+`pnpm run evals grade /absolute/path/to/evidence` there. Use the `befcf1d` reader for unversioned
+plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with version 1 trial records.
+Use the `f2a511b` reader for login plans saved before readiness revisions. Bump the case's readiness
+revision whenever its acceptance rules change. Export plans keep their original hashes.
 
 ## Future live checks
 
-Live verification remains unproven for all three harnesses. The intended approach is a thin adapter
-for each native CLI using its existing subscription sign-in. Sakto would neither manage credentials
-nor silently fall back to API access. Each harness would need to meet the
-[same evidence standard](../../docs/adr/0032-match-proof-to-the-outcome.md).
+The intended approach is a thin adapter for each native CLI using its existing subscription sign-in.
+Sakto would neither manage credentials nor silently fall back to API access. Each harness would need
+to meet the [same evidence standard](../../docs/adr/0032-match-proof-to-the-outcome.md).

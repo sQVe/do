@@ -9,8 +9,8 @@ A saved verdict can outlive the trial or grading rules that justified it.
 
 ## Decision
 
-Version saved records. Check trial identity, build, prompt and rubric on replay. Bind each review to
-the digest of the observations and reply. Grade without rewriting the source evidence.
+Apply a saved review only to the exact evidence and grading rules it covered. Preserve the original
+records when grading them again.
 
 ## Consequences
 

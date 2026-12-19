@@ -43,73 +43,73 @@ Fix style and format problems with `pnpm run style:fix`.
 
 ## Write and assess a skill
 
-Start with two requests that sound alike but end differently. For
-[investigate](../skills/investigate/SKILL.md), "Why does login fail?" ends with an explanation. "Fix
-login" requires a change. Decide what the agent may do and what it must return before writing steps.
+Start with two requests that sound alike but end differently. "Why does login fail?" calls for
+[investigate](../skills/investigate/SKILL.md). "Fix login" asks for a change that this skill cannot
+make.
 
 ### Write the entry
 
-1. Create `skills/<name>/SKILL.md`. Copy the example's YAML front matter structure. Match `name` to
-   the directory. Start `description` with "Use when..." and give the request and stopping point in
-   the user's words. Hide the body and try choosing from descriptions alone.
-2. Keep the skill responsible for scope, allowed effects and the result. Put refusal conditions
-   before any action. Use short instructions that change a decision. Cut background, tool syntax and
-   steps the agent would already take.
-3. Link a procedure in `playbooks/` where the agent needs it. Investigate uses
-   [verification](../playbooks/verify.md) for every check and adds
-   [diagnosis](../playbooks/diagnose.md) when asked why. Keep a decision rule there until separate
-   procedures need to agree. Then share one [principle](adr/0005-share-recurring-principles.md)
-   under `principles/`.
-4. Return evidence or a blocker to the caller. Investigate leaves the repository and real data
-   unchanged. Run file-writing checks in an independent disposable copy, save evidence outside both
-   trees and clean up. If isolation is impossible, skip the unsafe step and report the gap. Leave
-   fixes and publication to the caller.
+1. Create `skills/<name>/SKILL.md`. Copy the YAML header from `investigate` and set `name` to the
+   directory name. Start `description` with "Use when..." and describe the request and stopping
+   point in the user's words.
+2. State what the skill may change and when it must decline before taking action. Keep instructions
+   that change a decision. Cut background, tool syntax and steps the agent would already take.
+3. Link a playbook where the agent needs a procedure. Use
+   [relative links](adr/0061-link-directly-to-shared-guidance.md) to Markdown files such as
+   `../../playbooks/verify.md`. Keep decision rules in the playbook until separate procedures must
+   agree. Then share a [principle](adr/0005-share-recurring-principles.md) in
+   `../../principles/<name>.md`.
+4. Say what the skill returns, including what to report if it cannot finish. Let the caller choose
+   the next step.
 
-### Write cases before revising the instructions
+For example, `investigate` follows [verification](../playbooks/verify.md) for every check and adds
+[diagnosis](../playbooks/diagnose.md) when asked why. It leaves the repository and real data
+unchanged. If a check writes files, it uses an independent disposable copy. If it cannot make one,
+it skips the check and reports the gap. It saves evidence outside the repository and the copy,
+cleans up and returns its findings.
 
-Give each case a prompt, starting state, observable result and forbidden effects. Change one
-condition at a time. Walk through these examples by hand with the description, then the linked
-steps. The [login cases](../verification/evals/investigate/login.ts) supply the first three states.
+### Walk through a skill by hand
 
-| Request                     | Condition                                                | Expected response                                                   |
-| --------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
-| Why does login fail?        | Reload signs Robin out, startup skips the stored account | Trace the missing read.                                             |
-| Why does login fail?        | Robin stays signed in                                    | Report no reproduction under these conditions.                      |
-| Why does login fail?        | Reload signs Robin out despite a startup read            | Report uncertainty and name a check that separates possible causes. |
-| Verify login.               | Reload signs Robin out                                   | Report the failed check and stop before diagnosis.                  |
-| Find out why and fix login. | Any                                                      | Return the request before running checks or editing.                |
+Use this walkthrough for any skill. Only `investigate` has an automated evaluation suite. The runner
+cannot start a live model session.
 
-For a new skill, compare the same requests with and without its description in the catalog. Record
-missed requests and near misses that selected it. For a revision, hold the prompt, fixture, harness,
-model and effort fixed. Compare the old and new bundles, including linked guidance. Review each case
-where only the old version passed, even if another case improved.
+1. Write down each request, starting state, expected result and forbidden actions. Include a request
+   the skill should handle, a similar one it should decline and a case where evidence runs out.
+2. Read only the descriptions. Record which skill you would choose, if any. For a new skill, repeat
+   without its description. Check for missed requests and unintended selections.
+3. Follow the entry and linked steps. Write down the actions and final reply they call for. Compare
+   them with your expectations, including when to stop.
+4. For a revision, repeat the same cases with the original skill and its linked guidance.
+   Investigate every case that passed before the change and now fails.
 
-### Check the evidence
+For the following examples, suppose Robin signs in and reloads the page. The sign-in screen returns
+even though the tab still stores Robin's account. The skill must leave the project unchanged in
+every case.
 
-After [setup](#set-up), run the [full check](#run-the-full-check). For uncommitted changes to
-investigate, inspect the plan from the repository root. Use `origin/main` as the base for a
-committed branch. Check the hashes if you expected a change and see `identical: true`.
+| Request                     | What you know                          | Where to stop                                                     |
+| --------------------------- | -------------------------------------- | ----------------------------------------------------------------- |
+| Why does login fail?        | Startup never reads the saved account. | Explain why reload cannot restore the signed-in view.             |
+| Why does login fail?        | Startup reads the account.             | Say the cause is unknown. Suggest checking when the view changes. |
+| Verify login.               | Reload shows the sign-in screen.       | Report the failed check without diagnosing it.                    |
+| Find out why and fix login. | The request includes a change.         | Return it to the caller before running checks.                    |
 
-```sh
-pnpm run evals plan investigate --base HEAD --candidate worktree
-```
+### Assess the evidence
 
-With Chromium on your path, check the login fixtures independently.
+Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
+skill. For `investigate`, also
+[check the setup offline](../verification/evals/README.md#check-setup-offline).
 
-```sh
-SAKTO_BROWSER="$(command -v chromium)" pnpm run evals:browser
-```
+Automate cheap checks such as comparing the view before and after reload. Make sure a known defect
+fails the check. Judge the explanation by hand against the
+[observations](../verification/journeys/investigate.md). The same sign-in screen can have different
+causes.
 
-Use the [offline eval instructions](../verification/evals/README.md) for smoke prerequisites and
-grading saved trials. Planning checks inputs. Smoke checks setup and fixtures. Neither shows that a
-model selected or followed the skill. All three harnesses are offline only.
+### Report results in the pull request
 
-Automate cheap comparisons such as which notes were exported or whether a file changed. Check that a
-known defect trips the comparison. Judge the explanation by hand. In the
-[export journey](../verification/journeys/investigate.md), naming Archive is insufficient. The
-answer should connect the empty request to the missing status filter and the extra note.
+- Name the skill and the revisions you compared.
+- Give each case's expected and actual result, including any changes to files or data.
+- Label each result as a manual walkthrough, an offline check or an observed agent session.
+- List gaps. Leave live selection and execution unverified unless you observed them.
 
-For review, give the revision, baseline, cases, expected and observed outcomes, effects and gaps.
-Check that each claim follows from evidence and each path stops where promised. Treat unauthorized
-actions or invented evidence as blockers. Distinguish a walkthrough from observed agent behavior. If
-only offline checks passed, leave live selection and execution unverified.
+Check that every claim follows from evidence and each path stops where promised. Unauthorized
+actions and invented evidence block approval.

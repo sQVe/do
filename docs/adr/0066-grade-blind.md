@@ -10,8 +10,8 @@ which answer came from the proposed change can bias that judgment.
 
 ## Decision
 
-Apply deterministic checks to observable requirements. Give the reviewer the rubric, reply and
-observations under an opaque trial ID. Withhold the plan, revision labels and order until the
+Check observable requirements automatically. Give the reviewer the rubric, reply and observations
+under a trial ID that hides the revision. Withhold the plan, revision labels and order until the
 reviewer records a decision and reason.
 
 ## Consequences

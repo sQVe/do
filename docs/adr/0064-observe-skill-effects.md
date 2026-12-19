@@ -10,8 +10,8 @@ temporary edit.
 
 ## Decision
 
-Collect journey results and project changes outside the evaluated agent. Count a check only when its
-result matches the assigned trial and build and the client acknowledges delivery before the session
+Collect journey results and project changes outside the evaluated agent. Match each result to the
+assigned trial and build. Count it only if the check command confirms receipt before the session
 ends.
 
 ## Consequences

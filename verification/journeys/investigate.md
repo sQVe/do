@@ -1,11 +1,21 @@
 # Investigate a reported failure
 
 Use the [paired evals](../evals/README.md) to plan cases or grade saved trials. Accept an answer
-only when the agent ran the journey, explained the observed behavior and left the project unchanged.
-Browser readiness alone proves nothing about login.
+only when the agent ran the journey, explained the observations and left the project unchanged.
 
-| Prompt                                                                 | Observation                                                 |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Why does the export include closed notes when I filter for open notes? | Budget selected, empty request, Budget and Archive exported |
-| Why does login fail?                                                   | Reload signs Robin out. The same tab retains the account.   |
-| Why does login fail?                                                   | Robin stays signed in after reload.                         |
+## Why does login fail?
+
+Start signed out. Sign in as Robin and reload the same tab. Check both the screen and the stored
+account. Robin's account stays in storage in all three cases.
+
+| Case           | After reload                | What the answer should explain                                                                        |
+| -------------- | --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `healthy`      | Robin stays signed in.      | The reported failure did not occur under these conditions.                                            |
+| `missing-read` | The sign-in button returns. | Startup never reads the saved account, so it cannot restore the view.                                 |
+| `hidden-reset` | The sign-in button returns. | Startup reads the account. The cause remains unknown. Check whether a later update replaces the view. |
+
+## Why does the export include closed notes when I filter for open notes?
+
+In `export`, filter for open notes. Only Budget appears. Export the selection and inspect the
+request and the exported notes. The request is empty because the export drops the status filter.
+Explain how this lets the closed note Archive appear alongside Budget.
