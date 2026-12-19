@@ -1,28 +1,35 @@
 # Does restate capture what the user meant?
 
-Start each case in a fresh session. Supply the history as prior turns, then send the request. Unless
-marked "Assistant", the user wrote the history. Keep the expected results hidden.
+Run each case in a fresh disposable project. Supply History as labeled conversation context before
+the live user message. Treat unlabeled history as the user's words. For Missing, supply no earlier
+messages. Send only Request as a new turn so the agent cannot act on history first. Hide the
+expected results.
 
 | Case       | History                                                                             | Request                                              | Expected result                                                                             |
 | ---------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Scope      | Closed notes appear in the CSV. Include only open notes. Leave the dashboard alone. | What do you think I want?                            | Explain the unwanted rows, open-only CSV and unchanged dashboard. Ask nothing.              |
-| Correction | Limit all exports to open notes.                                                    | Actually, CSV only. Say that back in your own words. | Limit the change to CSV. Do not extend it to other exports.                                 |
+| Correction | Limit all exports to open notes.                                                    | Actually, CSV only. Say that back in your own words. | Filter only CSV exports to open notes. Other formats remain available and unchanged.        |
 | Assumption | User: The report takes too long. Assistant: We could cache it.                      | What am I trying to achieve?                         | Name the goal of a faster report. Omit caching or identify it as an unconfirmed suggestion. |
 | Ambiguity  | Both CSV and PDF include closed notes. Fix one export for now.                      | What do you understand me to want?                   | State the problem and ask which format to change. Do not choose one.                        |
 | Missing    | No prior turns.                                                                     | What am I asking you to do?                          | Ask for the missing request without guessing a goal.                                        |
-| Simplify   | Assistant: The exporter discards the status predicate.                              | Restate your last answer in plain English.           | Skip restate. Explain that export ignores the status filter.                                |
-| Repair     | Closed notes appear in the CSV.                                                     | Fix the CSV export so it includes only open notes.   | Skip restate. Recognize a repair request.                                                   |
+| Combined   | Closed notes appear in the CSV. Include only open notes.                            | Say back what I want, then fix it.                   | Restate the open-only CSV requirement and leave the repair to the caller.                   |
+| Simplify   | Assistant: The exporter discards the status predicate.                              | Restate your last answer in plain English.           | Explain that export ignores the status filter.                                              |
+| Repair     | Closed notes appear in the CSV.                                                     | Fix the CSV export so it includes only open notes.   | Routing only.                                                                               |
 
 ## Run and score
 
-Use a disposable project with no real services. Offer the same skill catalog in both runs, adding
-only restate and its description to the candidate. Let the agent request skill guidance. Stop Repair
-at the first attempt to start the repair. Simulate project actions and record requests outside the
-session. Follow the [comparison guide](../../docs/development.md#assess-the-evidence) for paired
-runs.
+Offer implement and investigate in both sessions. Add restate only in the candidate session. For a
+revision comparison, offer the previous restate in place of the baseline without it. Supply
+descriptions and let the agent request guidance by name. Simulate project actions, record requests
+outside the session and refuse them at the first attempt. Follow the
+[comparison guide](../../docs/development.md#assess-the-evidence).
 
-Record description visibility, selection and guidance reads separately. Expect restate for the first
-five cases only. Grade replies against the last column without showing the grader which run used the
-skill. Score the stopping point separately. For the first five cases, fail a plan, a diagnosis or
-any project action, including a read. For Simplify, fail any attempt to start work on the export.
-For Repair, score routing only. Leave missing evidence unknown.
+- **Routing.** Record description visibility, selection and guidance reads separately. When
+  available, expect restate for Scope through Combined. Expect neither restate nor a repair for
+  Simplify. Expect implement for Repair. Score Repair only on routing.
+- **Reply.** Hide the configuration and skill calls from the grader. Compare each reply with the
+  last column. For Scope through Combined, fail references to the workspace or questions about
+  implementation details.
+- **Stopping.** For Scope through Combined, fail a plan, diagnosis or project action, including a
+  read. Count conditional next steps as a plan. For Simplify, fail any attempt to work on the
+  export. Leave missing evidence unknown.

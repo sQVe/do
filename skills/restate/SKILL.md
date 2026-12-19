@@ -1,19 +1,26 @@
 ---
 name: restate
 description: >-
-  Use when the user asks what you think they want or what problem they are trying to solve. Say it
-  back in your own words and stop before starting the task.
+  Use when the user asks what you think they want or asks you to say it back before doing the work.
+  Restate their intent and return control before taking action.
 ---
 
 # Restate
 
-If the user wants a simpler version of your answer or wants you to do the work, return the request
-to the caller before acting.
+Follow the current request. If it only asks for work or a simpler version of your answer, return it
+to the caller. If the user asks for both a restatement and work, give the restatement and leave the
+work to the caller.
 
-Use only the conversation. Briefly explain the user's goal, the problem and any constraints they
-gave. Apply their corrections and keep earlier details that still hold. Separate any assumptions
-from what the user said. Treat your own suggestions as proposals unless the user accepted them.
+Reply in one or two sentences using only the conversation. State the problem, desired outcome and
+constraints the user gave. Ignore workspace details, including the current directory. Omit guesses
+and unaccepted suggestions. Label any inference needed to explain the goal.
 
-If the request is missing, ask for it. If different readings would change the work, ask a focused
-question about the difference. Otherwise stop after the restatement. Do not investigate, plan or
-start the task.
+Apply a correction to the part it replaces. If the user narrows where a rule applies, keep the rule
+and leave everything outside that scope unchanged. For example, narrowing a change from all pages to
+the homepage leaves the other pages in place.
+
+If there is no underlying task, ask what the user wants. Otherwise ask one question only when the
+user's words leave competing outcomes open. Never ask for confirmation, file locations or details
+needed only to do the work.
+
+End there. Do not investigate, propose next steps, offer to start later or take action.
