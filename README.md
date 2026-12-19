@@ -13,6 +13,9 @@ with a fix and proof that it works.
 If the agent can't verify the fix, it opens a draft and tells you what's missing. You decide whether
 it should monitor CI or merge.
 
+[Catch up](skills/catch-up/SKILL.md) checks whether an old task still needs work and suggests what
+to do next.
+
 [Investigate](skills/investigate/SKILL.md) explains failures and checks outcomes.
 [Implement](skills/implement/SKILL.md) fixes bugs. Ask to keep a fix local so the agent does not
 push or open a PR. If the task already has a PR, you get the local fix and a link to that PR.

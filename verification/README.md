@@ -3,6 +3,9 @@
 See [Write and assess a skill](../docs/development.md#write-and-assess-a-skill) to choose cases and
 judge the evidence.
 
+Use the [catch-up cases](journeys/catch-up.md) to check how an agent handles stale thread history,
+replacement PRs and missing evidence.
+
 Use the [implement cases](journeys/implement.md) to test a repair, a missing check, an existing PR,
 a local fix and a diagnosis request. Run them by hand with a live agent.
 
