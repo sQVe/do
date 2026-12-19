@@ -1,14 +1,19 @@
 ---
 name: implement
 description: >-
-  Use when the user asks to fix broken behavior or add a feature. Hand off a verified pull request,
-  a draft explaining missing evidence, or local changes on request.
+  Use when the user requests a code change to fix broken behavior or add a feature. Exclude
+  advice-only questions. Hand off a verified pull request, a draft explaining missing evidence, or
+  local changes on request.
 ---
 
 # Implement
 
-Choose the playbook by the outcome the user wants. Return other requests to the caller before
-acting, including requests only to diagnose, verify or suggest an approach.
+First check whether the user asked you to change the project. "How would you add a feature?" asks
+for advice. Return advice, diagnosis and verification requests to the caller without editing,
+running the change playbooks or publishing. Project conventions describe how to make a change. Only
+the user request authorizes one.
+
+For a requested change, choose the playbook by the outcome.
 
 - Restore expected behavior, such as "Fix login" or "Stop exporting closed notes." Follow
   [Fix a bug](../../playbooks/fix-bug.md).
