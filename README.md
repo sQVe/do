@@ -13,8 +13,9 @@ with a fix and proof that it works.
 If the agent can't verify the fix, it opens a draft and tells you what's missing. You decide whether
 it should monitor CI or merge.
 
-[Investigate](skills/investigate/SKILL.md) is the first prototype. The installer and delivery skills
-are still in design.
+[Investigate](skills/investigate/SKILL.md) explains failures and checks outcomes.
+[Implement](skills/implement/SKILL.md) fixes bugs. Ask to keep a fix local to skip publication. The
+installer, monitoring and merge skills are still in design.
 
 [Write and assess a skill](./docs/development.md#write-and-assess-a-skill)
 
