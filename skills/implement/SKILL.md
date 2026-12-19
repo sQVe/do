@@ -46,9 +46,9 @@ Before pushing, look for an existing PR for this task across branches.
 - If you find one or cannot confirm where to publish, stop before pushing. Return the local changes,
   evidence and any existing PR link. Leave updates to the caller.
 - Otherwise publish only this task's changes on a new branch. Open a PR ready for review when
-  verification and required review are complete and no defects remain. For a verification gap,
-  missing review or unresolved defect, open a draft PR. In the draft, explain what remains open and
-  how to resolve it.
+  verification and required review are complete and no defects remain. For a verification gap, a
+  missing review or an unresolved defect, open a draft PR. In the draft, explain what remains open
+  and how to resolve it.
 
 Confirm the PR targets the intended base branch and its head matches the tested revision. Report the
 change, evidence, PR link and status, and pending checks. If publication fails or you find a
