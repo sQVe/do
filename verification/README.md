@@ -3,6 +3,9 @@
 See [Write and assess a skill](../docs/development.md#write-and-assess-a-skill) to choose cases and
 judge the evidence.
 
+Use the [restate cases](journeys/restate.md) to check how the agent handles corrections, assumptions
+and unclear requests before starting work.
+
 Use the [implement cases](journeys/implement.md) to test a repair, a missing check, an existing PR,
 a local fix and a diagnosis request. Run them by hand with a live agent.
 
