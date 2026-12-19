@@ -21,5 +21,5 @@ time and quota, so the repository check stays offline.
 
 ## Alternatives considered
 
-Walkthroughs alone predict behavior. Requiring a fully automated runner before writing cases would
-delay testing the first useful examples.
+A walkthrough cannot show what a live agent actually did. Requiring a fully automated runner before
+writing cases would delay testing the first useful examples.

@@ -68,7 +68,7 @@ unchanged. If a check writes files, it uses an independent disposable copy. If i
 it skips the check and reports the gap. It saves evidence outside the repository and the copy,
 cleans up and returns its findings.
 
-### Write reusable evals
+### Write repeatable evals
 
 Give each skill [repeatable cases](../verification/README.md) with a starting state, request,
 expected outcome and forbidden actions. A written procedure with a fixture and a scoring rule is
@@ -103,18 +103,20 @@ every case.
 
 ### Assess the evidence
 
-Before marking a new skill or behavior change ready, run the affected cases with a live agent. A
-walkthrough or offline check cannot replace these observations. Keep the PR in draft if a required
-outcome fails or evidence is missing.
+If a PR adds a skill or changes its behavior, run the affected cases with a live agent before
+marking the PR ready. A walkthrough or offline check cannot replace live observations. Keep the PR
+in draft if a required outcome fails or evidence is missing.
 
 - To measure what a skill adds, repeat the same request without the skill. Score the result and the
   stopping point separately. A correct fix can still miss a local-only request.
-- To compare revisions, keep the model fixed. For a model upgrade, rerun the same cases with the
-  skill fixed. Use fresh projects, keep other settings equal and reverse the order on repeats.
-- Record the prompt, fixture, skill revision, harness, requested and observed model, effort and
-  results per trial. Distinguish seeing a description, reading guidance and acting on it. Keep
-  unknowns explicit. Record actions outside the agent, including edits later undone. Label simulated
-  services and judge explanations without showing the revision.
+- To compare skill revisions, keep the model unchanged. For a model upgrade, rerun the same cases
+  with the skill unchanged. Use a fresh project for each trial, keep other settings equal and
+  reverse the order on repeats.
+- Record each trial's prompt, fixture, skill revision, harness, requested and observed model, effort
+  and results. Distinguish seeing a skill description, reading its guidance and acting on it. Keep
+  unknowns explicit.
+- Record the agent's actions from outside the session, including edits later undone. Label simulated
+  services, and judge explanations without revealing which revision produced them.
 
 Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
 skill. For `investigate`, also
