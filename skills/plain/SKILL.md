@@ -1,8 +1,8 @@
 ---
 name: plain
 description: >-
-  Use when the user asks you to simplify your last reply, even if they specify a format such as
-  plain text. Restate your last reply and stop. If it is missing, ask the user to paste it.
+  Use when the user asks for /plain or wants your last reply in simpler words. Restate your last
+  reply and stop. If it is missing, ask the user to paste it.
 ---
 
 Return requests for new information, investigations, edits or exact quotes to the caller. If your
@@ -23,9 +23,9 @@ Give each point its own sentence.
   to" nor "I did". Name the specific action and preserve the order of any later steps the last reply
   mentions.
 
-Check the rewrite against your last reply sentence by sentence. Keep facts, numbers, conditions,
-trade-offs and open questions. Keep recommendations distinct from decisions. Remove anything that
-comes only from earlier replies.
+Check the rewrite against your last reply sentence by sentence. Keep who did what, facts, numbers,
+conditions, trade-offs and open questions. Keep recommendations distinct from decisions. Remove
+anything that comes only from earlier replies.
 
 Use prose by default. A small inline table or diagram can help clarify a comparison or relationship.
 Stick to prose if the user requests it, the reader cannot see the visual or it would add clutter.
