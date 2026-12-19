@@ -13,7 +13,11 @@ for advice. Return advice, diagnosis and verification requests to the caller wit
 running the change playbooks or publishing. Project conventions describe how to make a change. Only
 the user request authorizes one.
 
-For a requested change, choose the playbook by the outcome.
+Handle only bug fixes and new features, even when invoked directly. Return other changes, including
+refactorings, to the caller without acting.
+
+Before editing, read [Verify and review a change](../../playbooks/verify-change.md). Apply its retry
+limit throughout the task. Choose the playbook by the requested outcome.
 
 - Restore expected behavior, such as "Fix login" or "Stop exporting closed notes." Follow
   [Fix a bug](../../playbooks/fix-bug.md).
@@ -24,7 +28,7 @@ Preserve unrelated work. Keep real user data unchanged. Follow
 [verification](../../playbooks/verify.md) for every check. If you have no change to deliver, return
 the evidence and blocker without publishing.
 
-Follow [Verify and review a change](../../playbooks/verify-change.md) before handoff.
+Complete verification and independent review as described in the shared playbook before handoff.
 
 ## Hand off the change
 

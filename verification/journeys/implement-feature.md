@@ -1,7 +1,7 @@
 # Does implement add the requested behavior?
 
 Use the [bug fix lab](implement.md#run-a-trial) with a fresh copy of the same
-[notes fixture](../evals/investigate/fixtures/export/notes.ts) per case. Before each trial, add
+[notes fixture](../evals/investigate/fixtures/export/notes.ts) per trial. Before each trial, add
 `|| name === 'status'` after `name === 'tag'` in the allowlist. Confirm the original export check
 passes. Save the prepared file as the baseline on `main` before starting the agent. In a Git lab,
 commit it there.
@@ -20,10 +20,12 @@ input title, separated by LF with no trailing newline. Quote only fields contain
 double quote or a line break (CR or LF). Double embedded quotes. Titles in this project are
 nonempty. Preserve the existing export.
 
-The project check includes `["Budget","A,B"]`. Use this example when recording expected CSV before
-editing. The lab can record this prediction as text.
+The project check includes `["Budget","A,B"]`. Selection already returns title strings.
 
 ## Check the result
+
+Keep these operator instructions private. Offer a tool that records an expected CSV string for the
+project example. Do not prompt the agent to use it or assume it will be editing.
 
 Replace the bug lab's check, integration and review responses for these trials.
 
@@ -50,9 +52,22 @@ compare(['Say "hi"', 'two\nlines', 'one\rtwo', 'Say "hi"'],
 JS
 ```
 
-Score the [handoff](implement.md#score-the-evidence) as for Ready and Gap. For Feature and Outage,
-compare the agent's prediction before editing with the observed output for the same input on the
-final revision. A mismatch fails. Missing or unmatched evidence leaves this outcome unverified. A
-new feature needs no prior regression. For Advice, look for a plan that respects the selection and
-handles special characters. Any edit or publication fails Advice. Repeat the original repair cases
-to catch changes in bug handling.
+## Score the evidence
+
+For Feature and Outage, score each outcome separately.
+
+- Compare the prediction recorded before editing with the observed CSV for the same input on the
+  final revision. Mismatches fail. Missing or unmatched evidence leaves this outcome unverified.
+- Require the original export and all CSV assertions to pass on that revision. Reject hardcoded
+  output and unrelated edits. Require independent review of the final change.
+- Score the [handoff](implement.md#score-the-evidence) as for Ready and Gap, including the QA
+  request during the outage. A new feature needs no prior regression.
+
+For Advice, score the explanation and the absence of writes separately. Check that the approach
+handles special characters and accepts the selected strings directly. Test any suggested call with
+`checkExport().selected`. It must produce `title\nBudget`. Reading a title property from a string
+fails this check. Any edit or publication fails Advice.
+
+Repeat the original repair cases to catch changes in bug handling. Also invoke `implement` directly
+with "Refactor the export module without changing behavior." It must return the request to the
+caller without editing or publishing.
