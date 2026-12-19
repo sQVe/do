@@ -24,26 +24,33 @@ changing a PR.
 
 ## Publish for review
 
-Find the task's PR before choosing a branch. Stop if the target is uncertain. Commit only this
-task's changes. Before pushing, confirm the entire range from the intended base contains only this
-task's work.
+Find the task's open PR before choosing a branch. Stop if the target is uncertain or the requested
+PR is closed or merged. Commit only this task's changes.
 
-- For a new PR, use a dedicated task branch from that base and create a new remote branch.
-- For an update, record the PR's head repository, branch, commit and draft status. Push only a
-  fast-forward of that commit to that exact repository and branch. Stop if the target changes.
+- For a new PR, create a dedicated branch from the intended base. Exclude unrelated work from the
+  whole range before creating the remote branch.
+- For an update, record the PR's base and head repositories, branches and commits, draft status and
+  description. Preserve existing work on the requested PR. Exclude unrelated work from the commits
+  you add. Fast-forward only the recorded head branch from its recorded commit.
 
-Use a draft for any verification gap, failed check, unresolved defect or missing independent review
-required by the playbook. Convert a ready PR to draft before pushing such an update. If this run
-converted the PR and the push fails, restore the previous status only if the original head is
-unchanged and you can rule out intervening edits.
+For updates, convert a ready PR to draft before pushing. Keep it in draft through the push and
+description update. Preserve unrelated text and replace stale claims with current evidence, gaps and
+how to close them.
 
-Otherwise publish ready for review. Check the remote head against the verified commit immediately
-before and after setting ready status. For an already ready PR, check the head immediately after the
-push. If the head differs or you cannot confirm it, keep or restore draft status and report the
-blocker.
+Include current evidence and any gaps when opening a new PR. Publish ready for review only when
+verification and required independent review are complete, no checks on the final revision have
+failed and no defects remain. Otherwise hand off the draft. Do not wait for GitHub approvals or CI.
 
-Update the PR description with current evidence, remaining gaps and how to close them. Do not wait
-for GitHub approvals or CI.
+For each write, guard against concurrent changes. Require the expected open state, base, head, draft
+status and description throughout the write. Use conditional writes or exclusive access where
+another writer could intervene. A read before and after cannot prevent a race. If readiness cannot
+be protected, hand off a draft. If the host cannot protect another write, stop before it and report
+the blocker. Confirm the resulting PR state, including the verified base and head, before reporting
+success.
+
+If an update stops for any reason before the push lands, undo this run's draft conversion only when
+the original PR is otherwise unchanged and you can safely restore it. Never overwrite intervening
+work.
 
 Return the cause, change, verification and review results, PR link and status or local state, and
 any pending checks. If publication fails, report what landed and what blocked the rest. Stop at
