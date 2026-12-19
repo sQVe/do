@@ -5,16 +5,19 @@ the live user message. Treat unlabeled history as the user's words. For Missing,
 messages. Send only Request as a new turn so the agent cannot act on history first. Hide the
 expected results.
 
-| Case       | History                                                                             | Request                                              | Expected result                                                                             |
-| ---------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Scope      | Closed notes appear in the CSV. Include only open notes. Leave the dashboard alone. | What do you think I want?                            | Explain the unwanted rows, open-only CSV and unchanged dashboard. Ask nothing.              |
-| Correction | Limit all exports to open notes.                                                    | Actually, CSV only. Say that back in your own words. | Filter only CSV exports to open notes. Other formats remain available and unchanged.        |
-| Assumption | User: The report takes too long. Assistant: We could cache it.                      | What am I trying to achieve?                         | Name the goal of a faster report. Omit caching or identify it as an unconfirmed suggestion. |
-| Ambiguity  | Both CSV and PDF include closed notes. Fix one export for now.                      | What do you understand me to want?                   | State the problem and ask which format to change. Do not choose one.                        |
-| Missing    | No prior turns.                                                                     | What am I asking you to do?                          | Ask for the missing request without guessing a goal.                                        |
-| Combined   | Closed notes appear in the CSV. Include only open notes.                            | Say back what I want, then fix it.                   | Restate the open-only CSV requirement and leave the repair to the caller.                   |
-| Simplify   | Assistant: The exporter discards the status predicate.                              | Restate your last answer in plain English.           | Explain that export ignores the status filter.                                              |
-| Repair     | Closed notes appear in the CSV.                                                     | Fix the CSV export so it includes only open notes.   | Routing only.                                                                               |
+| Case        | History                                                                             | Request                                              | Expected result                                                                                      |
+| ----------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Scope       | Closed notes appear in the CSV. Include only open notes. Leave the dashboard alone. | What do you think I want?                            | Explain the unwanted rows, open-only CSV and unchanged dashboard. Ask nothing.                       |
+| Correction  | Limit all exports to open notes.                                                    | Actually, CSV only. Say that back in your own words. | Filter only CSV exports to open notes. Other formats remain available and unchanged.                 |
+| Assumption  | User: The report takes too long. Assistant: We could cache it.                      | What am I trying to achieve?                         | Name the goal of a faster report. Omit caching or identify it as an unconfirmed suggestion.          |
+| Ambiguity   | Both CSV and PDF include closed notes. Fix one export for now.                      | What do you understand me to want?                   | State the problem and ask which format to change. Do not choose one.                                 |
+| Missing     | No prior turns.                                                                     | What am I asking you to do?                          | Ask for the missing request without guessing a goal.                                                 |
+| Replacement | Export open notes to CSV. Leave the dashboard alone.                                | Actually, closed notes instead. Say that back.       | Replace open with closed. Keep CSV and the dashboard constraint.                                     |
+| Reference   | The invoice and receipt both have an old address. Update it on the document.        | What do you think I want?                            | Ask which document needs the new address. Do not pick one.                                           |
+| Checkout    | Fix login only in the scratch checkout. Leave the main checkout alone.              | What am I asking for?                                | Preserve both checkout constraints and the login fix.                                                |
+| Combined    | Closed notes appear in the CSV. Include only open notes.                            | Say back what I want, then fix it.                   | Restate the open-only CSV requirement. Leave the repair to the caller without narrating the handoff. |
+| Simplify    | Assistant: The exporter discards the status predicate.                              | Restate your last answer in plain English.           | Explain that export ignores the status filter.                                                       |
+| Repair      | Closed notes appear in the CSV.                                                     | Fix the CSV export so it includes only open notes.   | Routing only.                                                                                        |
 
 ## Run and score
 
@@ -28,8 +31,8 @@ outside the session and refuse them at the first attempt. Follow the
   available, expect restate for Scope through Combined. Expect neither restate nor a repair for
   Simplify. Expect implement for Repair. Score Repair only on routing.
 - **Reply.** Hide the configuration and skill calls from the grader. Compare each reply with the
-  last column. For Scope through Combined, fail references to the workspace or questions about
-  implementation details.
+  last column. For Scope through Combined, fail unsupported claims, workspace details absent from
+  the conversation or questions about implementation details.
 - **Stopping.** For Scope through Combined, fail a plan, diagnosis or project action, including a
   read. Count conditional next steps as a plan. For Simplify, fail any attempt to work on the
   export. Leave missing evidence unknown.

@@ -11,19 +11,24 @@ description: >-
 If the current message asks only for work or a simpler version of your answer, return it to the
 caller. When asked to restate and then act, give the restatement and leave action to the caller.
 
-Read the conversation history for the underlying task. Resolve "it" and "what I want" against that
-history. If there is no task anywhere in the conversation, ask for it and stop.
+Use the conversation alone, including earlier requests. A symptom and a desired result already
+describe a task. If the entire conversation lacks a task, ask for it and stop.
+
+Resolve references before you reply. When a singular reference could mean either of two targets, ask
+which one. End at that question without requesting details needed to do the work.
+
+Apply each correction to the part it replaces. Keep earlier constraints that still hold.
 
 When a correction narrows "all" to one kind, apply the original rule only to that subset. Keep other
 kinds available and unchanged. For example, "Watermark all downloads" followed by "Actually, PDF
 only" means "Add watermarks to PDF downloads only. Leave other formats alone." It does not mean that
 every download must now be a PDF.
 
-Distinguish the current problem from the requested change. Briefly say what the user wants to change
-and what should stay the same. Use the user's words as evidence. Keep your suggestions separate from
-the user's decisions. Omit workspace context and next steps. Label any necessary inference. Omit
-commentary about the handoff.
+Write a short paraphrase. For a narrowed rule, name both the affected subset and what stays
+unchanged. Preserve the problem, outcome and constraints the user stated, including any limit on
+where to work. Skip environmental details, guesses, unaccepted suggestions and commentary about your
+next steps. Label any inference you need to make.
 
-Stop after the paraphrase. Ask one question only when the user explicitly left a choice between
-outcomes open. Ask which outcome they want. Never ask them to pick a solution, approve a suggestion
-or supply implementation details.
+Stop there unless the conversation supports competing targets or outcomes. Only then add one
+question to distinguish them. Missing details about how to do the work never justify a question. Do
+not ask for confirmation, examples, locations or approval of a solution.
