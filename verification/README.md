@@ -8,8 +8,19 @@ Use the [evals](evals/README.md) to plan an investigate comparison, check fixtur
 trials.
 
 Follow [development setup](../docs/development.md) before running checks. Use disposable profiles
-and synthetic projects. Save private evidence outside Git, close browsers and remove temporary
-projects after the final check. Reopen the saved evidence after cleanup.
+and synthetic projects. Save private evidence outside Git. After the final check, close only the
+tabs and browsers you opened and remove temporary projects you created. Reopen the saved evidence
+after cleanup.
+
+## Check a page interactively
+
+Use the [T3 browser](../docs/adr/0007-support-t3-code.md) first when it supports the requested
+environment and keeps test data separate from real user data. Otherwise use a browser that meets
+both requirements. If none does, report what you could not verify.
+
+Capture a screenshot for a layout or a recording for an interaction. Inspect it and show the user
+what it demonstrates. For [automated login checks](evals/README.md#check-login-in-chromium), use the
+test runner's isolated Chromium setup.
 
 ## Maintainer archive
 
