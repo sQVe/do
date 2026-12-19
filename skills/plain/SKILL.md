@@ -1,8 +1,8 @@
 ---
 name: plain
 description: >-
-  Use when the user asks you to say your last answer in simpler words. Restate it and stop without
-  taking further action.
+  Use when the user asks for your previous reply in simpler words. Restate that reply and stop.
+  Requests to simplify code or edit a document belong elsewhere.
 ---
 
 If the user asks for an exact quote, give only that quote and stop. If the user asks for new
