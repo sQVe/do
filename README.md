@@ -18,6 +18,9 @@ it should monitor CI or merge.
 changes local so the agent does not push or open a PR. If the task already has a PR, you get the
 local changes and a link to that PR.
 
+Ask "Can you say that more simply?" and [Plain](skills/plain/SKILL.md) restates the last answer
+without starting more work.
+
 The installer, monitoring and merge skills are still in design.
 
 [Write and assess a skill](./docs/development.md#write-and-assess-a-skill)
