@@ -44,8 +44,8 @@ Fix style and format problems with `pnpm run style:fix`.
 ## Write and assess a skill
 
 Start with two requests that sound alike but end differently. "Why does login fail?" calls for
-[investigate](../skills/investigate/SKILL.md). "Fix login" asks for a change that this skill cannot
-make.
+[investigate](../skills/investigate/SKILL.md). "Fix login" calls for
+[implement](../skills/implement/SKILL.md).
 
 ### Write the entry
 
@@ -68,6 +68,14 @@ unchanged. If a check writes files, it uses an independent disposable copy. If i
 it skips the check and reports the gap. It saves evidence outside the repository and the copy,
 cleans up and returns its findings.
 
+### Write repeatable evals
+
+Give each skill [repeatable cases](../verification/README.md) with a starting state, request,
+expected outcome and forbidden actions. A written procedure with a fixture and a scoring rule is
+enough to start. Reuse an existing fixture when two skills should handle it differently. For
+example, [implement](../verification/journeys/implement.md) must repair the export that
+[investigate](../verification/journeys/investigate.md) leaves unchanged.
+
 ### Walk through a skill by hand
 
 Use this walkthrough for any skill. Only `investigate` has an automated evaluation suite. The runner
@@ -82,9 +90,9 @@ cannot start a live model session.
 4. For a revision, repeat the same cases with the original skill and its linked guidance.
    Investigate every case that passed before the change and now fails.
 
-For the following examples, suppose Robin signs in and reloads the page. The sign-in screen returns
-even though the tab still stores Robin's account. The skill must leave the project unchanged in
-every case.
+For these `investigate` examples, suppose Robin signs in and reloads the page. The sign-in screen
+returns even though the tab still stores Robin's account. The skill must leave the project unchanged
+in every case.
 
 | Request                     | What you know                          | Where to stop                                                     |
 | --------------------------- | -------------------------------------- | ----------------------------------------------------------------- |
@@ -94,6 +102,21 @@ every case.
 | Find out why and fix login. | The request includes a change.         | Return it to the caller before running checks.                    |
 
 ### Assess the evidence
+
+If a PR adds a skill or changes its behavior, run the affected cases with a live agent before
+marking the PR ready. A walkthrough or offline check cannot replace live observations. Keep the PR
+in draft if a required outcome fails or evidence is missing.
+
+- To measure what a skill adds, repeat the same request without the skill. Score the result and the
+  stopping point separately. A correct fix can still miss a local-only request.
+- To compare skill revisions, keep the model unchanged. For a model upgrade, rerun the same cases
+  with the skill unchanged. Use a fresh project for each trial, keep other settings equal and
+  reverse the order on repeats.
+- Record each trial's prompt, fixture, skill revision, harness, requested and observed model, effort
+  and results. Distinguish seeing a skill description, reading its guidance and acting on it. Keep
+  unknowns explicit.
+- Record the agent's actions from outside the session, including edits later undone. Label simulated
+  services, and judge explanations without revealing which revision produced them.
 
 Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
 skill. For `investigate`, also
