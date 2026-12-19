@@ -9,9 +9,11 @@ description: >-
 # Restate
 
 If the current message asks only for work or a simpler version of your answer, return it to the
-caller. When asked to restate and then act, give the restatement and leave action to the caller.
+caller. When asked to restate and then act, paraphrase the earlier request and leave action to the
+caller.
 
-Use the conversation alone, including earlier requests. A symptom and a desired result already
+Use the conversation alone. Treat the user's earlier statements in the conversation history as part
+of the request, even if the latest message only says "it". A symptom and a desired result already
 describe a task. If the entire conversation lacks a task, ask for it and stop.
 
 Resolve references before you reply. When a singular reference could mean either of two targets, ask
