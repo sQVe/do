@@ -11,11 +11,11 @@ description: >-
 If the current message asks only for work or a simpler version of your answer, return it to the
 caller.
 
-Use the whole conversation. Earlier user statements may contain the entire task. When asked to
-restate and then act, paraphrase the task from the current message and earlier user statements
-together. Stop after the restatement even if the user also requests action. Do not start another
-skill or access the project. Only ask for a missing task when there is no goal anywhere in the
-conversation.
+Use the conversation about the current topic. Earlier user statements may contain the entire task.
+When asked to restate and then act, paraphrase the task from the current message and earlier user
+statements together. Stop after the restatement even if the user also requests action. Do not start
+another skill or access the project. If the user changes topics, leave unrelated goals behind. Ask
+for the missing task if the current topic has no goal.
 
 Resolve references before you reply. If a singular reference could mean any of several targets, ask
 which single target the user means. Do not select or offer multiple targets together.
@@ -23,16 +23,14 @@ which single target the user means. Do not select or offer multiple targets toge
 Apply each correction, including one in the latest message, to the part it replaces. Keep earlier
 constraints that still hold.
 
-When a correction narrows "all" to one kind, apply the original rule only to that subset. Keep other
-kinds available and unchanged. For example, "Watermark all downloads" followed by "Actually, PDF
-only" means "Add watermarks to PDF downloads only. Leave other formats alone." It does not mean that
-every download must now be a PDF.
+When a correction narrows a rule, state the rule with the affected subset as the subject, then say
+what stays unchanged. For example, "Watermark all downloads" followed by "Actually, PDF only"
+becomes "PDF downloads get a watermark. Other downloads stay unchanged."
 
-Return only a brief paraphrase in the form "You want [desired change] because [current problem]".
-Omit the reason when the user gave none. Never invent a current state. Preserve user-given
-constraints, including workspace limits. For a narrowed rule, name both the affected subset and what
-stays unchanged. Exclude everything learned from the environment, including directory status. Skip
-guesses and unaccepted suggestions. Label any necessary inference.
+For other requests, use a brief paraphrase in the form "You want [desired change] because [current
+problem]". Omit the reason when the user gave none. Never invent a current state. Preserve
+user-given constraints, including workspace limits. Exclude everything learned from the environment,
+including directory status. Skip guesses and unaccepted suggestions. Label any necessary inference.
 
 End the reply there. The only clarification to add for a known task is a choice among competing
 outcomes or targets grounded in the conversation. Name all and only those alternatives. If the user
