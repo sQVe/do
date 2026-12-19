@@ -3,6 +3,9 @@
 See [Write and assess a skill](../docs/development.md#write-and-assess-a-skill) to choose cases and
 judge the evidence.
 
+Run the [restate cases](journeys/restate.md) by hand with a live agent to check how the agent
+handles corrections, assumptions and unclear requests before starting work.
+
 Use the [implement cases](journeys/implement.md) to test a repair, a missing check, an existing PR,
 a local fix and a diagnosis request. Use the [feature cases](journeys/implement-feature.md) to
 compare adding CSV export with asking for advice. Run both sets by hand with a live agent.
